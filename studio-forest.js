@@ -106,6 +106,7 @@
     const size = width * .013;
     context.drawImage(marker, width * .845, height * .116 - size * marker.naturalHeight / marker.naturalWidth,
       size, size * marker.naturalHeight / marker.naturalWidth);
+    if (MapTraversal.mode === 'clear') context.drawImage(MapTraversal.overlay(), 0, 0, width, height);
   };
   const landmark = ForestArt.landmark;
   ForestArt.landmark = function(context, node, at, done, ...args) {

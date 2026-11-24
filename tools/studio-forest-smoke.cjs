@@ -44,11 +44,31 @@ withBrowser(async ({evaluate, send, wait, errors, missing, root}) => {
       return ForestWorld.terrain(cell.x, cell.y) === 3;
     });
     if (deck?.length < 20) return false;
-    MouseNavigation.path = route;
     return true;
   })()`), 'The route follows the original painted deck');
+  assert.equal(await evaluate(`(() => {
+    const terrain = ForestRenderer.terrain;
+    const context = terrain.getContext('2d');
+    const pixel = () => Array.from(context.getImageData(10, 10, 1, 1).data).join(',');
+    MapTraversal.set('painted');
+    OpenPaintedMaps.paint(context, terrain.width, terrain.height);
+    const plain = pixel();
+    MapTraversal.set('clear');
+    OpenPaintedMaps.paint(context, terrain.width, terrain.height);
+    return plain !== pixel();
+  })()`), true, 'The clear-paths setting displays the studio walking floor');
+  const clickGround = async (x, y) => {
+    const point = await evaluate(`(() => {
+      const rect = document.querySelector('#forest-map').getBoundingClientRect();
+      return {x:rect.left + rect.width * ${x} / 100, y:rect.top + rect.height * ${y} / 100};
+    })()`);
+    await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point});
+    await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point});
+  };
+  await clickGround(64, 44);
   await wait('DungeonRules.campaign.explorePosition.x > 61 && DungeonRules.campaign.explorePosition.x < 67');
   await capture('studio-crossing');
+  await clickGround(71.5, 42);
   await wait('DungeonRules.campaign.explorePosition.x > 70.8');
 
   await place(80, 13.75);
