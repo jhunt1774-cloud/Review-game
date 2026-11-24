@@ -73,3 +73,7 @@ node tools/map-factory/review-wildwood.cjs
 ```
 
 The render uses the original Forest Path painting for review, and transfers the saved Wildwood terrain, trails and landmark placements from its Blender file. Pass `-Blend` and `-Project` if the sources are in different locations. Check the comparison under `work/map-factory/wildwood-unreal` at the intended game scale before copying the staged WebPs to `assets/wildwood-unreal/`. Run `tools/wildwood-history-smoke.cjs` with `WILDWOOD_UNREAL=1` to verify the tiles and existing quest interactions.
+
+## Forest Path original-art preview
+
+Open `index.html?art=studio` over HTTP and choose **Start full campaign**. This draft pairs the exact Map Floor Studio forest painting with its original floor markings and destination anchors, corrects the waterfall edge, and adds a new equipment cache at the upper falls using the existing painted chest and runestone. The draft has a separate campaign save and uses the established maps when the party leaves Forest Path. Run `node tools/studio-forest-smoke.cjs` to check actual movement across the bridge, lookout equipment, and save isolation.
