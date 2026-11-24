@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const withBrowser = require('../browser-harness.cjs');
@@ -6,7 +7,12 @@ const withBrowser = require('../browser-harness.cjs');
 const root = path.resolve(__dirname, '../..');
 const out = path.join(root, 'work/map-factory/wildwood-unreal');
 const reference = process.argv[2] || path.join(root, 'assets');
-fs.copyFileSync(path.join(reference, 'geography-forest.webp'), path.join(out, 'Original-Forest-Art.webp'));
+const {maps} = require('./painted-map-references.json');
+const forest = maps.find(map => map.id === 'region-0');
+const style = fs.readFileSync(path.join(reference, path.basename(forest.asset)));
+assert.equal(crypto.createHash('sha256').update(style).digest('hex'), forest.sha256,
+  'Forest reference must match Map-Floor-Studio.html');
+fs.writeFileSync(path.join(out, 'Original-Forest-Art.webp'), style);
 fs.copyFileSync(path.join(reference, 'wildwood-valley.webp'), path.join(out, 'River-Valley-Layout.webp'));
 const board = JSON.parse(fs.readFileSync(path.join(out, '../wildwood-board.json'), 'utf8'));
 
@@ -42,7 +48,7 @@ withBrowser(async ({evaluate}) => {
     compare.fillRect(0, 0, canvas.width, canvas.height);
     compare.fillStyle = '#fff';
     compare.font = '20px system-ui';
-    compare.fillText('Original Forest Path · art reference', 16, 25);
+    compare.fillText('Map Floor Studio · Forest river valley', 16, 25);
     compare.fillText('River Valley · playable layout', 616, 25);
     compare.fillText('Unreal preview · same layout', 1216, 25);
     compare.drawImage(original, 0, 34, 600, 400);
@@ -64,9 +70,9 @@ withBrowser(async ({evaluate}) => {
     compare.fillRect(0, 0, canvas.width, canvas.height);
     compare.fillStyle = '#fff';
     compare.font = '20px system-ui';
-    compare.fillText('Painted River Valley crossing', 16, 25);
+    compare.fillText('Map Floor Studio · original crossing detail', 16, 25);
     compare.fillText('Unreal crossing at gameplay zoom', viewWidth + 16, 25);
-    cropAtCrossing(layout, bridgeX, bridgeY, 0, 34);
+    cropAtCrossing(original, .64, .47, 0, 34);
     cropAtCrossing(preview, bridgeX, bridgeY, viewWidth, 34);
     return {comparison, crossing: canvas.toDataURL('image/png'), tiles};
   })()`);

@@ -1,0 +1,65 @@
+{
+  "source": "Map-Floor-Studio.html",
+  "maps": [
+    {
+      "id": "region-0",
+      "name": "Forest river valley",
+      "asset": "assets/geography-forest.webp",
+      "sha256": "1b2725db6d226244cf3f4ba5c9f51ca965ba93cbc07166b10745b2d4546877c0"
+    },
+    {
+      "id": "region-1",
+      "name": "Frostpeak",
+      "asset": "assets/geography-mountain-connected.webp",
+      "sha256": "c03525bb1f6dce1378455aeae3d9c939d6892baa4329dc83ec3404e2548049af"
+    },
+    {
+      "id": "region-2",
+      "name": "Asterfall",
+      "asset": "assets/geography-city.webp",
+      "sha256": "b19c399b5b1dbc1296abf0dc1a4fadc0093647dcc6227be8abf8b361c46e4b18"
+    },
+    {
+      "id": "region-3",
+      "name": "Sunken Coast",
+      "asset": "assets/geography-coast.webp",
+      "sha256": "6afae109d47a65bd1e28d9c6b6295572392b6321f7a98d2d327de6c8abada14c"
+    },
+    {
+      "id": "region-4",
+      "name": "Ashen Highlands",
+      "asset": "assets/geography-highlands-connected.webp",
+      "sha256": "d660c442f0f20968e781a651ebe2d1f7a546328192d0ac2e2c2013f55c39372a"
+    },
+    {
+      "id": "rootbound",
+      "name": "Rootbound Crypt",
+      "asset": "assets/side-geography-rootbound.webp",
+      "sha256": "3b576d8897ffd0d8c14af1a19ea180df9cd918816f0be1c9a14a7039dee56105"
+    },
+    {
+      "id": "frostmine",
+      "name": "Frostmine",
+      "asset": "assets/side-geography-frostmine.webp",
+      "sha256": "053f33c6aa874a4c604372951632eea46eb1a1bb8c0fc36d6deef385d46249e9"
+    },
+    {
+      "id": "amber-hollow",
+      "name": "Amber Hollow",
+      "asset": "assets/amber-hollow-connected.webp",
+      "sha256": "4f366db58d75642f7cb65c46349ba15e41b7e2920fdc54bd24265dd3472d5c9e"
+    },
+    {
+      "id": "clockwork-garden",
+      "name": "Clockwork Conservatory",
+      "asset": "assets/side-geography-clockwork-garden.webp",
+      "sha256": "b601cf7064254cdfe03011258e18d814918ec9a75583d648bef4ca6b50521f68"
+    },
+    {
+      "id": "lantern-grotto",
+      "name": "Lantern Grotto",
+      "asset": "assets/side-geography-lantern-grotto.webp",
+      "sha256": "e3bbdb808511ec4427a8f85fb4781288b35bf4c73ce434f2be7b960187c7317c"
+    }
+  ]
+}

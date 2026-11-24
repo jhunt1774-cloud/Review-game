@@ -13,6 +13,28 @@ output = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
 output.mkdir(parents=True, exist_ok=True)
 scene = bpy.context.scene
 ground = next(obj for obj in scene.objects if obj.name.startswith("Continuous slopes"))
+deck = [obj for obj in scene.objects if obj.name.split(".")[0] == "Adzed deck plank"]
+if len(deck) < 2:
+    raise RuntimeError("Cannot locate the existing bridge deck")
+deck_centers = sorted(
+    (sum((obj.matrix_world @ vertex.co for vertex in obj.data.vertices), Vector((0, 0, 0)))
+     / len(obj.data.vertices) for obj in deck), key=lambda point: point.x
+)
+west, east = [Vector((center.x, center.y)) for center in (deck_centers[0], deck_centers[-1])]
+span = east - west
+axis = span.normalized()
+across = Vector((-axis.y, axis.x))
+
+
+def crossing_clearance(x, y):
+    """Distance to the bridge and both approach rectangles in ground meters."""
+    offset = Vector((x, y)) - west
+    along = offset.dot(axis)
+    cross = abs(offset.dot(across))
+    return math.hypot(max(0.0, -along - 2.25, along - span.length - 2.25),
+                      max(0.0, cross - 1.25))
+
+
 track = ground.data.attributes["Worn trail"]
 glade = ground.data.attributes["Glade"]
 bank = ground.data.attributes["Exposed bank"]
@@ -40,7 +62,8 @@ def terrace_height(x, y, trail, exposed):
         radius = math.hypot((x - cx) / rx, (y - cy) / ry)
         radius += 0.06 * math.sin(x * 4 + y * 2)
         lift = max(lift, height * (1 - smoothstep(0.55, 1.1, radius)))
-    return lift * (1 - smoothstep(0.05, 0.38, trail)) * (1 - smoothstep(0.45, 0.92, exposed))
+    return (lift * (1 - smoothstep(0.05, 0.38, trail))
+            * (1 - smoothstep(0.45, 0.92, exposed)) * smoothstep(0.0, 0.8, crossing_clearance(x, y)))
 
 
 def original_ground(x, y):
@@ -163,6 +186,14 @@ for x, y, width, yaw in [(-7.89, 3.03, 1.3, 0.17), (10.13, 4.04, 1.45, 0.52)]:
         z, trail, exposed = sample
         placements.append({"role": "stairs", "position": [x, y, z - 0.12],
                            "width": width, "height": 0.67, "yaw": yaw})
+
+# The imported meshes are often wider than their painted references. Reserve
+# their footprint out to the edge, including the enlarged tree crowns.
+scenery = {"oak", "alder", "spruce", "fern", "rock", "shore", "outcrop", "paving", "ledge", "stairs"}
+before_clearance = len(placements)
+placements = [item for item in placements if item["role"] not in scenery or
+              crossing_clearance(*item["position"][:2]) > item["width"] * 0.85]
+print(f"Kept {before_clearance - len(placements)} scenery pieces out of the bridge approaches")
 
 export_meshes("WildwoodGround.fbx", [ground])
 brook = next(obj for obj in scene.objects if obj.name.startswith("Brook |"))
