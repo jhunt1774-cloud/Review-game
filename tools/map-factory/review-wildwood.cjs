@@ -48,7 +48,27 @@ withBrowser(async ({evaluate}) => {
     compare.drawImage(original, 0, 34, 600, 400);
     compare.drawImage(layout, 600, 34, 600, 400);
     compare.drawImage(preview, 1200, 34, 600, 400);
-    return {comparison: canvas.toDataURL('image/png'), tiles};
+    const comparison = canvas.toDataURL('image/png');
+
+    const viewWidth = 768, viewHeight = 600;
+    const cropAtCrossing = (image, centerX, centerY, left, top) => {
+      const width = viewWidth * image.naturalWidth / ${board.image.width};
+      const height = viewHeight * image.naturalHeight / ${board.image.height};
+      compare.drawImage(image, centerX * image.naturalWidth - width / 2,
+        centerY * image.naturalHeight - height / 2, width, height, left, top, viewWidth, viewHeight);
+    };
+    const [bridgeX, bridgeY] = ${JSON.stringify(board.gate)}.map(value => value / 100);
+    canvas.width = viewWidth * 2;
+    canvas.height = viewHeight + 34;
+    compare.fillStyle = '#1e2420';
+    compare.fillRect(0, 0, canvas.width, canvas.height);
+    compare.fillStyle = '#fff';
+    compare.font = '20px system-ui';
+    compare.fillText('Painted River Valley crossing', 16, 25);
+    compare.fillText('Unreal crossing at gameplay zoom', viewWidth + 16, 25);
+    cropAtCrossing(layout, bridgeX, bridgeY, 0, 34);
+    cropAtCrossing(preview, bridgeX, bridgeY, viewWidth, 34);
+    return {comparison, crossing: canvas.toDataURL('image/png'), tiles};
   })()`);
   const decode = data => Buffer.from(data.split(',')[1], 'base64');
   const tiles = result.tiles.map(({name, data}) => {
@@ -64,6 +84,7 @@ withBrowser(async ({evaluate}) => {
   // established board until new silhouettes and their collision are reviewed.
   fs.writeFileSync(path.join(candidate, 'source-board.json'), JSON.stringify(board));
   fs.writeFileSync(path.join(out, 'Wildwood-comparison.png'), decode(result.comparison));
+  fs.writeFileSync(path.join(out, 'Wildwood-crossing.png'), decode(result.crossing));
   console.log(`Staged ${tiles.length} tiles, ${size} bytes, with the source board data`);
 }).catch(error => {
   console.error(error);

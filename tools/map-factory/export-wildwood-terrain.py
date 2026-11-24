@@ -1,9 +1,12 @@
 """Transfer the authored Wildwood terrain and placements to the Unreal art pass."""
 import json
+import math
 import sys
 from pathlib import Path
 
 import bpy
+from mathutils.bvhtree import BVHTree
+from mathutils import Vector
 
 
 output = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
@@ -13,17 +16,74 @@ ground = next(obj for obj in scene.objects if obj.name.startswith("Continuous sl
 track = ground.data.attributes["Worn trail"]
 glade = ground.data.attributes["Glade"]
 bank = ground.data.attributes["Exposed bank"]
+# Keep the original land surface available for placing the new rock walls and
+# for lifting trees together with the ground underneath them.
+floor = BVHTree.FromPolygons([v.co.copy() for v in ground.data.vertices],
+                             [tuple(face.vertices) for face in ground.data.polygons])
+terraces = [
+    (-11.3, 5.7, 4.1, 3.6, 2.0),
+    (-4.9, 8.9, 4.1, 3.9, 2.3),
+    (7.3, 6.5, 3.5, 4.6, 2.1),
+    (6.0, 11.5, 3.4, 3.9, 2.5),
+    (-1.0, -8.1, 3.5, 4.8, 1.7),
+]
+
+
+def smoothstep(low, high, value):
+    blend = max(0.0, min(1.0, (value - low) / (high - low)))
+    return blend * blend * (3 - 2 * blend)
+
+
+def terrace_height(x, y, trail, exposed):
+    lift = 0.0
+    for cx, cy, rx, ry, height in terraces:
+        radius = math.hypot((x - cx) / rx, (y - cy) / ry)
+        radius += 0.06 * math.sin(x * 4 + y * 2)
+        lift = max(lift, height * (1 - smoothstep(0.55, 1.1, radius)))
+    return lift * (1 - smoothstep(0.05, 0.38, trail)) * (1 - smoothstep(0.45, 0.92, exposed))
+
+
+def original_ground(x, y):
+    point, _, face, _ = floor.ray_cast(Vector((x, y, 12)), Vector((0, 0, -1)))
+    if point is None:
+        return None
+    indices = ground.data.polygons[face].vertices
+    trail = sum(track.data[index].value for index in indices) / len(indices)
+    exposed = sum(bank.data[index].value for index in indices) / len(indices)
+    return point.z, trail, exposed
+
+
 color = ground.data.color_attributes.new(name="TrailWeight", type="FLOAT_COLOR", domain="POINT")
 for vertex in ground.data.vertices:
     weight = track.data[vertex.index].value
+    exposed = bank.data[vertex.index].value
+    x, y = vertex.co.x, vertex.co.y
+    lift = terrace_height(x, y, weight, exposed)
+    vertex.co.z += lift
+    face = smoothstep(0.35, 0.85, lift) * (1 - smoothstep(1.0, 1.8, lift))
     color.data[vertex.index].color = (weight, glade.data[vertex.index].value,
-                                      bank.data[vertex.index].value, 1)
+                                      max(exposed, 0.58 * face), 1)
 ground.data.color_attributes.active_color = color
 uv = ground.data.uv_layers.new(name="Ground tiling")
 for loop in ground.data.loops:
     vertex = ground.data.vertices[loop.vertex_index]
     uv.data[loop.index].uv = (vertex.co.x / 4, vertex.co.y / 4)
 ground.data.uv_layers.active = uv
+
+
+def surface_uv(mesh, name, repeats):
+    uv = mesh.uv_layers.new(name=name)
+    for face in mesh.polygons:
+        direction = max(range(3), key=lambda axis: abs(face.normal[axis]))
+        horizontal, vertical = [(1, 2), (0, 2), (0, 1)][direction]
+        for index in face.loop_indices:
+            point = mesh.vertices[mesh.loops[index].vertex_index].co
+            uv.data[index].uv = (point[horizontal] * repeats, point[vertical] * repeats)
+    return uv
+
+
+ground.data.update()
+surface_uv(ground.data, "Cliff face tiling", 0.5)
 
 def export_meshes(filename, objects):
     bpy.ops.object.select_all(action="DESELECT")
@@ -46,7 +106,12 @@ scene.render.image_settings.color_mode = "RGBA"
 for obj in scene.objects:
     role = groups.get(obj.name.split(".")[0])
     if role:
-        placements.append({"role": role, "position": list(obj.location), "width": abs(obj.scale.x)})
+        position = list(obj.location)
+        x, y, z = position
+        if role in {"oak", "alder", "spruce", "fern", "rock"} and (sample := original_ground(x, y)):
+            _, trail, exposed = sample
+            position[2] += terrace_height(x, y, trail, exposed)
+        placements.append({"role": role, "position": position, "width": abs(obj.scale.x)})
     key = obj.name.split(".")[0]
     if key == "Shore limestone":
         placements.append({"role": "shore", "position": list(obj.location),
@@ -72,6 +137,32 @@ for obj in scene.objects:
     image.save_render(filepath=str(output / (name + "_Color.png")), scene=scene)
     export_meshes(name + ".fbx", [obj])
     cards.append(name)
+
+# Each broken ledge follows the shoulder of a terrace. Sample its footing and
+# keep the faces out of the existing road and bridge approaches.
+for cx, cy, rx, ry, height in terraces:
+    for angle in (-2.65, -2.24, -1.84, -1.45, -1.04, -0.63, -0.23):
+        x = cx + 0.89 * rx * math.cos(angle)
+        y = cy + 0.89 * ry * math.sin(angle)
+        sample = original_ground(x, y)
+        if not sample:
+            continue
+        z, trail, exposed = sample
+        if trail > 0.12 or exposed > 0.55:
+            continue
+        lift = terrace_height(x, y, trail, exposed)
+        width = min(rx, ry) * 0.55
+        placements.append({"role": "ledge", "position": [x, y, z + lift - 0.38],
+                           "width": width, "height": height * 0.85, "yaw": -angle - math.pi / 2})
+        placements.append({"role": "fern", "position": [x, y + 0.27, z + lift + height * 0.45],
+                           "width": width * 0.57})
+
+for x, y, width, yaw in [(-7.89, 3.03, 1.3, 0.17), (10.13, 4.04, 1.45, 0.52)]:
+    sample = original_ground(x, y)
+    if sample:
+        z, trail, exposed = sample
+        placements.append({"role": "stairs", "position": [x, y, z - 0.12],
+                           "width": width, "height": 0.67, "yaw": yaw})
 
 export_meshes("WildwoodGround.fbx", [ground])
 brook = next(obj for obj in scene.objects if obj.name.startswith("Brook |"))
@@ -100,8 +191,9 @@ for obj in bridge:
     stone = obj.data.materials[0].name.startswith("Mossgate")
     color = obj.data.color_attributes.new(name="BridgeColor", type="FLOAT_COLOR", domain="POINT")
     for item in color.data:
-        item.color = (.35, .31, .23, 1) if stone else (.23, .11, .045, 1)
+        item.color = (1, 0, 0, 1) if stone else (0, 0, 0, 1)
     obj.data.color_attributes.active_color = color
+    obj.data.uv_layers.active = surface_uv(obj.data, "Timber and masonry tiling", 0.9)
 export_meshes("WildwoodBridge.fbx", bridge)
 (output / "wildwood-scene.json").write_text(json.dumps({
     "camera": {"position": list(scene.camera.location), "width": scene.camera.data.ortho_scale},

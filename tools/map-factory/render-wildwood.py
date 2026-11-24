@@ -78,6 +78,8 @@ def material(name):
         output = expression(result, ue.MaterialExpressionLinearInterpolate)
         rock_path = "/Game/Environment/NordicCliffs/Large/Textures/T_NordicCliff_Large_BaseColor"
         rock_texture = expression(result, ue.MaterialExpressionTextureSample, texture=ue.load_asset(rock_path))
+        face_uv = expression(result, ue.MaterialExpressionTextureCoordinate, coordinate_index=1)
+        editing.connect_material_expressions(face_uv, "", rock_texture, "UVs")
         banks = expression(result, ue.MaterialExpressionLinearInterpolate)
         shaded_ground = expression(result, ue.MaterialExpressionMultiply)
         glade_gain = expression(result, ue.MaterialExpressionLinearInterpolate, const_a=0.73, const_b=1.18)
@@ -96,6 +98,25 @@ def material(name):
         output = expression(result, ue.MaterialExpressionLinearInterpolate, const_alpha=0.08)
         editing.connect_material_expressions(colors, "", output, "A")
         editing.connect_material_expressions(ripples, "RGB", output, "B")
+    if name == "WildwoodBridge":
+        wood_path = "/Game/ParagonKwang/Characters/Global/MaterialLayers/Wood/T_Wood01_D"
+        stone_path = "/Game/Environment/NordicCliffs/Large/Textures/T_NordicCliff_Large_BaseColor"
+        wood = expression(result, ue.MaterialExpressionTextureSample, texture=ue.load_asset(wood_path))
+        stone = expression(result, ue.MaterialExpressionTextureSample, texture=ue.load_asset(stone_path))
+        oak = expression(result, ue.MaterialExpressionConstant3Vector,
+                         constant=ue.LinearColor(0.26, 0.14, 0.072, 1))
+        limestone = expression(result, ue.MaterialExpressionConstant3Vector,
+                               constant=ue.LinearColor(0.38, 0.35, 0.27, 1))
+        timber = expression(result, ue.MaterialExpressionLinearInterpolate, const_alpha=0.48)
+        masonry = expression(result, ue.MaterialExpressionLinearInterpolate, const_alpha=0.52)
+        editing.connect_material_expressions(oak, "", timber, "A")
+        editing.connect_material_expressions(wood, "RGB", timber, "B")
+        editing.connect_material_expressions(limestone, "", masonry, "A")
+        editing.connect_material_expressions(stone, "RGB", masonry, "B")
+        output = expression(result, ue.MaterialExpressionLinearInterpolate)
+        editing.connect_material_expressions(timber, "", output, "A")
+        editing.connect_material_expressions(masonry, "", output, "B")
+        editing.connect_material_expressions(colors, "R", output, "Alpha")
     editing.connect_material_property(output, "", ue.MaterialProperty.MP_BASE_COLOR)
     if name == "WildwoodFoam":
         result.set_editor_property("two_sided", True)
@@ -156,6 +177,7 @@ paths = {
     "spruce": "/Game/PN_interactiveSpruceForest/Meshes/full/high/spruce_full_02",
     "fern": local["Low foliage"], "rock": local["Moss rock"], "shore": local["Moss rock"],
     "outcrop": local["Moss cliff"],
+    "ledge": local["Moss cliff"], "stairs": ruins["Stone steps"],
     "paving": "/Game/Environment/PolyHaven/rock_moss_set_01/Meshes/SM_RockMoss_rock_moss_set_01_rock03",
     "arch": ruins["Arch"],
 }
@@ -172,20 +194,25 @@ for item in scene["placements"]:
     bounds = mesh.get_bounding_box()
     size = bounds.max - bounds.min
     reference = max(size.x, size.y) if role != "spruce" else size.z * 0.7
-    growth = 1.14 if role in ("oak", "alder", "spruce", "ancient") else 1.0
+    growth = {"oak": 1.35, "alder": 1.35, "spruce": 1.17}.get(role, 1.0)
     scale = item["width"] * 100 * growth / reference
     yaw = math.degrees(item["yaw"]) if "yaw" in item else (
         0 if role == "arch" else randomizer.uniform(0, 360))
-    height_scale = {"oak": 0.78, "alder": 0.78, "outcrop": 1.55, "paving": 0.26}.get(role, 1.0)
+    height_scale = {"oak": 0.76, "alder": 0.76, "outcrop": 1.55, "paving": 0.26,
+                    "shore": 0.75}.get(role, 1.0)
+    if "height" in item:
+        height_scale = item["height"] * 100 / (scale * size.z)
     if role == "outcrop":
         z -= item["width"] * 0.22
+    if role == "shore":
+        z -= item["width"] * 0.18
     spawn_mesh(role, mesh, ue.Vector(x * 100, -y * 100, z * 100 - bounds.min.z * scale * height_scale),
                yaw, scale, height_scale=height_scale)
 
 for pitch, yaw, intensity, color, cast in [
-    (-58, 42, 3.6, (255, 243, 218), True),
-    (-67, -128, 3.4, (207, 223, 255), False),
-    (-32, -48, 1.15, (184, 224, 195), False),
+    (-53, 42, 4.2, (255, 236, 196), True),
+    (-67, -128, 2.85, (197, 221, 255), False),
+    (-32, -48, 1.15, (171, 221, 199), False),
 ]:
     light = actors.spawn_actor_from_class(ue.DirectionalLight, ue.Vector(), ue.Rotator(pitch=pitch, yaw=yaw), True)
     light.light_component.set_mobility(ue.ComponentMobility.MOVABLE)
