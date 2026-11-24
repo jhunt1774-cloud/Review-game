@@ -268,7 +268,7 @@ JourneyGuide.update(state,p,{width,height,size,camera});ForestRenderer.cameraFra
 window.addEventListener?.('resize',()=>{mapViewportSize=null;if(state?.phase==='world')updateWorldCamera();if(blockController.active)placeEnemyDefenseCue();});
 
 
-function updateBossGate(){const chapter=state.campaign.viewChapter,gate=RegionGates.gate(chapter),el=$('boss-route-gate'),open=RegionGates.open(chapter,state.campaign.completed),remaining=RegionGates.remaining(chapter,state.campaign.completed);el.hidden=open;el.style.left=gate.x+'%';el.style.top=gate.y+'%';$('boss-gate-label').textContent='Sealed passage · '+remaining.length+' battles remain';if(!open&&ExploreRules.near(coordinates(state.campaign.location),gate,10))$('explore-tip').textContent='Clear the remaining battles to open this passage: '+remaining.map(n=>n.name).join(', ');}
+function updateBossGate(){const chapter=state.campaign.viewChapter,gate=RegionGates.gate(chapter),el=$('boss-route-gate'),open=RegionGates.open(chapter,state.campaign.completed),remaining=RegionGates.remaining(chapter,state.campaign.completed);el.hidden=open;el.style.left=gate.x+'%';el.style.top=gate.y+'%';$('boss-gate-label').textContent='Sealed passage · '+remaining.length+' battles remain';const hint=window.SideAdventures?.active?.gateHint;if(hint&&!open)$('boss-gate-label').textContent='Sealed supply terrace';if(!open&&ExploreRules.near(coordinates(state.campaign.location),gate,10))$('explore-tip').textContent=hint||('Clear the remaining battles to open this passage: '+remaining.map(n=>n.name).join(', '));}
 
 
 try{$('visual-trial-start').hidden=new URL(location.href).searchParams.get('visualtest')!=='1';}catch{}
