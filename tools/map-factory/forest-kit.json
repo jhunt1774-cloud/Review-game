@@ -1,0 +1,16 @@
+{
+  "fantasyrpg": {
+    "River canopy": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_01",
+    "River sapling": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_01",
+    "Upland canopy": "/Game/EuropeanHornbeam/Geometry/SimpleWind/SM_EuropeanHornbeam_Forest_01",
+    "Upland sapling": "/Game/EuropeanHornbeam/Geometry/SimpleWind/SM_EuropeanHornbeam_Sapling_07",
+    "Low foliage": "/Game/Rain_Forest/Meshes/Vegetations/SM_Broom_Creeper_G",
+    "Moss rock": "/Game/Environment/PolyHaven/rock_moss_set_01/Meshes/SM_RockMoss_rock_moss_set_01_rock01",
+    "Moss cliff": "/Game/Environment/NordicCliffs/Large/SM_NordicCliff_Large"
+  },
+  "darkruinsmegascanssample": {
+    "Stone steps": "/Game/CustomAssets/Corridor/SM_StairsGround_02_N1",
+    "Arch": "/Game/MS/3D/Modular_Church_Ruin_Stone_Arch_02_xjurabvs/SM_Modular_Church_Ruin_Stone_Arch_02_xjurabvs_00_N1",
+    "Stone trim": "/Game/MS/3D/Modular_Stone_Wall_Trim_Kit_yh5fadtiy/SM_Stone_Wall_Trim_Kit_yh5fadtiy_Aset_historical_medieval_M_yh5fadtiy_04_N1"
+  }
+}

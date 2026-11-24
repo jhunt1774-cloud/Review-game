@@ -89,6 +89,10 @@
   const ground = 'assets/wildwood-valley.webp?v=painted-workshops2';
   const canopy = 'assets/wildwood-valley-canopy.webp?v=painted-workshops2';
   const sluice='assets/wildwood-sluice-open.webp?v=painted-workshops2';
+  const unrealTiles = new URLSearchParams(location.search).get('art') === 'unreal'
+    ? Array.from({length: 24}, (_, i) => `assets/wildwood-unreal/tile-${i % 6}-${Math.floor(i / 6)}.webp?v=forest-path-v1`)
+    : [];
+  let unrealImages;
   window.WildwoodValley = {
     revealed(c,id){return requirements.has(id)?requirements.get(id)(c):undefined;},
     caravan(c){
@@ -266,10 +270,27 @@
     bank: p => Number(cellAt(p) === 2),
     ground: p => Number(cellAt(p) !== 0),
     ready() {
+      if (unrealTiles.length) {
+        const images = unrealImages || unrealTiles.map(src => ForestRenderer.image(src));
+        if (images.every(img => img.naturalWidth === 600 && img.naturalHeight === 600)) {
+          unrealImages = images;
+          return ForestRenderer.image(sluice).naturalWidth > 0;
+        }
+        if (images.some(img => !img.complete)) return false;
+      }
       return [ground, canopy, sluice].every(src => ForestRenderer.image(src).naturalWidth > 0);
     },
     paint(ctx, w, h) {
-      ctx.drawImage(ForestRenderer.image(ground), 0, 0, w, h);
+      if (unrealImages) {
+        unrealImages.forEach((image, i) => {
+          const x = i % 6, y = Math.floor(i / 6);
+          const left = Math.round(x * w / 6), top = Math.round(y * h / 4);
+          ctx.drawImage(image, left, top, Math.round((x + 1) * w / 6) - left,
+            Math.round((y + 1) * h / 4) - top);
+        });
+      } else {
+        ctx.drawImage(ForestRenderer.image(ground), 0, 0, w, h);
+      }
       if (DungeonRules.campaign.completed.includes('valley-mill-sluice')) {
         const [x,y,width,height]=data.sluiceBox;
         ctx.drawImage(ForestRenderer.image(sluice),x*w,y*h,width*w,height*h);
@@ -286,6 +307,7 @@
           ctx.fillStyle=halo;ctx.fillRect(-1.2,-1.75,2.4,2.4);ctx.restore();
         }});
       }
+      if (unrealImages) return;
       const img = ForestRenderer.image(canopy);
       // The actor canvas is transparent above the baked terrain. Punching out
       // silhouettes reveals the original full-resolution painting beneath it.

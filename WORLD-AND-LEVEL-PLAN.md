@@ -29,7 +29,7 @@ The master map locates all ten existing zones. Its roads and region boundaries a
 - Build each area with room for several optional destinations, connecting paths, and at least one loop or shortcut where the terrain supports it. Give each branch a reason to visit, such as a landmark, a clue, a useful item, or an encounter.
 - Include several optional quests and spread discoverable items across the map. Mix choices, puzzles, rescues, and changes to the environment with trail finds, supplies, gear, and relics. Use River Valley's tailrace satchel as one example of an action that changes what players can find.
 - Put clues in scenery, dialogue, and field notes. Let curious players discover rewards by following the clue or noticing the landmark. Keep optional quests and items available after the story objective wherever the area's state allows it.
-- Use the paintings as art and layout references. Build terrain, landmarks, and foreground props as separate Blender assets and derive walking and collision from the modeled floor before exporting to the browser.
+- Use the original paintings as the art references. Work from the tested campaign floor and quest positions when upgrading scenery. Build terrain materials, rock formations, and vegetation in Unreal using the installed assets. Transfer useful authored terrain from the existing Blender source and retain artwork for landmarks where it still fits.
 - Play the main route and its optional branches before calling a map ready. Check that paths are readable, discoveries open at the right time, and quest outcomes and one-time rewards survive save and resume.
 
 ## Local encounter beats
@@ -60,3 +60,16 @@ Using E at a destination crosses directly with a short transition. Completing a 
 
 This is a connected campaign foundation. The existing levels have not all been repainted or physically stitched into one continuously streamed world.
 
+## Forest Path Unreal preview
+
+Open `index.html?map=wildwood&terrain=valley&art=unreal` over HTTP to play the draft. The standard campaign and painted River Valley keep their established art. The preview uses River Valley's existing walking floor, side quests, equipment, and save slot. It replaces the baked terrain with 24 Unreal-rendered WebP tiles. Canopy occlusion is disabled for the draft until it has a matching mask. The existing open-sluice image still shows the repaired state.
+
+To regenerate locally from this checkout:
+
+```powershell
+node tools/map-factory/export-wildwood.cjs
+powershell -ExecutionPolicy Bypass -File tools/map-factory/render-wildwood.ps1
+node tools/map-factory/review-wildwood.cjs
+```
+
+The render uses the original Forest Path painting for review, and transfers the saved Wildwood terrain, trails and landmark placements from its Blender file. Pass `-Blend` and `-Project` if the sources are in different locations. Check the comparison under `work/map-factory/wildwood-unreal` at the intended game scale before copying the staged WebPs to `assets/wildwood-unreal/`. Run `tools/wildwood-history-smoke.cjs` with `WILDWOOD_UNREAL=1` to verify the tiles and existing quest interactions.

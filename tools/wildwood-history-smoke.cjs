@@ -1,9 +1,35 @@
 const assert=require('node:assert/strict');
-require('./browser-harness.cjs')(async({evaluate:e,send,wait,errors,missing})=>{
- const url='http://127.0.0.1:8138/index.html?map=wildwood&terrain=valley';
+const fs=require('node:fs'),path=require('node:path');
+require('./browser-harness.cjs')(async({evaluate:e,send,wait,errors,missing,root})=>{
+ const unreal=process.env.WILDWOOD_UNREAL==='1';
+ const url='http://127.0.0.1:8138'+(process.env.SITE_PREFIX||'/')+'index.html?map=wildwood&terrain=valley'+(unreal?'&art=unreal':'');
  await send('Page.navigate',{url});await wait('window.WildwoodValley && window.GameProgress');
  await e(`MotionPreference.set('still');document.querySelector('#defense-mode').value='assisted';document.querySelector('#forest-quest-start').click();document.querySelector('#begin-chapter').click()`);
  await wait('WildwoodBoard.active() && OpenPaintedMaps.ready()');
+ if(unreal){
+  await send('Emulation.setDeviceMetricsOverride',{width:768,height:600,deviceScaleFactor:1,mobile:false});
+  assert.equal(await e(`(() => {
+    const tile = ForestRenderer.image('assets/wildwood-unreal/tile-0-0.webp?v=forest-path-v1');
+    if(tile.naturalWidth !== 600) return false;
+    const canvas=document.createElement('canvas');
+    canvas.width=3600;canvas.height=2400;
+    const context=canvas.getContext('2d');
+    WildwoodValley.paint(context,3600,2400);
+    const sample=context.getImageData(180,180,5,5).data;
+    context.drawImage(tile,0,0);
+    return sample.every((value,index)=>value===context.getImageData(180,180,5,5).data[index]);
+  })()`),true,'The game paints the Unreal tiles');
+  const resources=await e(`performance.getEntriesByType('resource').filter(item=>item.name.includes('/assets/wildwood-unreal/'))
+    .map(item=>item.transferSize)`);
+  assert.equal(resources.length,24);
+  const bytes=resources.reduce((total,size)=>total+size,0);
+  assert.ok(bytes>0&&bytes<1_600_000,'Cold tile transfer under browser budget');
+  const output=path.join(root,'work','wildwood-unreal-game.png');
+  fs.mkdirSync(path.dirname(output),{recursive:true});
+  const screenshot=await send('Page.captureScreenshot',{format:'png'});
+  fs.writeFileSync(output,Buffer.from(screenshot.data,'base64'));
+  console.log(`Unreal art painted at 768 × 600, ${bytes} tile transfer bytes`);
+ }
  const base=await e('GameProgress.exportData()');
  const at=async id=>e(`(()=>{const f=GameProgress.exportData(),n=FOREST_NODES.find(n=>n.id===${JSON.stringify(id)});f.data.campaign.explorePosition={x:n.x,y:n.y,chapter:0};GameProgress.restoreData(f)})()`);
  const use=async id=>{
@@ -39,7 +65,7 @@ require('./browser-harness.cjs')(async({evaluate:e,send,wait,errors,missing})=>{
  await at(wagon);
  await wait("['arrival','battle'].includes(GameProgress.exportData().data.phase)",25000);
  if(await e("GameProgress.exportData().data.phase==='arrival'")){
-  await wait("document.querySelector('#game').dataset.scene==='arrival'");
+  await wait("document.querySelector('#game').dataset.scene==='arrival' && !document.querySelector('#begin-encounter').disabled");
   await e("document.querySelector('#begin-encounter').click()");
  }
  await wait("GameProgress.exportData().data.phase==='battle'");
