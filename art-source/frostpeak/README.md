@@ -4,7 +4,7 @@ This design replaces the short Frostpeak trail blockout as the map reference. Th
 
 The Blender scene projects the new painting onto a continuous elevation mesh in a fixed orthographic camera. A separate walkable floor includes the trails and wider clearings and leaves the ravine and landmark footprints blocked. The exporter checks all 20 landmarks are reachable and the mine route depends on the bridge. The near bridge railing and two spruce trees are separate depth layers that can draw in front of the character.
 
-Open `frostpeak-walk.html` on the static preview server. Use the map, keyboard, or landmark picker. Read the journal by the wrecked cart, then speak to the climbers at the station. The preview party starts with two potions and 70% HP so both choices can be tried. Sharing one potion unlocks one 25-point treatment. Players can keep their supplies while exploring toward the mine and return to help later. Position, journal, aid, and treatment state are stored in the preview's own browser save. The campaign, mine interior, and combat remain separate from this preview.
+Open `frostpeak-walk.html` on the static preview server. Use the map, keyboard, or landmark picker. Read the journal by the wrecked cart, then speak to the climbers at the station. The preview party starts with two potions and 70% HP so both choices can be tried. Sharing one potion unlocks one 25-point treatment. Follow the bridge and east switchbacks to the mine entrance and record the approach in the journal. Recording the route keeps the supplies and aid choice as they were. Players can keep their potions for the survey and return to help afterward. Position, journal, aid, treatment and survey state are stored in the preview's own browser save. Older saves can record the route on their next visit. The preview ends at the mine entrance. The campaign, mine interior and combat are separate.
 
 To rebuild the scene and browser assets with Blender, run:
 
@@ -12,6 +12,8 @@ To rebuild the scene and browser assets with Blender, run:
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/frostpeak_terrain_study.py -- --out "work/frostpeak-depth/Frostpeak Terrain.blend" --preview-assets assets
 node tools/build-pages.cjs
 ```
+
+For a review build, point `--preview-assets` at `work/frostpeak-depth/preview-assets` and compare its two files against `assets/` before copying anything. If a separate checkout omits `art-source/frostpeak/frostpeak-painted-layout.png`, restore the tracked source for that checkout before running Blender. The 5.2.1 rebuild for this pass matched the packaged map WebP and floor JSON byte for byte and verified all 20 landmarks and the bridge-only crossing. The Blender scene and review export live under `work/frostpeak-depth/`.
 
 ## Image prompt
 

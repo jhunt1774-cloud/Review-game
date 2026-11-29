@@ -40,7 +40,7 @@
   const point = mark=>({x:mark.x*W,y:mark.y*H});
   let pos=point(marks.Trailhead), route=[], frame=0, previous=0, dir=0, phase=0;
   let view={x:0,y:0,w:W,h:H}, fullMap=false;
-  const expedition={journal:false,aid:null,treated:false,potions:2,health:70};
+  const expedition={journal:false,aid:null,treated:false,mineSurveyed:false,potions:2,health:70};
   const goal=document.querySelector('#expedition-goal');
   const pack=document.querySelector('#expedition-pack');
   const interact=document.querySelector('#expedition-interact');
@@ -56,6 +56,7 @@
     expedition.journal=true;
     expedition.aid=['passed','helped'].includes(saved.expedition.aid)?saved.expedition.aid:null;
     expedition.treated=expedition.aid==='helped'&&saved.expedition.treated===true;
+    expedition.mineSurveyed=saved.expedition.mineSurveyed===true;
     expedition.potions=expedition.aid==='helped'?1:2;
     expedition.health=expedition.treated?95:70;
    }
@@ -81,7 +82,9 @@
   }
   function updateExpedition(location) {
    const task=!expedition.journal?'Find the journal by the wrecked cart.':
-    expedition.treated?'Treatment used. The mine is across the bridge.':
+    expedition.mineSurveyed?'Expedition survey complete. '+(expedition.treated?'Mine approach mapped.':
+     expedition.aid==='helped'?'Treatment is still available at the station.':'You can still return to help the climbers.'):
+    expedition.treated?'Cross the bridge and survey the mine entrance.':
     expedition.aid==='helped'?'Field medic available at the climbing station.':
     expedition.aid==='passed'?'Follow the bridge and switchbacks to the mine, or return to help the climbers.':
     'The journal points to injured climbers at the climbing station.';
@@ -90,11 +93,12 @@
    if(pack.textContent!==supplies)pack.textContent=supplies;
    const journal=location==='Journal'&&!expedition.journal;
    const station=location==='Climbing station'&&expedition.journal;
+   const mine=location==='Mine entrance'&&expedition.journal&&!expedition.mineSurveyed;
    const label=journal?'Read the journal · E':station?
-    (expedition.aid==='helped'?'Visit the field medic · E':'Speak to the climbers · E'):'';
+    (expedition.aid==='helped'?'Visit the field medic · E':'Speak to the climbers · E'):mine?'Survey the mine approach · E':'';
    if(interact.textContent!==label)interact.textContent=label;
    interact.hidden=!label;
-   interact.dataset.place=journal?'journal':station?'station':'';
+   interact.dataset.place=journal?'journal':station?'station':mine?'mine':'';
   }
   function choice(label,act) {
    const button=document.createElement('button');
@@ -123,7 +127,11 @@
     return;
    }
    actions.replaceChildren();
-   if(expedition.aid==='helped') {
+   if(interact.dataset.place==='mine') {
+    title.textContent='Mine approach';
+    copy.textContent='From the timber bridge, the east switchbacks lead to this mine entrance. Record the route in the expedition journal.';
+    choice('Record the route',()=>{expedition.mineSurveyed=true;});
+   } else if(expedition.aid==='helped') {
     title.textContent='Expedition field medic';
     copy.textContent=expedition.treated?'The medic has used the available supplies.':'The medic can restore 25% max HP once.';
     if(!expedition.treated)choice('Accept treatment',()=>{

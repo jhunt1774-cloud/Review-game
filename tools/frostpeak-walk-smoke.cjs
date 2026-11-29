@@ -40,9 +40,16 @@ require('./browser-harness.cjs')(async({send,evaluate:e,wait,errors,missing})=>{
  await choose('East lookout');
  await choose('Mine entrance');
  await wait(`JSON.parse(localStorage.getItem('${saveKey}'))?.y < .22`,10000);
+ await e("document.querySelector('#expedition-interact').click()");
+ await wait("document.querySelector('#expedition-title').textContent==='Mine approach'");
+ await e("document.querySelector('#expedition-actions button').click()");
+ assert.equal((await saved()).expedition.mineSurveyed,true);
+ assert.equal((await saved()).expedition.potions,2);
  const before=await saved();
  await send('Page.reload');await at('Mine entrance');
  assert.deepEqual(await saved(),before);
+ assert.match(await e("document.querySelector('#expedition-goal').textContent"),/Expedition survey complete.*help the climbers/);
+ assert.equal(await e("document.querySelector('#expedition-interact').hidden"),true);
  await choose('Climbing station');
  await e("document.querySelector('#expedition-interact').click()");
  await e("document.querySelector('#expedition-actions button').click()");
@@ -52,6 +59,7 @@ require('./browser-harness.cjs')(async({send,evaluate:e,wait,errors,missing})=>{
  await e("document.querySelector('#expedition-interact').click()");
  await e("document.querySelector('#expedition-actions button').click()");
  assert.equal((await saved()).expedition.health,95);
+ assert.match(await e("document.querySelector('#expedition-goal').textContent"),/Expedition survey complete/);
  await send('Page.reload');await at('Climbing station');
  await e("document.querySelector('#expedition-interact').click()");
  assert.equal(await e("document.querySelectorAll('#expedition-actions button').length"),0);
@@ -60,5 +68,5 @@ require('./browser-harness.cjs')(async({send,evaluate:e,wait,errors,missing})=>{
  assert.equal(await e('document.documentElement.scrollWidth<=innerWidth'),true);
  assert.deepEqual(errors,[]);
  assert.deepEqual(missing.filter(file=>!file.endsWith('/favicon.ico')),[]);
- console.log('PASS Frostpeak navigation, journal, both expedition choices, potion cost, one-time treatment, and reload.');
+ console.log('PASS Frostpeak navigation, journal, mine survey, both expedition choices, potion cost, one-time treatment, and reload.');
 }).catch(error=>{console.error(error);process.exitCode=1;});
