@@ -11,14 +11,43 @@ async function decode(token){if(token.length>MAX_LINK)throw Error('Assignment li
 async function identity(p){const bytes=new TextEncoder().encode(JSON.stringify(compact(p))),digest=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 function baseAddress(s){const u=new URL(s);if(u.protocol!=='https:'||u.username||u.password)throw Error('Enter the HTTPS address of your published game.');u.hash='';u.search='';return u.href;}
 async function link(p,base){const url=baseAddress(base)+'#quest='+await encode(p);if(url.length>MAX_LINK)throw Error('This set creates a very long link. Use fewer or shorter questions, or share an assignment file.');return url;}
-window.AssignmentLinks={encode,decode,identity,link,invalidate(){if(!$('student-link'))return;$('student-link').value='';$('copy-assignment-link').disabled=true;$('try-assignment-link').hidden=true;if($('share-message'))$('share-message').textContent='Draft changed. Create a new student link when your set is ready.';}};
+let linkRevision=0;
+function clearLink(message){
+ const revision=++linkRevision;
+ $('student-link').value='';
+ $('copy-assignment-link').disabled=true;
+ $('try-assignment-link').hidden=true;
+ $('try-assignment-link').removeAttribute('href');
+ notify(message);
+ return revision;
+}
+window.AssignmentLinks={encode,decode,identity,link,invalidate(){if($('student-link'))clearLink('Draft changed. Create a new student link when your set is ready.');}};
 const section=document.createElement('section');section.className='teacher-box set-library';section.id='teacher-share-panel';section.innerHTML='<span class="eyebrow">4 · SAVE & SHARE</span><h3>Your sets & student links</h3><p>Save your reviewed draft, then create its student link for Google Classroom. Adding a saved set keeps existing assignment questions. Each link keeps its questions and difficulty. No website update is needed when you create a new set.</p><label>Published game address<input id="published-game-url" type="url" placeholder="https://yourname.github.io/your-game/"></label><div class="preset-buttons"><button id="save-question-set">Save current set to library</button><button id="make-assignment-link">Create student link for current set</button></div><p id="share-message" role="status" aria-live="polite"></p><label>Student assignment link<textarea id="student-link" readonly rows="3"></textarea></label><div class="preset-buttons"><button id="copy-assignment-link" disabled>Copy student link</button><a id="try-assignment-link" hidden target="_blank" rel="noopener">Try student link ↗</a></div><div id="saved-question-sets"></div><p class="small">Your library is saved in this browser. Keep exported assignment files as backups. Shared links carry the question set themselves and continue working even if your local library is cleared. Editing a saved set creates an updated link; previously shared links keep their original questions.</p>';
 $('teacher').appendChild(section);
 function notify(t){$('share-message').textContent=t;}
 let library=[];
 try{const saved=JSON.parse(localStorage.getItem(LIBRARY));if(Array.isArray(saved))library=saved.filter(p=>validLesson(p)).slice(0,30);}catch{}
 try{$('published-game-url').value=localStorage.getItem(SITE)||(location.protocol==='https:'?baseAddress(location.href):'https://jhunt1774-cloud.github.io/Review-game/');}catch{$('published-game-url').value='https://jhunt1774-cloud.github.io/Review-game/';}
-async function create(p){const requestedDraft=JSON.stringify(TeacherMode.current());$('student-link').value='';$('copy-assignment-link').disabled=true;$('try-assignment-link').hidden=true;notify('Preparing student link…');try{const base=baseAddress($('published-game-url').value),url=await link(p,base);if(JSON.stringify(TeacherMode.current())!==requestedDraft)throw Error('The draft changed while preparing the link. Create a new link for the current draft.');$('student-link').value=url;$('copy-assignment-link').disabled=false;$('try-assignment-link').href=url;$('try-assignment-link').hidden=false;try{localStorage.setItem(SITE,base);}catch{}notify(`Link ready for “${p.name}” · ${p.questions.length} questions. Students open it and choose Start assigned quest. The published game must include this link-sharing update.`);}catch(e){notify(e.message);}}
+$('published-game-url').addEventListener('input',()=>{
+ clearLink('Game address changed. Create a new student link.');
+});
+async function create(p){
+ const address=$('published-game-url').value, requestedDraft=JSON.stringify(p);
+ const revision=clearLink('Preparing student link…');
+ try{
+  const base=baseAddress(address),url=await link(p,base);
+  if(revision!==linkRevision)return;
+  if($('published-game-url').value!==address||JSON.stringify(TeacherMode.current())!==requestedDraft){
+   throw Error('The draft or game address changed. Create a new student link.');
+  }
+  $('student-link').value=url;
+  $('copy-assignment-link').disabled=false;
+  $('try-assignment-link').href=url;
+  $('try-assignment-link').hidden=false;
+  try{localStorage.setItem(SITE,base);}catch{}
+  notify(`Link ready for “${p.name}” · ${p.questions.length} questions. Students open it and choose Start assigned quest. The published game must include this link-sharing update.`);
+ }catch(e){if(revision===linkRevision)notify(e.message);}
+}
 // Built-ins live in source code, never in the deletable device library.
 const builtinDefinitions=[
  ['HTML Basics',['HTML'],null,'beginner',[7]],['CSS Basics',['CSS'],null,'beginner',[7]],

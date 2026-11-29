@@ -3,8 +3,10 @@ require('./browser-harness.cjs')(async({evaluate:e,send,wait,errors,missing,root
  await wait('!!window.TeacherSets');
  await e(`document.querySelector('#teacher-open').click();document.querySelector('#teacher-code').value='2373';document.querySelector('#teacher-access-form').requestSubmit();document.querySelector('#workspace-cs-sets').click()`);
  assert.equal(await e(`document.querySelector('#teacher-set-manager').checkVisibility()`),true);
- await e(`Promise.all(document.querySelector('#teacher').getAnimations().map(a=>a.finished))`);await e(`document.querySelector('#teacher-set-manager').scrollIntoView({block:'start'})`);fs.writeFileSync(path.resolve(root,'../teacher-dashboard-desktop.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
- await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});await e(`document.querySelector('#teacher-set-manager').scrollIntoView({block:'start'})`);assert.equal(await e(`document.documentElement.scrollWidth<=innerWidth`),true);fs.writeFileSync(path.resolve(root,'../teacher-dashboard-mobile.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));await send('Emulation.clearDeviceMetricsOverride');
+ const screenshots=path.join(root,'work','teacher-smoke');
+ fs.mkdirSync(screenshots,{recursive:true});
+ await e(`Promise.all(document.querySelector('#teacher').getAnimations().map(a=>a.finished))`);await e(`document.querySelector('#teacher-set-manager').scrollIntoView({block:'start'})`);fs.writeFileSync(path.join(screenshots,'teacher-dashboard-desktop.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});await e(`document.querySelector('#teacher-set-manager').scrollIntoView({block:'start'})`);assert.equal(await e(`document.documentElement.scrollWidth<=innerWidth`),true);fs.writeFileSync(path.join(screenshots,'teacher-dashboard-mobile.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));await send('Emulation.clearDeviceMetricsOverride');
  assert.ok(await e(`TeacherSetLibrary.entries().filter(s=>s.builtin).length>20`));
  assert.equal(await e(`TeacherSetLibrary.entries().every(s=>validLesson(s.lesson))`),true);
  assert.equal(await e(`(()=>{try{TeacherSetLibrary.delete('builtin:0');return false;}catch{return true;}})()`),true);
@@ -58,9 +60,26 @@ require('./browser-harness.cjs')(async({evaluate:e,send,wait,errors,missing,root
  // Assignment links preserve the exact pool, and activation uses it without changing campaign progress.
  await e(`TeacherMode.clear();const set=TeacherSetLibrary.entries().find(s=>s.lesson.name==='HTML Basics');TeacherMode.addSet(set.lesson,set.id);document.querySelector('#save-lesson').click();window.assignment=TeacherMode.current();window.campaignBefore=localStorage.getItem('web-wizardry-v1');`);
  assert.equal(await e(`(async()=>JSON.stringify((await AssignmentLinks.decode(await AssignmentLinks.encode(assignment))).questions.map(q=>q.text))===JSON.stringify(assignment.questions.map(q=>q.text)))()`),true);
+ // An address edit must clear both a finished link and any link still being prepared.
+ await e(`document.querySelector('#make-assignment-link').click()`);
+ await wait(`document.querySelector('#student-link').value.includes('#quest=')`);
+ await e(`{document.querySelector('#make-assignment-link').click();
+   const address=document.querySelector('#published-game-url');
+   address.value='https://example.org/classroom/';
+   address.dispatchEvent(new Event('input'));}`);
+ await wait(`document.querySelector('#share-message').textContent.includes('Game address changed')`);
+ assert.equal(await e(`document.querySelector('#student-link').value`),'');
+ assert.equal(await e(`document.querySelector('#copy-assignment-link').disabled`),true);
+ assert.equal(await e(`document.querySelector('#try-assignment-link').hasAttribute('href')`),false);
+ await e(`document.querySelector('#make-assignment-link').click()`);
+ await wait(`document.querySelector('#student-link').value.startsWith('https://example.org/classroom/#quest=')`);
+ await e(`{const address=document.querySelector('#published-game-url');
+   address.value='https://example.org/pilot/';
+   address.dispatchEvent(new Event('input'));}`);
+ assert.equal(await e(`document.querySelector('#student-link').value`),'');
  await e(`TeacherSets.open();document.querySelector('#sets-activate').click()`);
  assert.equal(await e(`JSON.parse(localStorage.getItem('web-wizardry-teacher-save-v1')).lesson.questions.length`),await e(`assignment.questions.length`));
  assert.equal(await e(`localStorage.getItem('web-wizardry-v1')===campaignBefore`),true);
- assert.deepEqual(errors,[]);assert.deepEqual(missing.filter(p=>p!=='/favicon.ico'),[]);
- console.log('PASS teacher sets: grade/topic filters, selection, overlap-safe add/remove, built-in protection, legacy preservation, staged CSV/JSON imports, validation, confirmed deletion/reload, links and activation.');
+ assert.deepEqual(errors,[]);assert.deepEqual(missing.filter(p=>!p.endsWith('/favicon.ico')),[]);
+ console.log('PASS teacher sets: filters, overlap-safe add/remove, built-in protection, legacy preservation, staged CSV/JSON imports, validation, deletion/reload, assignment link address changes and activation.');
 }).catch(error=>{console.error(error);process.exitCode=1;});

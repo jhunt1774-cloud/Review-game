@@ -1,5 +1,7 @@
 # Forest Path: Web Wizardry
 
+See the [product baseline and classroom pilot tasks](PRODUCT-BASELINE.md) for the release scope, map comparison, licensing follow-up and verification results.
+
 Pacing update: [fast play, compact destination map and restored patrols](FOREST-FAST-PLAY-UPDATE.md).
 
 Enemy update: [attack tells and Guardian binding transitions](FOREST-ENEMY-TELLS-UPDATE.md).
