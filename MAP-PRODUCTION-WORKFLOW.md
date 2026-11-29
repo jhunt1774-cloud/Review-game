@@ -38,3 +38,11 @@ The gameplay pass on `dev/wildwood-bridge-gameplay` (`1be43b0`, based on `46ce73
 4. Trial one small Qwen task against the existing browser checks. Keep a short record of correctness and cleanup time. Use it for repeat tasks when it saves time. Pass the job to the coding agent if the local output needs substantial correction.
 
 Use this evidence to choose the workflow before investing in broader map automation or another performance pass on the legacy map.
+
+## Second application · Frostpeak
+
+Use `dev/frostpeak-expedition-gameplay` (`1656ad3`) in `Review-game-frostpeak-gameplay` for the playable preview. Its source baseline is `40cfe8d`, and the separate Frostpeak terrain and mine art work remains in `Review-game-frostpeak`. The design handoff is the existing route from the lost journal, past the climbing station, across the timber bridge and up the east switchbacks to the mine.
+
+Blender 5.2.1 rebuilt the editable scene, map WebP and floor JSON using the tracked painting. Both browser assets matched the existing files byte for byte. The exporter verified 20 connected destinations and that the mine approach depends on the bridge. That matched rebuild makes this a Blender-only map pass. Revisit Unreal if a specific mine or crossing art problem calls for an alternate render.
+
+The browser gameplay change gives the mine entrance a survey action that completes the recorded route. Aid remains a separate player choice: keep both potions for the survey or share one to unlock a single treatment. The saved survey can coexist with a later return to the climbers. The existing preview stays independent of the campaign and stops at the mine entrance. The static audit, package build and `tools/frostpeak-walk-smoke.cjs` passed, including mine survey, reload and optional treatment afterward.
