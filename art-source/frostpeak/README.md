@@ -12,6 +12,8 @@ Once the prism is aligned, **Open Prismheart combat playtest** leads to the main
 
 For the uninterrupted map route, open the linked playtest at `index.html?playtest=frostpeak-vault`, select **World 2 · Frostpeak Pass**, and choose **Explore selected area**. Walk across the bridge and up the east switchbacks to the mine entrance, then use the on-screen interaction. The campaign’s summit lock is at the high pasture and does not block the mine entrance. The test exercises this walk and actual entrance before solving the campaign mine lock.
 
+With interactions enabled, solving the campaign mine lock offers **Walk to Prismheart**. The party follows the newly opened route and starts the ordinary boss encounter. **Step back** resumes exploration so the player can visit the miners or forge first. The end-to-end browser check follows the walk into battle, exercises a correct answer, then stages the boss at its final HP to verify the last hit and return to the preview.
+
 To rebuild the scene and browser assets with Blender, run:
 
 ```powershell

@@ -102,4 +102,30 @@
   if(!map)return blocked.call(this,a,b,barriers);
   return barriers.length>0&&map.seal(a)!==map.seal(b);
  };
+ const openLock=SequenceLock.open;
+ SequenceLock.open=function(state,ui,options){
+  const result=openLock.call(this,state,ui,options);
+  if(options.id!=='frostmine-lock'||!active(mine,state.campaign))return result;
+  const panel=document.getElementById('sequence-lock');
+  const back=Array.from(panel.querySelectorAll('button')).find(button=>button.textContent==='Step back');
+  const onward=document.createElement('button');
+  onward.type='button';
+  onward.id='frostpeak-face-prismheart';
+  onward.textContent='Walk to Prismheart';
+  onward.hidden=true;
+  back.before(onward);
+  const sync=()=>{onward.hidden=!state.campaign.completed.includes(options.id);};
+  for(const rune of panel.querySelectorAll('.lock-runes button'))rune.addEventListener('click',sync);
+  const onKey=panel.onkeydown;
+  panel.onkeydown=function(event){onKey.call(this,event);sync();};
+  onward.onclick=()=>{
+   const campaign=state.campaign;
+   if(!campaign.completed.includes(options.id))return;
+   back.click();
+   const boss=FOREST_NODES.find(node=>node.id==='frostmine-overseer');
+   const route=MouseNavigation.route(1,campaign.explorePosition,boss,false);
+   if(route)MouseNavigation.path=route;
+  };
+  return result;
+ };
 })();

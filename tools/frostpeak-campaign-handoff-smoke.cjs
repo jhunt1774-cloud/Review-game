@@ -17,6 +17,11 @@ require('./browser-harness.cjs')(async ({send,evaluate,wait,errors,missing,root}
   await evaluate(`document.querySelector('#expedition-interact').click();
     document.querySelector('#expedition-actions a').click();`);
   await wait(`document.readyState==='complete' && !!window.TeacherPlaytestUI`);
+  await evaluate(`{
+    const original=GameDiagnostics.report.bind(GameDiagnostics);
+    window.frostpeakDiagnostics=[];
+    GameDiagnostics.report=error=>{frostpeakDiagnostics.push(error?.stack||String(error));original(error);};
+  }`);
   const preview = await evaluate(`localStorage.getItem(${JSON.stringify(previewKey)})`);
   assert.equal(JSON.parse(preview).expedition.prismAligned,true);
   assert.match(await evaluate('location.search'),/playtest=frostpeak-vault/);
@@ -80,6 +85,7 @@ require('./browser-harness.cjs')(async ({send,evaluate,wait,errors,missing,root}
     MouseNavigation.path=MouseNavigation.route(1,c.explorePosition,target,true);
   }`);
   await wait(`document.querySelector('#sequence-lock')?.open`,10000);
+  assert.equal(await evaluate(`document.querySelector('#frostpeak-face-prismheart').hidden`),true);
   await evaluate(`{
     const lock=document.querySelector('#sequence-lock'), status=lock.querySelector('[role=status]');
     window.frostpeakSignals=[];
@@ -95,14 +101,11 @@ require('./browser-harness.cjs')(async ({send,evaluate,wait,errors,missing,root}
   assert.equal(await evaluate('frostpeakSignals.length'),4);
   await evaluate(`for(const rune of frostpeakSignals)document.querySelector('#sequence-lock button[aria-label="'+rune+' rune"]').click()`);
   assert.equal(await evaluate(`RegionGates.open(1,GameProgress.exportData().data.campaign.completed)`),true);
-  await evaluate(`Array.from(document.querySelectorAll('#sequence-lock button')).find(button=>button.textContent==='Step back').click()`);
-  await wait(`document.querySelector('#game').dataset.scene==='world' && OpenPaintedMaps.ready()`);
-  assert.match(await evaluate(`document.querySelector('#explore-tip').textContent`),/Exit south/i);
+  assert.equal(await evaluate(`document.querySelector('#frostpeak-face-prismheart').hidden`),false);
+  assert.deepEqual(await evaluate('frostpeakDiagnostics'),[]);
   const screenshot=await send('Page.captureScreenshot',{format:'png'});
-  fs.writeFileSync(path.join(review,'campaign-mine.png'),Buffer.from(screenshot.data,'base64'));
-  await evaluate(`document.querySelector('#playtest-jump').click()`);
-  await wait(`document.querySelector('#playtest-menu').open`);
-  await evaluate(`MotionPreference.set('still');document.querySelector('#playtest-fight').click();`);
+  fs.writeFileSync(path.join(review,'campaign-vault-route.png'),Buffer.from(screenshot.data,'base64'));
+  await evaluate(`document.querySelector('#frostpeak-face-prismheart').click()`);
   await wait(`['arrival','battle'].includes(document.querySelector('#game').dataset.scene)`,30000);
   if (await evaluate(`document.querySelector('#game').dataset.scene==='arrival'`)) {
     await wait(`!document.querySelector('#begin-encounter').disabled`);
@@ -137,6 +140,7 @@ require('./browser-harness.cjs')(async ({send,evaluate,wait,errors,missing,root}
   await wait(`document.querySelector('#game').dataset.scene==='result' || !document.querySelector('#next-question').hidden`);
   await evaluate(`if(document.querySelector('#game').dataset.scene!=='result') document.querySelector('#next-question').click()`);
   await wait(`document.querySelector('#frostpeak-playtest-return')?.hidden===false`);
+  assert.deepEqual(await evaluate('frostpeakDiagnostics'),[]);
   await evaluate(`document.querySelector('#frostpeak-playtest-return').click()`);
   await wait(`document.querySelector('#expedition-goal')?.textContent.startsWith('Prismheart playtest passed')`);
   assert.equal(await evaluate(`document.querySelector('#location').textContent`),'Vault door');
