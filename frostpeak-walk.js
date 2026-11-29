@@ -181,12 +181,19 @@
      save();
      actions.replaceChildren();
      copy.textContent='The prism lights up and reveals its seal. You sketch it in the expedition journal.';
+     offerCampaignPlaytest();
      dialog.querySelector('form button').focus();
      locate();
      paint();
     };
     actions.append(button);
    }
+  }
+  function offerCampaignPlaytest() {
+   const link=document.createElement('a');
+   link.href='index.html?playtest=frostpeak-vault';
+   link.textContent='Open Prismheart combat playtest';
+   actions.append(link);
   }
   interact.onclick=()=>{
    if(interact.hidden||dialog.open)return;
@@ -214,7 +221,10 @@
     if(!expedition.mineLead)choice('Record this clue',()=>{expedition.mineLead=place;});
    } else if(place==='vault') {
     title.textContent='Frostpeak vault';
-    if(expedition.prismAligned)copy.textContent='The prism lights are steady. The seal is already in the expedition journal.';
+    if(expedition.prismAligned) {
+     copy.textContent='The prism lights are steady. The seal is already in the expedition journal.';
+     offerCampaignPlaytest();
+    }
     else if(expedition.vaultSurveyed)alignPrism();
     else {
      copy.textContent=expedition.mineLead?'The route matches your clue. Record the markings on the sealed door.':'Check the miners’ shelter or hoist for a clue to this entrance.';

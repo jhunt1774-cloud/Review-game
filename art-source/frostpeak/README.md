@@ -8,6 +8,8 @@ Open `frostpeak-walk.html` on the static preview server. Use the map, keyboard, 
 
 After recording the approach, enter the mine at the same landmark. Take the western route to the miners’ shelter or the eastern route to the hoist. Either clue lets you record the markings on the vault door. Examine the door again to align the three crystals in the order described by the inscription. Successful alignment lights the prism and records its seal in the journal. Return through the portal to the same mine entrance on the pass. Area, position, survey, medic progress, and completed alignment use the existing preview save. A save with only the earlier vault survey can still open the puzzle. The preview ends at the vault door, with the interior and campaign combat separate.
 
+Once the prism is aligned, **Open Prismheart combat playtest** leads to the main game. Open Frostpeak playtest, unlock Teacher mode as usual, and choose **Test selected battle**. The form preselects Lost Expedition Works and the existing Prismheart fight. It uses the regular teacher playtest save, so the walking preview and normal adventure retain their progress. The campaign still uses its original Frostpeak maps. `node tools/frostpeak-campaign-handoff-smoke.cjs` verifies the link, the teacher gate, question-driven damage in the boss fight and save isolation.
+
 To rebuild the scene and browser assets with Blender, run:
 
 ```powershell
