@@ -173,6 +173,33 @@
       if (job.finish==='valley-ridge-beacon') this.aimBeacon(complete);
       else complete();
     },
+    offerBridgeRoutes(state) {
+      document.getElementById('valley-bridge-routes')?.remove();
+      if (!ForestAdventure.active(state) || state.campaign.dungeon || state.phase !== 'victory' || state.campaign.battleNode !== 'm2' ||
+          !RegionGates.open(0,state.campaign.completed)) return;
+      const advance = document.getElementById('advance');
+      const routes = document.createElement('div');
+      routes.id = 'valley-bridge-routes';
+      routes.className = 'title-actions';
+      routes.setAttribute('role','group');
+      routes.setAttribute('aria-label','Choose a route across the bridge');
+      document.getElementById('result-copy').textContent = 'The bridge is open. Follow the river to the watermill or climb to the Guardian’s grove.';
+      for (const [destination,label] of [['wildwood-mill-cache','Search the watermill'],['m3','Head toward the Guardian']]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.bridgeRoute = destination;
+        button.textContent = label;
+        button.onclick = async () => {
+          routes.remove();
+          await advance.onclick();
+          if (!ForestAdventure.walkTo(destination)) {
+            document.getElementById('explore-tip').textContent = 'Choose a destination on the forest map, or walk across the bridge.';
+          }
+        };
+        routes.append(button);
+      }
+      advance.before(routes);
+    },
     updatePlaces(campaign) {
       const stopsBox = document.getElementById('forest-mini-stops');
       if (!stopsBox) return;
