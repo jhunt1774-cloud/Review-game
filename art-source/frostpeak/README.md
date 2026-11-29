@@ -1,5 +1,9 @@
 # Frostpeak painted layout and Blender terrain study
 
+On the Frostpeak development branch, open `index.html?maps=frostpeak` and choose **Start full campaign** or **Continue**. The painted pass and mine load when the campaign reaches Frostpeak. This preview uses its own campaign save and accepts preview backups on the same link. The default campaign entry and the teacher playtest have their own saves.
+
+The two WebPs and their walking floors total 1.59 MB. Run `tools/frostpeak-campaign-balance-smoke.cjs` with `FROSTPEAK_PAINTED=1` against the packaged build to test the trailhead-to-vault route using an ordinary campaign save seeded at level 5. For the next release check, walk the complete Frostpeak chapter from the route into the pass to the rescued expedition's return. Review navigation, landmark directions, encounter pacing, and motion on a school Chromebook before promoting the map pair. Use this chapter to test the art-to-game workflow before building the next region.
+
 This design replaces the short Frostpeak trail blockout as the map reference. The lower meadow loops past a ruined arch to the journal. A side climb reaches the station and watchtower, while the timber crossing leads to the mine's graded switchbacks and an additional lookout. The art uses the painted Frostpeak and River Valley maps as references for style and scale.
 
 The Blender scene projects the new painting onto a continuous elevation mesh in a fixed orthographic camera. A separate walkable floor includes the trails and wider clearings and leaves the ravine and landmark footprints blocked. The exporter checks all 20 landmarks are reachable and the mine route depends on the bridge. The near bridge railing and two spruce trees are separate depth layers that can draw in front of the character.

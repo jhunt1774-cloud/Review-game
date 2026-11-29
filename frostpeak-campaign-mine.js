@@ -1,7 +1,9 @@
-// Use the Blender Frostpeak maps only in the linked teacher playtest.
+// Use the Blender Frostpeak maps in the explicitly selected campaign preview or teacher playtest.
 (()=>{
  'use strict';
- if(new URLSearchParams(location.search).get('playtest')!=='frostpeak-vault')return;
+ const params=new URLSearchParams(location.search), teacherPreview=params.get('playtest')==='frostpeak-vault';
+ const campaignSlot=params.get('maps')==='frostpeak'?'web-wizardry-frostpeak-campaign-v1':null;
+ if(!teacherPreview&&!campaignSlot)return;
  const mine='frostmine', pass='region-1';
  const maps={
   [mine]:{
@@ -43,13 +45,15 @@
   map.floor=cells;
  }
  window.FrostpeakCampaignMine={
+  campaignSlot,
+  get ready(){return Object.values(maps).every(map=>map.floor);},
   load(){
    pending??=Promise.all(Object.values(maps).map(loadMap)).catch(error=>{pending=null;throw error;});
    return pending;
   }
  };
- const context=c=>c?.playtest&&c.viewChapter===1?(c.dungeon?.id||pass):null;
- const active=(id,c=DungeonRules.campaign)=>id===context(c)&&maps[id]?.floor?maps[id]:null;
+ const context=c=>c?.viewChapter===1&&(c.playtest?teacherPreview:campaignSlot&&window.GameProgress?.activeSlot()===campaignSlot)?(c.dungeon?.id||pass):null;
+ const active=(id,c=DungeonRules.campaign)=>maps[id]?.floor&&id===context(c)?maps[id]:null;
  const bind=DungeonRules.bind;
  DungeonRules.bind=function(c){
   const changed=active(OpenPaintedMaps.key())!==active(context(c),c);
@@ -61,7 +65,8 @@
  SideGeography.get=function(id=OpenPaintedMaps.key()){
   const original=geography.call(this,id);
   if(id!==mine||!active(id))return original;
-  return {...original,exitDirection:'south',description:'Follow the west ramp to the miners or the east ramp to the hoist. Both meet at the north vault. The southern portal returns to Frostpeak.'};
+  const {x,y}=maps[mine].anchors.entry;
+  return {...original,entry:[x,y],exitDirection:'south',description:'Follow the west ramp to the miners or the east ramp to the hoist. Both meet at the north vault. The southern portal returns to Frostpeak.'};
  };
  const asset=OpenPaintedMaps.sceneAsset;
  OpenPaintedMaps.sceneAsset=function(){

@@ -53,3 +53,10 @@ jobs:
           SITE_ROOT: work/site
           SITE_PREFIX: /Review-game/
         run: node tools/frostpeak-campaign-balance-smoke.cjs
+
+      - name: Painted Frostpeak campaign, vault and return portal
+        env:
+          SITE_ROOT: work/site
+          SITE_PREFIX: /Review-game/
+          FROSTPEAK_PAINTED: '1'
+        run: node tools/frostpeak-campaign-balance-smoke.cjs
