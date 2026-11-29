@@ -15,6 +15,7 @@
   'Hoist alcove':['hoist','Inspect the hoist'],
   'Vault door':['vault','Inspect the vault door'],
  };
+ const prismOrder=['Amber','Azure','Violet'];
  const enterArea = next => {
   const url=new URL(location.href);
   if(next==='mine')url.searchParams.set('area','mine');
@@ -56,7 +57,7 @@
   const entry=marks[inMine?'Pass exit':'Trailhead'];
   let pos=point(entry), route=[], frame=0, previous=0, dir=0, phase=0;
   let view={x:0,y:0,w:W,h:H}, fullMap=false;
-  const expedition={journal:false,aid:null,treated:false,mineSurveyed:false,mineLead:null,vaultSurveyed:false,potions:2,health:70};
+  const expedition={journal:false,aid:null,treated:false,mineSurveyed:false,mineLead:null,vaultSurveyed:false,prismAligned:false,potions:2,health:70};
   const goal=document.querySelector('#expedition-goal');
   const pack=document.querySelector('#expedition-pack');
   const interact=document.querySelector('#expedition-interact');
@@ -77,6 +78,7 @@
     if(expedition.mineSurveyed&&['shelter','hoist'].includes(saved.expedition.mineLead)) {
      expedition.mineLead=saved.expedition.mineLead;
      expedition.vaultSurveyed=saved.expedition.vaultSurveyed===true;
+     expedition.prismAligned=expedition.vaultSurveyed&&saved.expedition.prismAligned===true;
     }
     expedition.potions=expedition.aid==='helped'?1:2;
     expedition.health=expedition.treated?95:70;
@@ -109,7 +111,8 @@
    updateExpedition(closest);
   }
   function updateExpedition(location) {
-   const task=inMine?(expedition.vaultSurveyed?'Vault surveyed. Return to the pass through the portal.':
+   const task=inMine?(expedition.prismAligned?'Prism seal recorded. Return to the pass through the portal.':
+    expedition.vaultSurveyed?'Vault surveyed. Align the prism lock at the door.':
     expedition.mineLead?'Follow the upper terrace to inspect the vault door.':'Choose the western miners’ shelter or the eastern hoist for a clue.'):
     !expedition.journal?'Find the journal by the wrecked cart.':
     expedition.mineSurveyed?'Expedition survey complete. '+(expedition.treated?'Mine approach mapped.':
@@ -152,6 +155,39 @@
    };
    actions.append(button);
   }
+  function alignPrism() {
+   copy.textContent='“First the lantern’s amber flame. Then the glacier’s azure heart. Last the violet night.”';
+   const status=document.createElement('p');
+   status.setAttribute('role','status');
+   actions.append(status);
+   let picked=0;
+   for(const color of ['Violet','Amber','Azure']) {
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=color;
+    button.onclick=()=>{
+     if(!dialog.open||expedition.prismAligned)return;
+     if(color!==prismOrder[picked]) {
+      picked=0;
+      status.textContent='The lights faded. Start again with the first crystal.';
+      return;
+     }
+     picked++;
+     if(picked<prismOrder.length) {
+      status.textContent=prismOrder.slice(0,picked).join(' → ')+' aligned.';
+      return;
+     }
+     expedition.prismAligned=true;
+     save();
+     actions.replaceChildren();
+     copy.textContent='The prism lights up and reveals its seal. You sketch it in the expedition journal.';
+     dialog.querySelector('form button').focus();
+     locate();
+     paint();
+    };
+    actions.append(button);
+   }
+  }
   interact.onclick=()=>{
    if(interact.hidden||dialog.open)return;
    route=[];
@@ -178,9 +214,12 @@
     if(!expedition.mineLead)choice('Record this clue',()=>{expedition.mineLead=place;});
    } else if(place==='vault') {
     title.textContent='Frostpeak vault';
-    copy.textContent=expedition.vaultSurveyed?'The entrance and its markings are in the journal.':
-     expedition.mineLead?'The route matches your clue. Record the markings on the sealed door.':'Check the miners’ shelter or hoist for a clue to this entrance.';
-    if(expedition.mineLead&&!expedition.vaultSurveyed)choice('Record the vault markings',()=>{expedition.vaultSurveyed=true;});
+    if(expedition.prismAligned)copy.textContent='The prism lights are steady. The seal is already in the expedition journal.';
+    else if(expedition.vaultSurveyed)alignPrism();
+    else {
+     copy.textContent=expedition.mineLead?'The route matches your clue. Record the markings on the sealed door.':'Check the miners’ shelter or hoist for a clue to this entrance.';
+     if(expedition.mineLead)choice('Record the vault markings',()=>{expedition.vaultSurveyed=true;});
+    }
    } else if(place==='mine') {
     title.textContent='Mine approach';
     copy.textContent='From the timber bridge, the east switchbacks lead to this mine entrance. Record the route in the expedition journal.';
@@ -235,6 +274,15 @@
    ctx.save();
    ctx.scale(sx,sy);
    ctx.translate(-view.x,-view.y);
+   if(inMine&&expedition.prismAligned) {
+    const door=point(marks['Vault door']), y=door.y-H*.065;
+    const glow=ctx.createRadialGradient(door.x,y,2,door.x,y,W*.032);
+    glow.addColorStop(0,'#eefcffcc');
+    glow.addColorStop(.35,'#71d6ffa0');
+    glow.addColorStop(1,'#7b8cff00');
+    ctx.fillStyle=glow;
+    ctx.fillRect(door.x-W*.032,y-W*.032,W*.064,W*.064);
+   }
    const cellW=actor.width/4,cellH=actor.height/4;
    const size=46;
    ctx.drawImage(actor,(Math.floor(phase)%4)*cellW,dir*cellH,cellW,cellH,

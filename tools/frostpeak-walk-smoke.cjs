@@ -1,6 +1,8 @@
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
 
-require('./browser-harness.cjs')(async({send,evaluate:e,wait,errors,missing})=>{
+require('./browser-harness.cjs')(async({send,evaluate:e,wait,errors,missing,root})=>{
  const url='http://127.0.0.1:8138'+(process.env.SITE_PREFIX||'/')+'frostpeak-walk.html';
  const saveKey='web-wizardry-frostpeak-walk-v1';
  const saved=()=>e(`JSON.parse(localStorage.getItem('${saveKey}'))`);
@@ -83,15 +85,36 @@ require('./browser-harness.cjs')(async({send,evaluate:e,wait,errors,missing})=>{
  assert.equal((await saved()).expedition.vaultSurveyed,true);
  await send('Page.reload');await at('Vault door');
  assert.match(await e("document.querySelector('#expedition-goal').textContent"),/Vault surveyed/);
+ const beforePrism=await e("document.querySelector('canvas').toDataURL()");
+ await e("document.querySelector('#expedition-interact').click()");
+ const crystal=label=>e(`Array.from(document.querySelectorAll('#expedition-actions button')).find(button=>button.textContent===${JSON.stringify(label)}).click()`);
+ await crystal('Amber');
+ await crystal('Violet');
+ assert.match(await e("document.querySelector('#expedition-actions [role=status]').textContent"),/Start again/);
+ assert.equal((await saved()).expedition.prismAligned,false);
+ await crystal('Amber');await crystal('Azure');await crystal('Violet');
+ assert.equal((await saved()).expedition.prismAligned,true);
+ assert.match(await e("document.querySelector('#expedition-copy').textContent"),/reveals its seal/);
+ await send('Page.reload');await at('Vault door');
+ assert.match(await e("document.querySelector('#expedition-goal').textContent"),/Prism seal recorded/);
+ assert.notEqual(await e("document.querySelector('canvas').toDataURL()"),beforePrism);
+ await send('Emulation.setDeviceMetricsOverride',{width:768,height:600,deviceScaleFactor:1,mobile:false});
+ await e("document.querySelector('#expedition-interact').click()");
+ assert.equal(await e("document.querySelector('#expedition-actions button')===null"),true);
+ await e("document.querySelector('#expedition-choice').close()");
+ const review=path.join(root,'work','frostpeak-mine');
+ fs.mkdirSync(review,{recursive:true});
+ fs.writeFileSync(path.join(review,'prism-aligned.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
  await choose('Pass exit');
  await e("document.querySelector('#expedition-interact').click()");
  await at('Mine entrance');
  assert.equal(await e('location.search'),'');
  assert.equal((await saved()).expedition.vaultSurveyed,true);
+ assert.equal((await saved()).expedition.prismAligned,true);
  assert.equal((await saved()).expedition.health,95);
  await send('Emulation.setDeviceMetricsOverride',{width:768,height:600,deviceScaleFactor:1,mobile:false});
  assert.equal(await e('document.documentElement.scrollWidth<=innerWidth'),true);
  assert.deepEqual(errors,[]);
  assert.deepEqual(missing.filter(file=>!file.endsWith('/favicon.ico')),[]);
- console.log('PASS Frostpeak navigation, journal, medic choice, mine entrance, hoist clue, locked vault survey, reload, and return to the pass.');
+ console.log('PASS Frostpeak navigation, medic, mine clue, prism retry and completion, reload, and return to the pass.');
 }).catch(error=>{console.error(error);process.exitCode=1;});
