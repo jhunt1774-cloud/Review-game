@@ -4,7 +4,9 @@ This design replaces the short Frostpeak trail blockout as the map reference. Th
 
 The Blender scene projects the new painting onto a continuous elevation mesh in a fixed orthographic camera. A separate walkable floor includes the trails and wider clearings and leaves the ravine and landmark footprints blocked. The exporter checks all 20 landmarks are reachable and the mine route depends on the bridge. The near bridge railing and two spruce trees are separate depth layers that can draw in front of the character.
 
-Open `frostpeak-walk.html` on the static preview server. Use the map, keyboard, or landmark picker. Read the journal by the wrecked cart, then speak to the climbers at the station. The preview party starts with two potions and 70% HP so both choices can be tried. Sharing one potion unlocks one 25-point treatment. Follow the bridge and east switchbacks to the mine entrance and record the approach in the journal. Recording the route keeps the supplies and aid choice as they were. Players can keep their potions for the survey and return to help afterward. Position, journal, aid, treatment and survey state are stored in the preview's own browser save. Older saves can record the route on their next visit. The preview ends at the mine entrance. The campaign, mine interior and combat are separate.
+Open `frostpeak-walk.html` on the static preview server. Use the map, keyboard, or landmark picker. Read the journal by the wrecked cart, then speak to the climbers at the station. The preview party starts with two potions and 70% HP so both choices can be tried. Sharing one potion unlocks one 25-point treatment. Follow the bridge and east switchbacks to the mine entrance and record the approach in the journal. Players can keep their potions for the survey and return to help afterward. Older saves can record the route on their next visit.
+
+After recording the approach, enter the mine at the same landmark. Take the western route to the miners’ shelter or the eastern route to the hoist. Either clue lets you record the markings on the vault door. Return through the portal to the same mine entrance on the pass. Area, position, survey and medic progress use the existing preview save. The vault remains sealed in the preview, and this route is independent of the campaign and combat.
 
 To rebuild the scene and browser assets with Blender, run:
 
@@ -14,6 +16,8 @@ node tools/build-pages.cjs
 ```
 
 For a review build, point `--preview-assets` at `work/frostpeak-depth/preview-assets` and compare its two files against `assets/` before copying anything. If a separate checkout omits `art-source/frostpeak/frostpeak-painted-layout.png`, restore the tracked source for that checkout before running Blender. The 5.2.1 rebuild for this pass matched the packaged map WebP and floor JSON byte for byte and verified all 20 landmarks and the bridge-only crossing. The Blender scene and review export live under `work/frostpeak-depth/`.
+
+For the mine, use `--area mine --out "work/frostpeak-mine/Frostpeak Mine.blend" --preview-assets work/frostpeak-mine/preview-assets`. The source is `frostpeak-painted-mine.png` and `mine-layout.json`. The fissure narrows toward the lower landing so both painted ramps remain connected. Blender verifies 20 connected mine landmarks and a blocked fissure. The pass rebuild continues to match the existing packaged assets.
 
 ## Image prompt
 

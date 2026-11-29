@@ -13,6 +13,7 @@ button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid
 #expedition{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;min-height:36px;margin:8px 0}
 dialog{max-width:min(450px,92vw);padding:20px;background:#172630;color:inherit;border:1px solid #647a83;border-radius:7px}
 dialog::backdrop{background:#081119b5}dialog h2{font:25px Georgia,serif;margin:0}dialog button{display:block;margin-top:8px}button:disabled{opacity:.6}
+@media(max-height:650px){canvas{width:min(100%,calc((100dvh - 190px)*1.5))}}
 </style>
 <main>
 <header><h1>Frostpeak Pass</h1><nav>
@@ -37,5 +38,5 @@ dialog::backdrop{background:#081119b5}dialog h2{font:25px Georgia,serif;margin:0
 <form method="dialog"><button>Leave</button></form>
 </dialog>
 </main>
-<script src="frostpeak-walk.js?v=3"></script>
+<script src="frostpeak-walk.js?v=4"></script>
 </html>

@@ -13,10 +13,15 @@ from mathutils import Vector
 parser = argparse.ArgumentParser()
 parser.add_argument("--out", type=Path, required=True)
 parser.add_argument("--preview-assets", type=Path)
+parser.add_argument("--area", choices=("pass","mine"), default="pass")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 out = args.out.resolve()
 out.parent.mkdir(parents=True, exist_ok=True)
-art = Path(__file__).resolve().parents[2] / "art-source/frostpeak/frostpeak-painted-layout.png"
+source = Path(__file__).resolve().parents[2] / "art-source/frostpeak"
+mine = args.area == "mine"
+art = source / ("frostpeak-painted-mine.png" if mine else "frostpeak-painted-layout.png")
+layout = json.loads((source/"mine-layout.json").read_text(encoding='utf-8-sig')) if mine else {}
+prefix = "frostpeak-mine" if mine else "frostpeak"
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -60,13 +65,16 @@ links = [
     ("Mine switchbacks", ["East abutment","Lower switchback","Middle switchback","Upper switchback",
                            "Mine forecourt","Mine entrance"], 2.5),
 ]
+stops = layout.get('stops',stops)
+links = layout.get('links',links)
+entry_name = layout.get('start','Trailhead')
 
 def world(point):
     u,v,z = point
     return Vector(((u-.5)*width, ((.5-v)*width/aspect-z*math.cos(pitch))/math.sin(pitch), z))
 
 locations = {name:world(point) for name,point in stops.items()}
-seen = {"Trailhead"}
+seen = {entry_name}
 while True:
     reached = seen | {name for _,nodes,_ in links if seen.intersection(nodes) for name in nodes}
     if reached == seen:
@@ -91,6 +99,8 @@ obstacles = [
     (.445,.732,.03,.022),     # Cart and support rock
     (.32,.837,.015,.027),     # Meadow spruce grove
 ]
+clearings = layout.get('clearings',clearings)
+obstacles = layout.get('obstacles',obstacles)
 trails = []
 for name,nodes,trail_width in links:
     for start,end in zip(nodes,nodes[1:]):
@@ -109,7 +119,13 @@ def trail_sample(u,v):
 def ground(u,v):
     distance,z,trail_width,name=trail_sample(u,v)
     creek=.60+.12*max(0,v-.48)
-    in_ravine=abs(u-creek)<.028
+    if mine:
+        # The fissure narrows toward the lower landing. Leave the two painted
+        # ramps outside its edges, especially the west fork near the mouth.
+        depth=(v-.29)/.37
+        in_ravine=0<depth<1 and .36+.13*depth<u<.66-.13*depth
+    else:
+        in_ravine=abs(u-creek)<.028
     deck = name=='Creek bridge' and distance<trail_width/2
     walking=distance<trail_width/2
     for x,y,rx,ry,level in clearings:
@@ -166,11 +182,15 @@ def reachable(start, block_bridge=False):
             queue.append(k)
     return visited
 
-start=cell(*stops["Trailhead"][:2])
+start=cell(*stops[entry_name][:2])
 assert floor[start]
 destinations=reachable(start)
-assert all(cell(u,v) in destinations for u,v,_ in stops.values()), "A painted stop has no floor connection"
-assert cell(*stops["Mine entrance"][:2]) not in reachable(start,True), "Mine must require the bridge"
+unreachable = [name for name, (u,v,_) in stops.items() if cell(u,v) not in destinations]
+assert not unreachable, "Unreachable painted stops: " + ", ".join(unreachable)
+if mine:
+    assert not floor[cell(.50,.50)], "The mine fissure must block walking"
+else:
+    assert cell(*stops["Mine entrance"][:2]) not in reachable(start,True), "Mine must require the bridge"
 
 image=bpy.data.images.load(str(art))
 image.pack()
@@ -217,6 +237,7 @@ foreground = [
                 (.346,.858),(.326,.868),(.325,.876),(.316,.875),
                 (.312,.865),(.299,.859),(.305,.838),(.304,.826),(.311,.803)]},
 ]
+foreground = layout.get('foreground',foreground)
 for item in foreground:
     corners=item["outline"]
     mesh=bpy.data.meshes.new(item["name"])
@@ -272,13 +293,13 @@ preview = {
     "marks":{name:{"x":u,"y":v} for name,(u,v,_) in stops.items()},
     "foreground":foreground,
 }
-(out.parent/"frostpeak-floor.json").write_text(json.dumps(preview,separators=(',',':')),encoding='utf8')
+(out.parent/(prefix+"-floor.json")).write_text(json.dumps(preview,separators=(',',':')),encoding='utf8')
 if args.preview_assets:
     target=args.preview_assets.resolve()
     target.mkdir(parents=True,exist_ok=True)
-    (target/"frostpeak-floor.json").write_text(json.dumps(preview,separators=(',',':')),encoding='utf8')
+    (target/(prefix+"-floor.json")).write_text(json.dumps(preview,separators=(',',':')),encoding='utf8')
     scene.view_settings.view_transform='Standard'
     scene.render.image_settings.file_format='WEBP'
     scene.render.image_settings.quality=88
-    image.save_render(str(target/"frostpeak-painted-preview.webp"),scene=scene)
-print(f"Verified {len(stops)} floor-connected destinations and a bridge-only crossing.")
+    image.save_render(str(target/(prefix+"-painted-preview.webp")),scene=scene)
+print(f"Verified {len(stops)} floor-connected destinations and a blocked {'fissure' if mine else 'ravine'}.")

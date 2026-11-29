@@ -6,6 +6,21 @@
  const overview = document.querySelector('#overview');
  const destinations = document.querySelector('#destination');
  const saveKey = 'web-wizardry-frostpeak-walk-v1';
+ const area = new URLSearchParams(location.search).get('area')==='mine'?'mine':'pass';
+ const inMine = area==='mine';
+ const asset = inMine?'frostpeak-mine':'frostpeak';
+ const mineInteractions = {
+  'Pass exit':['exit','Return to the pass'],
+  'Miner shelter':['shelter','Search the miners’ shelter'],
+  'Hoist alcove':['hoist','Inspect the hoist'],
+  'Vault door':['vault','Inspect the vault door'],
+ };
+ const enterArea = next => {
+  const url=new URL(location.href);
+  if(next==='mine')url.searchParams.set('area','mine');
+  else url.searchParams.delete('area');
+  location.assign(url);
+ };
  const keys = new Map([
   ['w',[0,-1]],['arrowup',[0,-1]],['s',[0,1]],['arrowdown',[0,1]],
   ['a',[-1,0]],['arrowleft',[-1,0]],['d',[1,0]],['arrowright',[1,0]]
@@ -21,9 +36,9 @@
 
  async function start() {
   const [art,actor,data] = await Promise.all([
-   loadImage('assets/frostpeak-painted-preview.webp'),
+   loadImage('assets/'+asset+'-painted-preview.webp'),
    loadImage('assets/lira-painted-walk.webp'),
-   fetch('assets/frostpeak-floor.json').then(response => {
+   fetch('assets/'+asset+'-floor.json').then(response => {
     if(!response.ok) throw Error('Missing Frostpeak floor');
     return response.json();
    })
@@ -38,9 +53,10 @@
   };
   const center = i=>({x:(i%w+.5)*W/w,y:(Math.floor(i/w)+.5)*H/h});
   const point = mark=>({x:mark.x*W,y:mark.y*H});
-  let pos=point(marks.Trailhead), route=[], frame=0, previous=0, dir=0, phase=0;
+  const entry=marks[inMine?'Pass exit':'Trailhead'];
+  let pos=point(entry), route=[], frame=0, previous=0, dir=0, phase=0;
   let view={x:0,y:0,w:W,h:H}, fullMap=false;
-  const expedition={journal:false,aid:null,treated:false,mineSurveyed:false,potions:2,health:70};
+  const expedition={journal:false,aid:null,treated:false,mineSurveyed:false,mineLead:null,vaultSurveyed:false,potions:2,health:70};
   const goal=document.querySelector('#expedition-goal');
   const pack=document.querySelector('#expedition-pack');
   const interact=document.querySelector('#expedition-interact');
@@ -51,18 +67,30 @@
   let saveTimer;
   try {
    const saved=JSON.parse(localStorage.getItem(saveKey));
-   if(saved && grid[cell(saved.x*W,saved.y*H)]) pos=point(saved);
+   if(saved&&(saved.area||'pass')===area&&grid[cell(saved.x*W,saved.y*H)]) pos=point(saved);
+   else if(!inMine&&saved?.area==='mine')pos=point(marks['Mine entrance']);
    if(saved?.expedition?.journal===true) {
     expedition.journal=true;
     expedition.aid=['passed','helped'].includes(saved.expedition.aid)?saved.expedition.aid:null;
     expedition.treated=expedition.aid==='helped'&&saved.expedition.treated===true;
     expedition.mineSurveyed=saved.expedition.mineSurveyed===true;
+    if(expedition.mineSurveyed&&['shelter','hoist'].includes(saved.expedition.mineLead)) {
+     expedition.mineLead=saved.expedition.mineLead;
+     expedition.vaultSurveyed=saved.expedition.vaultSurveyed===true;
+    }
     expedition.potions=expedition.aid==='helped'?1:2;
     expedition.health=expedition.treated?95:70;
    }
   } catch {}
+  if(inMine&&!expedition.mineSurveyed){enterArea('pass');return;}
+  if(inMine) {
+   document.title='Frostpeak Mine · Expedition preview';
+   document.querySelector('h1').textContent='Frostpeak Mine';
+   document.querySelector('#trailhead').textContent='Return to the portal';
+   destinations.replaceChildren(new Option('Walk to a landmark…',''),...['Pass exit','Supply camp','Miner shelter','Hoist alcove','Vault door'].map(name=>new Option(name)));
+  }
   function save() {
-   try {localStorage.setItem(saveKey,JSON.stringify({x:pos.x/W,y:pos.y/H,expedition}));} catch {}
+   try {localStorage.setItem(saveKey,JSON.stringify({x:pos.x/W,y:pos.y/H,area,expedition}));} catch {}
   }
   function remember() {
    clearTimeout(saveTimer);
@@ -72,7 +100,7 @@
    if(status.textContent!==value) status.textContent=value;
   }
   function locate() {
-   let closest='Frostpeak trail', distance=34;
+   let closest=inMine?'Mine passage':'Frostpeak trail', distance=34;
    for(const [name,mark] of Object.entries(marks)) {
     const d=Math.hypot(mark.x*W-pos.x,mark.y*H-pos.y);
     if(d<distance) {closest=name;distance=d;}
@@ -81,7 +109,9 @@
    updateExpedition(closest);
   }
   function updateExpedition(location) {
-   const task=!expedition.journal?'Find the journal by the wrecked cart.':
+   const task=inMine?(expedition.vaultSurveyed?'Vault surveyed. Return to the pass through the portal.':
+    expedition.mineLead?'Follow the upper terrace to inspect the vault door.':'Choose the western miners’ shelter or the eastern hoist for a clue.'):
+    !expedition.journal?'Find the journal by the wrecked cart.':
     expedition.mineSurveyed?'Expedition survey complete. '+(expedition.treated?'Mine approach mapped.':
      expedition.aid==='helped'?'Treatment is still available at the station.':'You can still return to help the climbers.'):
     expedition.treated?'Cross the bridge and survey the mine entrance.':
@@ -93,9 +123,18 @@
    if(pack.textContent!==supplies)pack.textContent=supplies;
    const journal=location==='Journal'&&!expedition.journal;
    const station=location==='Climbing station'&&expedition.journal;
-   const mine=location==='Mine entrance'&&expedition.journal&&!expedition.mineSurveyed;
+   const mine=location==='Mine entrance'&&expedition.journal;
+   if(inMine) {
+    const mineInteraction=mineInteractions[location];
+    interact.hidden=!mineInteraction;
+    if(mineInteraction) {
+     interact.dataset.place=mineInteraction[0];
+     interact.textContent=mineInteraction[1]+' · E';
+    }
+    return;
+   }
    const label=journal?'Read the journal · E':station?
-    (expedition.aid==='helped'?'Visit the field medic · E':'Speak to the climbers · E'):mine?'Survey the mine approach · E':'';
+    (expedition.aid==='helped'?'Visit the field medic · E':'Speak to the climbers · E'):mine?(expedition.mineSurveyed?'Enter Frostpeak Mine · E':'Survey the mine approach · E'):'';
    if(interact.textContent!==label)interact.textContent=label;
    interact.hidden=!label;
    interact.dataset.place=journal?'journal':station?'station':mine?'mine':'';
@@ -126,8 +165,23 @@
     canvas.focus();
     return;
    }
+   const place=interact.dataset.place;
+   if(place==='exit'||place==='mine'&&expedition.mineSurveyed) {
+    save();
+    enterArea(place==='exit'?'pass':'mine');
+    return;
+   }
    actions.replaceChildren();
-   if(interact.dataset.place==='mine') {
+   if(place==='shelter'||place==='hoist') {
+    title.textContent=place==='shelter'?'Miners’ shelter':'Hoist alcove';
+    copy.textContent=place==='shelter'?'The miners’ sketch marks the upper terrace as the way to the vault.':'The hoist log shows that supplies were carried to the vault by the upper terrace.';
+    if(!expedition.mineLead)choice('Record this clue',()=>{expedition.mineLead=place;});
+   } else if(place==='vault') {
+    title.textContent='Frostpeak vault';
+    copy.textContent=expedition.vaultSurveyed?'The entrance and its markings are in the journal.':
+     expedition.mineLead?'The route matches your clue. Record the markings on the sealed door.':'Check the miners’ shelter or hoist for a clue to this entrance.';
+    if(expedition.mineLead&&!expedition.vaultSurveyed)choice('Record the vault markings',()=>{expedition.vaultSurveyed=true;});
+   } else if(place==='mine') {
     title.textContent='Mine approach';
     copy.textContent='From the timber bridge, the east switchbacks lead to this mine entrance. Record the route in the expedition journal.';
     choice('Record the route',()=>{expedition.mineSurveyed=true;});
@@ -268,7 +322,7 @@
   document.querySelector('#trailhead').onclick=()=>{
    route=[];
    held.clear();
-   pos=point(marks.Trailhead);
+   pos=point(entry);
    phase=0;
    locate();
    paint();
