@@ -575,3 +575,7 @@ html,body{width:100%;min-height:100%;background:#071416}#game{position:relative;
 #teacher-set-manager{padding:16px;background:#10231ff5;border:1px solid #65716a;border-radius:10px}
 
 #valley-errands [data-errand-walk]{display:block;margin:4px 0 7px;padding:5px 8px;font-size:11px;text-align:left}
+
+/* Keep the Prismheart phase readout and the optional playtest tools clear of combat HUD controls. */
+#game #arena[data-boss=prismheart] #boss-status{left:12px;right:auto}
+#game[data-scene=battle]:has(#arena[data-boss=prismheart]) #playtest-tools{left:12px;right:auto}

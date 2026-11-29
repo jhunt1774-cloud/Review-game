@@ -114,31 +114,69 @@ require('./browser-harness.cjs')(async ({send,evaluate,wait,errors,missing,root}
   await wait(`document.querySelector('#game').dataset.scene==='battle' && !document.querySelector('#hero-command-menu').hidden`,30000);
   assert.equal(await evaluate(`GameProgress.exportData().data.campaign.battleNode`),'frostmine-overseer');
   assert.equal(await evaluate('GamePlaytest.active()'),true);
-  const hpBefore=await evaluate('GameProgress.exportData().data.enemyHp');
-  await evaluate(`{
-    const answer=GameProgress.exportData().data.practice.question.correct;
-    document.querySelector('#hero-menu-actions [data-action=attack]').click();
-    document.querySelectorAll('#answers button')[answer].click();
-  }`);
-  await wait(`GameProgress.exportData().data.enemyHp<${hpBefore}`);
+  const startingHp=await evaluate('GameProgress.exportData().data.enemyHp');
+  assert.equal(startingHp,Math.round(690*(1+.15)));
+  assert.equal(await evaluate(`document.querySelector('#enemy-name').textContent`),'Prismheart Colossus');
+  assert.equal(await evaluate(`Number(document.querySelector('#enemy-hp').textContent.split('/')[1].trim().split(' ')[0])`),startingHp);
+  assert.equal(await evaluate(`(() => {
+    const rect=id=>document.querySelector(id).getBoundingClientRect();
+    const separate=(a,b)=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top;
+    return separate(rect('#boss-status'),rect('#battle-insight'))&&separate(rect('#playtest-tools'),rect('.battle-enemy-status'));
+  })()`),true);
+  const bossScreenshot=await send('Page.captureScreenshot',{format:'png'});
+  fs.writeFileSync(path.join(review,'campaign-prismheart.png'),Buffer.from(bossScreenshot.data,'base64'));
+  await evaluate(`document.querySelector('#defense-mode').value='assisted'`);
+  const phases = new Set();
+  const weaknesses=['hammer attacks','fire spells','arrows'];
+  let attempted = -1, potions = 0, defenses = 0, answered = 0, chargeShown=false;
+  const started = Date.now();
+  let final;
+  while(Date.now()-started<210000) {
+    const turn = await evaluate(`(() => {
+      const s=GameProgress.exportData().data;
+      return {phase:s.phase, bossPhase:document.querySelector('#arena').dataset.bossPhase,
+        bossStatus:document.querySelector('#boss-status').textContent,
+        menu:!document.querySelector('#hero-command-menu').hidden,
+        defense:!document.querySelector('#enemy-defense').hidden,
+        review:!document.querySelector('#next-question').hidden,
+        hp:s.hp, index:s.qIndex, answer:s.practice?.question?.correct, bossHp:s.enemyHp};
+    })()`);
+    final=turn;
+    if(turn.phase==='victory')break;
+    assert.notEqual(turn.phase,'defeat',JSON.stringify(turn));
+    if(turn.bossPhase!==undefined&&!turn.bossStatus.endsWith('DEFEATED')) {
+      phases.add(turn.bossPhase);
+      assert.ok(turn.bossStatus.includes(weaknesses[Number(turn.bossPhase)]),turn.bossStatus);
+      chargeShown ||= turn.bossStatus.includes('Charging');
+    }
+    if(turn.defense) {
+      await evaluate(`document.querySelector('#attack-cue').click()`);
+      defenses++;
+    } else if(turn.review) {
+      await evaluate(`document.querySelector('#next-question').click()`);
+    } else if(turn.menu&&turn.index!==attempted&&Number.isInteger(turn.answer)) {
+      if(potions<2&&turn.hp.some(hp=>hp>0&&hp<40)) {
+        const used=await evaluate(`(() => {const button=document.querySelector('#battle-potion');
+          if(button.disabled)return false;button.click();return true;})()`);
+        if(used)potions++;
+      }
+      attempted=turn.index;
+      const answer=answered++===1?(turn.answer+1)%4:turn.answer;
+      await evaluate(`document.querySelector('#hero-menu-actions [data-action=attack]').click();
+        document.querySelectorAll('#answers button')[${answer}].click()`);
+    }
+    await new Promise(resolve=>setTimeout(resolve,100));
+  }
+  assert.equal(final?.phase,'victory',JSON.stringify(final));
+  assert.deepEqual([...phases].sort(),['0','1','2']);
+  assert.equal(chargeShown,true);
+  assert.equal(await evaluate('GameProgress.exportData().data.wrong'),1);
+  assert.equal(await evaluate(`GameProgress.exportData().data.campaign.completed.filter(id=>id==='frostmine-overseer').length`),1);
+  assert.equal(await evaluate(`GameProgress.exportData().data.campaign.equipmentLoot.owned.filter(id=>id==='prismheart-charm').length`),1);
+  assert.equal(await evaluate(`GameProgress.exportData().data.treasure.filter(item=>item==='Prismheart forge seal').length`),1);
   assert.equal(await evaluate(`localStorage.getItem('web-wizardry-v1')`),'existing-campaign');
   assert.equal(await evaluate(`localStorage.getItem(${JSON.stringify(previewKey)})`),preview);
-  // Stage the boss at its last HP, then use the real answer and victory flow.
-  await evaluate(`{
-    const save=GameProgress.exportData(), state=save.data;
-    state.enemyHp=1;
-    delete state.pendingEnemy;
-    localStorage.setItem(save.slot,JSON.stringify(state));
-    GamePlaytest.continue();
-  }`);
-  await wait(`!document.querySelector('#hero-command-menu').hidden`);
-  await evaluate(`{
-    const answer=GameProgress.exportData().data.practice.question.correct;
-    document.querySelector('#hero-menu-actions [data-action=attack]').click();
-    document.querySelectorAll('#answers button')[answer].click();
-  }`);
-  await wait(`document.querySelector('#game').dataset.scene==='result' || !document.querySelector('#next-question').hidden`);
-  await evaluate(`if(document.querySelector('#game').dataset.scene!=='result') document.querySelector('#next-question').click()`);
+  console.log('Prismheart from full HP:',{startingHp,answered,defenses,potions,seconds:Math.round((Date.now()-started)/1000)});
   await wait(`document.querySelector('#frostpeak-playtest-return')?.hidden===false`);
   assert.deepEqual(await evaluate('frostpeakDiagnostics'),[]);
   await evaluate(`document.querySelector('#frostpeak-playtest-return').click()`);
