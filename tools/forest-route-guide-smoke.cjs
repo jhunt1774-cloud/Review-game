@@ -8,6 +8,8 @@ require('./browser-harness.cjs')(async({evaluate:e,send,wait,errors,missing,root
  await wait(`document.querySelector('#game').dataset.scene==='world'&&OpenPaintedMaps.ready()`);
  const start=()=>e(`(()=>{const c=GameProgress.exportData().data.campaign,n=FOREST_NODES.find(n=>n.id==='forest-spirit');MouseNavigation.path=MouseNavigation.route(0,c.explorePosition,n,true);RouteGuide.sync();return MouseNavigation.path.length;})()`);
  assert.ok(await start());await wait(`!document.querySelector('#stop-walking').hidden&&!!RouteGuide.cache`);
+ assert.equal(await e(`document.querySelector('#quest-route-overlay')`),null);
+ assert.equal(await e(`typeof RouteGuide.draw`),'undefined');
  assert.equal(await e(`(()=>{const cache=RouteGuide.sync();return Array.from({length:50},()=>RouteGuide.sync()===cache).every(Boolean);})()`),true);
  assert.ok(await e(`(()=>{const p=MouseNavigation.path;return p.slice(1).every((q,i)=>ForestWorld.stepClear(p[i],q,[RegionGates.gate(0)]));})()`));
  assert.ok(await e(`Math.abs(parseFloat(document.querySelector('#mouse-destination').style.left)-RouteGuide.cache.end.x)<.001`));
@@ -22,5 +24,5 @@ require('./browser-harness.cjs')(async({evaluate:e,send,wait,errors,missing,root
  fs.writeFileSync(path.resolve(root,'../chosen-route-small.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
  await e(`GameModes.title()`);assert.equal(await e(`MouseNavigation.path.length`),0);assert.equal(await e(`RouteGuide.cache`),null);
  assert.deepEqual(errors,[]);assert.deepEqual(missing.filter(p=>p!=='/favicon.ico'),[]);
- console.log('PASS chosen-route drawing/cache, safe route segments, endpoint marker, Stop/Escape, modal Escape protection, keyboard takeover, arrival feedback, title cleanup and small-screen controls.');
+ console.log('PASS no route trails, safe route segments, endpoint marker, Stop/Escape, modal Escape protection, keyboard takeover, arrival feedback, title cleanup and small-screen controls.');
 }).catch(error=>{console.error(error);process.exitCode=1;});

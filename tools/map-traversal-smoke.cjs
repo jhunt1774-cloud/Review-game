@@ -26,6 +26,9 @@ require('./browser-harness.cjs')(async({evaluate:e,send,wait,errors,missing,root
   await e(`(()=>{const f=JSON.parse(JSON.stringify(mapBase)),c=f.data.campaign,id=${JSON.stringify(id)},d=SideGeography.get(id),entrance=id==='rootbound'?'crypt-entrance':id+'-entrance',p=AuthoredFloors.data['region-'+d.chapter].anchors[entrance];f.data.phase='world';f.data.encounter=d.chapter*4;c.viewChapter=d.chapter;c.completed=[...new Set([...FOREST_NODES.filter(n=>/^m\\d+$/.test(n.id)).map(n=>n.id),...RequiredStory.stops.flatMap(s=>s.goals)])];c.location='entry';c.explorePosition={x:p[0],y:p[1],chapter:d.chapter};GameProgress.restoreData(f);})()`);
   await wait(`!document.querySelector('#crypt-interact').hidden && document.querySelector('#crypt-interact').textContent.includes('Enter')`,20000);
   await e(`document.querySelector('#crypt-interact').click()`);await wait(`GameProgress.exportData().data.campaign.dungeon?.id===${JSON.stringify(id)} && !JourneyGuide.traveling`,20000);
+  assert.equal(await e(`document.querySelector('#quest-route-overlay')`),null);
+  assert.equal(await e(`typeof RouteGuide.draw`),'undefined');
+  await wait(`document.querySelector('#world-overview').style.backgroundImage.length>0`);
   await e(`(()=>{const c=GameProgress.exportData().data.campaign,n=FOREST_NODES.find(n=>n.id===${JSON.stringify(id==='rootbound'?'crypt-exit':id+'-exit')});MouseNavigation.path=MouseNavigation.route(c.viewChapter,c.explorePosition,n,!RegionGates.open(c.viewChapter,c.completed));})()`);
   await wait(`!document.querySelector('#crypt-interact').hidden && document.querySelector('#crypt-interact').textContent.includes('Leave area')`,25000);
   await e(`document.querySelector('#crypt-interact').click()`);await wait(`!GameProgress.exportData().data.campaign.dungeon && !JourneyGuide.traveling`,20000);

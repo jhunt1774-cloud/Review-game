@@ -23,7 +23,7 @@ The final successful hit frees the Guardian. Its existing artwork returns to a s
 
 The fullscreen positioning dock no longer receives an opaque panel background. Questions and feedback retain their own readable cards while the battlefield, effects and rescued Guardian remain visible behind them. The finale headline fits above the party health bars.
 
-Chosen click-to-walk routes now have a solid blue trail distinct from the gold story guidance. **Stop walking** and Escape cancel the route; WASD/arrows still take over. The destination marker tracks the actual route endpoint, and starting another walk replaces stale arrival text. The route shape is cached and drawn within the existing map render loop. It does not alter navigation or allow shortcuts across barriers. Modal dialogs and text fields retain Escape handling.
+The map at the bottom of the screen and nearby markers show destinations. The walking view keeps the painted ground clear of story and click-to-walk trails. **Stop walking** and Escape cancel a walk, and WASD/arrows take over. The destination marker tracks the actual route endpoint. Modal dialogs and text fields retain Escape handling.
 
 ## Verification and limits
 

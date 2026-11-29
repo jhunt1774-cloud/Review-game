@@ -7,7 +7,7 @@ require('./browser-harness.cjs')(async({evaluate:e,send,wait,errors,missing,root
  assert.equal(await e(`document.querySelector('#forest-optional-heading').textContent`),'Optional preparations · 0/2 ready');
  await e(`document.querySelector('#forest-optional-paths').open=true;document.querySelector('#forest-optional-buttons [data-site=forest-spirit]').focus()`);
  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
- await wait(`document.querySelector('#quest-route-overlay').dataset.optional==='true'`);assert.equal(await e(`document.querySelector('#forest-follow').textContent`),'Resume main trail');
+ await wait(`document.querySelector('#story-target-pin').dataset.optional==='true'`);assert.equal(await e(`document.querySelector('#forest-follow').textContent`),'Resume main trail');
  assert.equal(await e(`GameProgress.exportData().data.campaign.forestQuest.boon`),null);
  await wait(`!document.querySelector('#crypt-interact').hidden && document.querySelector('#crypt-interact').textContent.includes('Moonwell spirit')`);
  assert.ok(await e(`document.querySelector('#forest-route-status').textContent.includes('Press E')`));
@@ -27,5 +27,5 @@ require('./browser-harness.cjs')(async({evaluate:e,send,wait,errors,missing,root
  await e(`document.querySelector('#forest-quest-continue').click()`);await wait(`document.querySelector('#game').dataset.scene==='world'`);assert.equal(await e(`document.querySelector('#forest-optional-heading').textContent`),'Optional preparations · 2/2 ready');
  await send('Emulation.setDeviceMetricsOverride',{width:768,height:600,deviceScaleFactor:1,mobile:false});await e(`document.querySelector('#forest-optional-paths').open=true`);await new Promise(r=>setTimeout(r,300));
  const b=await e(`(()=>{const r=document.querySelector('#forest-trail-board').getBoundingClientRect();return {right:r.right,bottom:r.bottom,left:r.left,width:innerWidth,height:innerHeight};})()`);assert.ok(b.left>=0&&b.right<=b.width&&b.bottom<b.height);
- assert.deepEqual(errors,[]);assert.deepEqual(missing.filter(p=>p!=='/favicon.ico'),[]);console.log('PASS: keyboard optional navigation, blue route, contextual E prompt, explicit choice, ready/declined labels, healthy-party potion protection, saved-progress note across reload, 2/2 preparation state, expanded small-screen panel.');
+ assert.deepEqual(errors,[]);assert.deepEqual(missing.filter(p=>p!=='/favicon.ico'),[]);console.log('PASS: keyboard optional navigation, optional destination marker, contextual E prompt, explicit choice, ready/declined labels, healthy-party potion protection, saved-progress note across reload, 2/2 preparation state, expanded small-screen panel.');
 }).catch(error=>{console.error(error);process.exitCode=1;});
