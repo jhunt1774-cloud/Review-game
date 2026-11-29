@@ -368,22 +368,13 @@
   for(const id of steps){const row=document.createElement('li');row.textContent=(s.campaign.completed.includes(id)?'✓ ':'○ ')+node(id).name;list.append(row);}parent.append(h,copy,list);
  };
 
- // A route drawn on real walkable ground and consistent markers improve every map.
+ // Keep optional destination markers distinct on the walking map.
  const guideUpdate=JourneyGuide.update;
  JourneyGuide.update=function(s,p,frame){
   guideUpdate.call(this,s,p,frame);
-  let svg=$('quest-route-overlay');
-  if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id='quest-route-overlay';svg.setAttribute('aria-hidden','true');svg.innerHTML='<path class="quest-route-shadow"/><path class="quest-route-line"/>';$('map-viewport').append(svg);}
-  const route=this.routeCache?.points,next=this.target(s.campaign);
-  svg.dataset.optional=String(!!next?.forestFind);if(this.ui?.goal)this.ui.goal.dataset.optional=String(!!next?.forestFind);if(this.ui?.arrow)this.ui.arrow.dataset.optional=String(!!next?.forestFind);
-   const hidden=!next||!route?.length||this.ui.dialog.open;svg.toggleAttribute('hidden',hidden);
-   if(hidden)return;
-  svg.setAttribute('viewBox','0 0 '+frame.width+' '+frame.height);
-  let nearest=0,best=Infinity;for(let i=0;i<route.length;i++){const d=distance(p,route[i]);if(d<best){best=d;nearest=i;}}
-   // Keep the pathfinder's corners. No new pathfinding or collision scans per frame.
-   const points=[p,...route.slice(nearest)];
-  const d=points.map((q,i)=>(i?'L':'M')+(q.x/100*frame.size.width-frame.camera.x).toFixed(1)+','+(q.y/100*frame.size.height-frame.camera.y).toFixed(1)).join(' ');
-   for(const path of svg.children)path.setAttribute('d',d);
+  const next=this.target(s.campaign);
+  if(this.ui?.goal)this.ui.goal.dataset.optional=String(!!next?.forestFind);
+  if(this.ui?.arrow)this.ui.arrow.dataset.optional=String(!!next?.forestFind);
  };
  const marker=ExplorationPolish.marker;
  ExplorationPolish.marker=function(c,n,at,done){
