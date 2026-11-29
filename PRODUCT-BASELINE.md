@@ -37,6 +37,12 @@ The saved full-route Unreal diagnostic `capture-review.png` shows a legible trai
 - The new teacher regression reached link generation on the baseline package and failed when the old code left the previous request active after the address edit. The updated `/Review-game/` package passed the same regression along with teacher imports, set management, saved-data isolation and assignment activation. The updated package also passed the classroom and forest choices checks, including linked assignment launch and teacher questions in combat.
 - Chrome could not start in the restricted execution context. Running the browser checks with local Chrome access resolved that blocker. All browser results are Windows desktop results, including the small viewport checks. The physical Chromebook, managed school network and live LMS remain pilot checks.
 
+## Student startup improvement
+
+Cold-cache Chrome at 1366 × 768 and 1× scale requested the 810,218-byte full-world title illustration. The root game now serves a 960 × 690 WebP of the same illustration at that size. Its 283,576-byte transfer saves 526,642 bytes. The measured title resource bodies dropped from 3,628,226 to 3,101,584 bytes (14.5%) before transport compression. Request count stayed at 138. Chrome chose the original artwork at 2× scale. The title layout and playable maps keep the existing art. The classroom smoke test now checks which map loads and catches an accidental download of both sizes.
+
+The next code pass should profile the journey from the title to the first playable map and encounter. The title profile also identified 565,749 bytes in `ohio-standards-data.js`. Trace its use by teacher tools and student practice before deferring it, then check that a saved or linked assignment still opens with its original questions.
+
 ## Next actionable tasks
 
 1. Run the existing [Chromebook trial](CHROMEBOOK-TRIAL.md) on an HP 11A G8 EE or the actual classroom device. Use a cold cache, the school's network and the real assignment link. Record first playable time and transferred bytes, then compare Standard and Light for the 30 FPS target and defense responsiveness.

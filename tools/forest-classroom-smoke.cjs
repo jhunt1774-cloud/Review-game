@@ -1,5 +1,12 @@
 const assert=require('node:assert/strict');
 require('./browser-harness.cjs')(async({evaluate:e,send,wait,errors,missing})=>{
+ const titleMap=await e(`(async()=>{
+  const image=document.querySelector('#title-world-map img');
+  await image.decode();
+  return new URL(image.currentSrc).pathname;
+ })()`);
+ assert.ok(titleMap.endsWith('/assets/world-map-overview-960.webp'), 'The classroom viewport should load the smaller title map');
+ assert.equal(await e(`performance.getEntriesByType('resource').some(r=>new URL(r.name).pathname.endsWith('/assets/world-map-overview.webp'))`),false);
  // Retain coverage of the optional full-story flow; fast play has its own suite.
  await e(`StoryPacing.set('full')`);
  assert.equal(await e(`!!document.querySelector('script[src*="cloud-saves"],script[src*="cloud-config"]')`),false);
