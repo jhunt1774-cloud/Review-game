@@ -57,7 +57,7 @@
   const entry=marks[inMine?'Pass exit':'Trailhead'];
   let pos=point(entry), route=[], frame=0, previous=0, dir=0, phase=0;
   let view={x:0,y:0,w:W,h:H}, fullMap=false;
-  const expedition={journal:false,aid:null,treated:false,mineSurveyed:false,mineLead:null,vaultSurveyed:false,prismAligned:false,potions:2,health:70};
+  const expedition={journal:false,aid:null,treated:false,mineSurveyed:false,mineLead:null,vaultSurveyed:false,prismAligned:false,prismheartCleared:false,potions:2,health:70};
   const goal=document.querySelector('#expedition-goal');
   const pack=document.querySelector('#expedition-pack');
   const interact=document.querySelector('#expedition-interact');
@@ -79,12 +79,22 @@
      expedition.mineLead=saved.expedition.mineLead;
      expedition.vaultSurveyed=saved.expedition.vaultSurveyed===true;
      expedition.prismAligned=expedition.vaultSurveyed&&saved.expedition.prismAligned===true;
+     expedition.prismheartCleared=expedition.prismAligned&&saved.expedition.prismheartCleared===true;
     }
     expedition.potions=expedition.aid==='helped'?1:2;
     expedition.health=expedition.treated?95:70;
    }
   } catch {}
   if(inMine&&!expedition.mineSurveyed){enterArea('pass');return;}
+  if(inMine&&expedition.prismAligned)try {
+   const receipt='web-wizardry-frostpeak-prismheart-return';
+   if(sessionStorage.getItem(receipt)==='victory') {
+    expedition.prismheartCleared=true;
+    pos=point(marks['Vault door']);
+    save();
+    sessionStorage.removeItem(receipt);
+   }
+  } catch {}
   if(inMine) {
    document.title='Frostpeak Mine · Expedition preview';
    document.querySelector('h1').textContent='Frostpeak Mine';
@@ -111,7 +121,8 @@
    updateExpedition(closest);
   }
   function updateExpedition(location) {
-   const task=inMine?(expedition.prismAligned?'Prism seal recorded. Return to the pass through the portal.':
+   const task=inMine?(expedition.prismheartCleared?'Prismheart playtest passed. Return to the pass through the portal.':
+    expedition.prismAligned?'Prism seal recorded. Return to the pass through the portal.':
     expedition.vaultSurveyed?'Vault surveyed. Align the prism lock at the door.':
     expedition.mineLead?'Follow the upper terrace to inspect the vault door.':'Choose the western miners’ shelter or the eastern hoist for a clue.'):
     !expedition.journal?'Find the journal by the wrecked cart.':
@@ -222,7 +233,7 @@
    } else if(place==='vault') {
     title.textContent='Frostpeak vault';
     if(expedition.prismAligned) {
-     copy.textContent='The prism lights are steady. The seal is already in the expedition journal.';
+     copy.textContent=expedition.prismheartCleared?'The expedition journal records the seal and your Prismheart playtest victory.':'The prism lights are steady. The seal is already in the expedition journal.';
      offerCampaignPlaytest();
     }
     else if(expedition.vaultSurveyed)alignPrism();

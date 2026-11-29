@@ -46,9 +46,34 @@ require('./browser-harness.cjs')(async ({send,evaluate,wait,errors,missing}) => 
   await wait(`GameProgress.exportData().data.enemyHp<${hpBefore}`);
   assert.equal(await evaluate(`localStorage.getItem('web-wizardry-v1')`),'existing-campaign');
   assert.equal(await evaluate(`localStorage.getItem(${JSON.stringify(previewKey)})`),preview);
+  // Stage the boss at its last HP, then use the real answer and victory flow.
+  await evaluate(`{
+    const save=GameProgress.exportData(), state=save.data;
+    state.enemyHp=1;
+    delete state.pendingEnemy;
+    localStorage.setItem(save.slot,JSON.stringify(state));
+    GamePlaytest.continue();
+  }`);
+  await wait(`!document.querySelector('#hero-command-menu').hidden`);
+  await evaluate(`{
+    const answer=GameProgress.exportData().data.practice.question.correct;
+    document.querySelector('#hero-menu-actions [data-action=attack]').click();
+    document.querySelectorAll('#answers button')[answer].click();
+  }`);
+  await wait(`document.querySelector('#game').dataset.scene==='result' || !document.querySelector('#next-question').hidden`);
+  await evaluate(`if(document.querySelector('#game').dataset.scene!=='result') document.querySelector('#next-question').click()`);
+  await wait(`document.querySelector('#frostpeak-playtest-return')?.hidden===false`);
+  await evaluate(`document.querySelector('#frostpeak-playtest-return').click()`);
+  await wait(`document.querySelector('#expedition-goal')?.textContent.startsWith('Prismheart playtest passed')`);
+  assert.equal(await evaluate(`document.querySelector('#location').textContent`),'Vault door');
+  const returned=JSON.parse(await evaluate(`localStorage.getItem(${JSON.stringify(previewKey)})`));
+  assert.equal(returned.expedition.prismheartCleared,true);
+  assert.equal(await evaluate(`localStorage.getItem('web-wizardry-v1')`),'existing-campaign');
+  await send('Page.reload');
+  await wait(`document.querySelector('#expedition-goal')?.textContent.startsWith('Prismheart playtest passed')`);
   assert.deepEqual(errors,[]);
   assert.deepEqual(missing.filter(file=>!file.endsWith('/favicon.ico')),[]);
-  console.log('PASS Frostpeak vault handoff, teacher gate, real Prismheart battle and save isolation.');
+  console.log('PASS Frostpeak teacher gate, Prismheart combat, victory return, reload and campaign save isolation.');
 }).catch(error => {
   console.error(error);
   process.exitCode=1;
