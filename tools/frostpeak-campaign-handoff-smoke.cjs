@@ -32,8 +32,28 @@ require('./browser-harness.cjs')(async ({send,evaluate,wait,errors,missing,root}
   assert.equal(await evaluate(`document.querySelector('#playtest-battle').value`),'frostmine-overseer');
   await send('Emulation.setDeviceMetricsOverride',{width:768,height:600,deviceScaleFactor:1,mobile:false});
   await evaluate(`MotionPreference.set('still');document.querySelector('#playtest-gates').checked=false;
+    document.querySelector('#playtest-area').value='world:1';
     document.querySelector('#playtest-launch').click();`);
   await wait(`document.querySelector('#game').dataset.scene==='world' && OpenPaintedMaps.ready()`,30000);
+  assert.equal(await evaluate(`OpenPaintedMaps.sceneAsset()`),'assets/frostpeak-painted-preview.webp');
+  assert.equal(await evaluate(`(() => {
+    const l=OpenPaintedMaps.layout, node=id=>l.nodes.find(n=>n.id===id);
+    return !ForestWorld.route(l.entry,node('m7'),true)&&!!ForestWorld.route(l.entry,node('m7'),false)&&
+      !!ForestWorld.route(l.entry,node('frostmine-entrance'),true);
+  })()`),true);
+  const review=path.join(root,'work','frostpeak-mine');
+  fs.mkdirSync(review,{recursive:true});
+  const passScreenshot=await send('Page.captureScreenshot',{format:'png'});
+  fs.writeFileSync(path.join(review,'campaign-pass.png'),Buffer.from(passScreenshot.data,'base64'));
+  await evaluate(`{
+    const c=DungeonRules.campaign, target=FOREST_NODES.find(node=>node.id==='frostmine-entrance');
+    MouseNavigation.path=MouseNavigation.route(1,c.explorePosition,target,true);
+  }`);
+  await wait(`!document.querySelector('#crypt-interact').hidden && document.querySelector('#crypt-interact').textContent.includes('Enter')`,45000);
+  await evaluate(`document.querySelector('#crypt-interact').click()`);
+  await wait(`document.querySelector('#mine-choice')?.open || DungeonRules.campaign.dungeon?.id==='frostmine'`,20000);
+  await evaluate(`if(document.querySelector('#mine-choice')?.open)document.querySelector('#mine-choice button').click()`);
+  await wait(`DungeonRules.campaign.dungeon?.id==='frostmine' && document.querySelector('#game').dataset.scene==='world' && OpenPaintedMaps.ready()`,30000);
   assert.equal(await evaluate(`OpenPaintedMaps.sceneAsset()`),'assets/frostpeak-mine-painted-preview.webp');
   const routes=await evaluate(`(() => {
     const l=OpenPaintedMaps.layout, target=id=>l.nodes.find(node=>node.id===id);
@@ -78,8 +98,6 @@ require('./browser-harness.cjs')(async ({send,evaluate,wait,errors,missing,root}
   await evaluate(`Array.from(document.querySelectorAll('#sequence-lock button')).find(button=>button.textContent==='Step back').click()`);
   await wait(`document.querySelector('#game').dataset.scene==='world' && OpenPaintedMaps.ready()`);
   assert.match(await evaluate(`document.querySelector('#explore-tip').textContent`),/Exit south/i);
-  const review=path.join(root,'work','frostpeak-mine');
-  fs.mkdirSync(review,{recursive:true});
   const screenshot=await send('Page.captureScreenshot',{format:'png'});
   fs.writeFileSync(path.join(review,'campaign-mine.png'),Buffer.from(screenshot.data,'base64'));
   await evaluate(`document.querySelector('#playtest-jump').click()`);

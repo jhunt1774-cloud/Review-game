@@ -10,6 +10,8 @@ After recording the approach, enter the mine at the same landmark. Take the west
 
 Once the prism is aligned, **Open Prismheart combat playtest** leads to the main game. Open Frostpeak playtest and unlock Teacher mode as usual. **Explore selected area** walks the exported mine map with the campaign party. Turn off Map inspection and Open gates before launch to play the campaign’s four-rune vault lock and encounters. **Test selected battle** jumps straight to the existing Prismheart fight. After victory, **Return to the Frostpeak vault** records the playtest result in the walking preview's journal. This linked playtest uses a separate save, and the normal campaign keeps its original maps. Run `node tools/frostpeak-campaign-handoff-smoke.cjs` to exercise the handoff, mine routes, real rune lock, combat, return and save isolation.
 
+For the uninterrupted map route, open the linked playtest at `index.html?playtest=frostpeak-vault`, select **World 2 · Frostpeak Pass**, and choose **Explore selected area**. Walk across the bridge and up the east switchbacks to the mine entrance, then use the on-screen interaction. The campaign’s summit lock is at the high pasture and does not block the mine entrance. The test exercises this walk and actual entrance before solving the campaign mine lock.
+
 To rebuild the scene and browser assets with Blender, run:
 
 ```powershell
