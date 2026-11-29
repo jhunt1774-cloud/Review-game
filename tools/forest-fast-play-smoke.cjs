@@ -2,6 +2,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 require('./browser-harness.cjs')(async({evaluate:e,send,wait,errors,missing,root})=>{
  await e(`MotionPreference.set('still');document.querySelector('#defense-mode').value='assisted';document.querySelector('#forest-quest-start').click()`);assert.equal(await e(`StoryPacing.brief()`),true);assert.equal(await e(`document.querySelectorAll('#prologue-text p').length`),1);await e(`document.querySelector('#begin-chapter').click()`);await wait(`document.querySelector('#forest-map').dataset.canvasActors==='true'&&RoamingWorld.actors.length>0`);
  await wait(`RoamingWorld.actors.every(a=>{const image=ForestRenderer.image(EnemyRoster.resolve(a.rig,a.questNode).image);return image.complete&&image.naturalWidth;})`);
+ await wait(`[...RegionLoader.cache.keys()].some(url=>url.includes('battle-forest-mossgate-hd.webp'))`);
+ assert.equal(await e(`document.querySelector('#game').dataset.scene`),'world');
+ assert.equal(await e(`[...RegionLoader.cache.keys()].some(url=>url.includes('battle-forest-hollow-hd.webp'))`),false);
  const base=await e(`GameProgress.exportData()`);assert.equal(await e(`document.querySelector('#game').dataset.forestFast`),'true');assert.equal(await e(`getComputedStyle(document.querySelector('#forest-trail-board')).display`),'none');assert.ok(await e(`!document.querySelector('#quest-route-overlay')||getComputedStyle(document.querySelector('#quest-route-overlay')).display==='none'`));
  assert.equal(await e(`document.querySelectorAll('#forest-mini-ground [data-place]').length`),5);assert.equal(await e(`document.querySelector('#forest-mini-ground [data-place=m1]').disabled`),true);assert.equal(await e(`document.querySelector('#forest-mini-ground [data-place=m0]').disabled`),false);
  await e(`RoamingWorld.escape(ForestFastPlay.state.campaign,'m0')`);assert.ok(await e(`RoamingWorld.actors[0].graceUntil>Date.now()+14000`));

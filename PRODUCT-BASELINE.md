@@ -41,7 +41,13 @@ The saved full-route Unreal diagnostic `capture-review.png` shows a legible trai
 
 Cold-cache Chrome at 1366 × 768 and 1× scale requested the 810,218-byte full-world title illustration. The root game now serves a 960 × 690 WebP of the same illustration at that size. Its 283,576-byte transfer saves 526,642 bytes. The measured title resource bodies dropped from 3,628,226 to 3,101,584 bytes (14.5%) before transport compression. Request count stayed at 138. Chrome chose the original artwork at 2× scale. The title layout and playable maps keep the existing art. The classroom smoke test now checks which map loads and catches an accidental download of both sizes.
 
-The next code pass should profile the journey from the title to the first playable map and encounter. The title profile also identified 565,749 bytes in `ohio-standards-data.js`. Trace its use by teacher tools and student practice before deferring it, then check that a saved or linked assignment still opens with its original questions.
+### First fight loading
+
+Fast Play now requests the first Mossgate fight’s artwork once the painted map and party are ready. It reuses the same asset cache and retry path as the encounter itself. It queues only the opening encounter and respects the browser’s data-saving preference.
+
+In one before-and-after desktop Chrome run at 250,000 bytes/s and 100 ms simulated latency, the wait for encounter artwork at the gate fell from 4.50 to 1.02 seconds. Before the change, the gate triggered a 697,874-byte battle scene and a 400,034-byte attack animation. Both downloads began before arrival after the change. Time to the first visible map and party was about 41 seconds in both runs. This profile measures desktop Chrome under emulation. The static audit, packaged Fast Play, classroom, linked-assignment choices, and built-map checks passed.
+
+The next performance target is the first playable map. Profile its download and decode costs before changing the art. The title profile also identified 565,749 bytes in `ohio-standards-data.js`. Trace its use by teacher tools and student practice before deferring it, then check that a saved or linked assignment still opens with its original questions.
 
 ## Next actionable tasks
 
