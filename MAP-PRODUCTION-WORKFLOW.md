@@ -60,3 +60,5 @@ The packaged walking preview in `2fbe9d5` now enters the mine from the mapped ap
 ### Campaign combat handoff
 
 `50a4b5a` links the aligned vault to the real Prismheart fight through Teacher Playtest. The link preselects Lost Expedition Works and Prismheart after the existing teacher access check. It uses the separate playtest save and the campaign’s current map and combat rules. The new painted Frostpeak maps are still in the walking preview. Chrome verified the link, rejected an incorrect access code, launched the boss fight, applied damage for a correct answer and preserved the campaign and walking-preview saves. The normal classroom check passed as well.
+
+`b8f89bf` closes the loop. The linked Prismheart playtest offers **Return to the Frostpeak vault** after victory. Returning adds the result to the existing expedition journal and leaves campaign progress untouched. Chrome verified the last hit through the real question and victory flow, return to the vault, result persistence after reload, and the ordinary classroom path.
