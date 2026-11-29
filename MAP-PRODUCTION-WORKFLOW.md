@@ -56,3 +56,7 @@ The packaged walking preview in `2fbe9d5` now enters the mine from the mapped ap
 ### Prism lock
 
 `015f96b` adds the campaign prism lock’s color sequence to the standalone preview. A surveyed vault door opens the puzzle, including for earlier survey saves. A wrong input resets the attempt. Success illuminates the prism in the existing painting and records the seal in the journal, without adding a new map or generated artwork. The attempted sequence is temporary and the completed seal persists. The existing doorway remains the endpoint of the preview. The packaged Chrome check passed for a wrong attempt, correct alignment, reload, and return to the pass. A separate 768 × 600 check opened the puzzle from an earlier survey save and verified the dialog fit.
+
+### Campaign combat handoff
+
+`50a4b5a` links the aligned vault to the real Prismheart fight through Teacher Playtest. The link preselects Lost Expedition Works and Prismheart after the existing teacher access check. It uses the separate playtest save and the campaign’s current map and combat rules. The new painted Frostpeak maps are still in the walking preview. Chrome verified the link, rejected an incorrect access code, launched the boss fight, applied damage for a correct answer and preserved the campaign and walking-preview saves. The normal classroom check passed as well.
