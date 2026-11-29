@@ -51,6 +51,8 @@ Keep these measurements as a reference. Profile the selected map’s download an
 
 ## Next actionable tasks
 
+The [map production workflow](MAP-PRODUCTION-WORKFLOW.md) gives Blender, Unreal and the AI tools explicit roles and uses Wildwood’s bridge crossing to prove the handoffs.
+
 1. Use the playable Fallswood area on `dev/wildwood-river-valley` (`46ce731`) as the first map-and-gameplay pilot. Start with its painted loop, stone bridge, ruins and ranger shelter. The current quest asks players to recover two pieces of a report before opening the supply terrace. Keep that playable version as the comparison point. Its Chrome smoke test passed entrance, movement, bridge crossing, both objectives, sealed terrace, equipment, reload and return.
 2. Pick one gameplay improvement for the fork that gives the route choice a visible consequence. Implement it with the existing quest, inventory and save systems. Review both route orders at game scale, including the bridge crossing, sealed terrace, reward and return. Keep the painting, walkable paths, interaction points and quest changes reviewable together.
 3. Carry forward the map workflow only after the pilot plays well. Use Frostpeak’s journal and field medic route as a second application when needed. The richer Wildwood valley work and Frostpeak art have uncommitted edits in their own checkouts. Preserve those workspaces while testing isolated candidates. The Unreal studies remain available when a specific terrain or composition problem calls for them.
