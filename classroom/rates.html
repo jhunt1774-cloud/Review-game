@@ -1,22 +1,8 @@
 <!doctype html><meta charset="utf-8"><title>Forest Path ? Unit rates</title>
 <a id="play" href="student.html#quest=g1.H4sIAAAAAAAACtWXzW7jNhCAX2VA5Mja1p-T9FIkW6BFuwss2i72EPhAS2OLMEVqScqp36DnXvoouXffpE9SDCk5cmq0dtDstjeBnBnO_2ffsXdaerDCo4PfH-AbKyqEOeNMao-2wUoKj4wz54WuhK0Yv7tjb4SvGWcZaONxaczGQWmch4ukmMD7WniQDnyN8bRFuxf8ivE7RuYLxlkyY5zlbMETzr6WW1kheOOFimrLXTChu2aJFszq8bEJ42w--eHtJGV88OXA3QXf-3gDFkvZInQOHVxD2bWOjK2U6SysjIV8f2aEdxP41txDI_TuiShFUXbtIBcCuZ5SGMWU_Lie5oyzlC14uo8mai53QQO8Afy5tegcGI109gUZ7LT050XU2nAHjdiggySHVqzRBQ8bqTuPoyDigYN7qRRIDxqxCmEX86gWAilCITi7oqoeFGQQoyiOvXSW417oDaykUg6cR1FJtZvAje9tQUEO1kZVDrIZvB5fJbPHu6Kgu32ESnq0DjCkBEVZ9zohsLSA19NGaopv__V4Nu-_QtF-qhG2RnUNgpUuhkz6YLZooRhSOYGhV6nBa6HXCFIPmssdoBKtwwq8bM7MTytiYUt60UGSgvvQCYvQYIjxXvoasiFis4oKNHKyrIfmkkbDWm7RPVGmogXNkJgkhT9--RWyMMYfHyAhB5MUPv4WzujrAagVssfZrBGERRHdw2qY0N6dzmE1AUpihdo0UgtvLHikat_TTqCmp2aHBoU-a4jfinIDN1ALB-OdQ218cT2BcH0brvOn18l8SI9pPaVGVqi9XEmMG0qZe7TRrdbKMnbNq9oYh3D7JUjv_rrEaLtd0Lj0cjd_J5eN5GCJpegcAm7R7sA1Qim00JL_0kFZoyD9sQ3G2a3xdZBxUIttrIMTDY68jiP7yjQtFZwcieFTygdLnL6CHbHuF-2Zm7TclUo6D96KLSoHaQ6bhno_g9p01k3gu06hgyr0i4uH1CUbqUzfhUJXoMSS1CkOi65THjbNlIR7eNCOonRai6WXeh1q8qZTXrbqwNhyF99g-x49ckl7dyV1BVfDM4yzH7ult6L0vcjKmmakyzj7HrGNEy5U2SkReoec7ydeG19LvY6Jj03vJA1FKEr_EFj80EkbUkIALbHPTZydM_fDEdxenYLbMNqXPXPnhyP9srjNj-A2fT5u6f0swDafZj14F3z2iXGbPAu3l5cj3F71BUnyviKPvB3kAm-PPPVv8jYb8bY45O0IxfkZuD1G2_n-K5ntcTs7jluSiLhNPz1u0_zlcBsYm4ZfiPnA2DTfI5gO_5O4TZ_yND_A7TEaP5e2z6TjKQxOT6QoP4n82eehbXL1v6LtfETbU2H6j1z-rLRNk1NoO-z2edzvL_DndsGZqETr5RbZ4k-C52eswQ8AAA">Continue to the campaign</a>
 <script>
-// Copy only this pilot's short quest into its campaign slot. Never replace campaign progress.
-try {
- const before='web-wizardry-assignment-56731a0cd7d6532a03217483fc675bfbbd029b02ddace60eb26b10dda9fd96c8';
- const after='web-wizardry-assignment-0d7c7a338c324925a52d05435ae27507e2dc12d69f0d87076298df61c9415814';
- if(!localStorage.getItem(after)&&!localStorage.getItem(after+'-backup')){
-  const s=JSON.parse(localStorage.getItem(before));
-  if(s?.version===1&&s.adventure==='forest-quest'&&s.lesson?.route==='forest'&&s.campaign?.forestQuest&&Array.isArray(s.campaign.completed)){
-   delete s.adventure;
-   delete s.lesson.route;
-   delete s.campaign.forestQuest;
-   if(s.phase==='complete'||s.phase==='world'&&String(s.campaign.location).startsWith('forest-')){
-    s.phase='world';s.campaign.location='entry';delete s.campaign.explorePosition
-   }
-   localStorage.setItem(after,JSON.stringify(s))
-  }
- }
-} catch {}
-location.replace(document.getElementById('play').href)
+const target=new URL(document.getElementById('play').href);
+target.search=location.search;
+target.searchParams.set('world','emerald');
+location.replace(target.href);
 </script>
