@@ -1,0 +1,73 @@
+#teacher.qt-simple>:is(.teacher-grid,.teacher-workspace-nav,#workspace-home,#workspace-results,#teacher-setup,#teacher-playtest,#qt-back),#teacher.qt-simple #qt-back,#teacher:not(.qt-simple) #quick-teach,#champ-badge,[hidden]#champ-score,[hidden]#champ-setup{display:none!important}
+#quick-teach,#champions{--edge:#52605a;color:#fff2d2;font:16px/1.4 system-ui}
+#quick-teach{max-width:1060px;margin:1rem auto}
+.qt-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.qt-columns>section,#champions{background:linear-gradient(145deg,#173338,#0b1e25);border:1px solid #a88952;border-radius:16px;padding:18px;min-width:0}
+.qt-top,.qt-line,.qt-answer{display:flex;align-items:center;gap:8px}
+.qt-top{flex-wrap:wrap}
+.qt-line,.qt-answer{border-bottom:1px solid var(--edge);padding:5px 0;justify-content:space-between}
+.qt-line button{flex:none;padding:4px 10px}
+#quick-teach label,#champions label{display:block;color:#efd39e;font-weight:600;margin:.5rem 0}
+#quick-teach :is(input:not([type=radio]),select,textarea),#champ-bank{display:block;width:100%;color:white;background:#071c21;border:1px solid #64827d;border-radius:7px;padding:.55rem;font:inherit;box-sizing:border-box}
+#qt-form input[type=radio]{width:20px;height:20px;accent-color:#edc277}
+#qt-list,#qt-selected{max-height:43vh;overflow:auto;overflow-wrap:anywhere}
+#qt-selected{max-height:30vh}
+#qt-list details{border-bottom:1px solid var(--edge);padding:10px 4px}
+#qt-list summary{cursor:pointer;color:#ffdfa1}
+#qt-list button{display:block;text-align:left;margin:6px 0;white-space:normal}
+#qt-status{color:#a7e6c6}
+#champions{width:min(680px,92vw);max-height:92vh;box-sizing:border-box;overflow:auto;padding:26px}
+#champions::backdrop{background:#031019de}
+#champions h2{font:700 clamp(26px,4vw,44px) Georgia;margin:.35rem 0;color:#ffe4a6}
+#champ-close{float:right}
+#champ-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#champ-cards button{min-width:0;padding:5px;background:#0b1e25;color:#fff1c7}
+#champ-cards button[aria-pressed=true]{outline:3px solid #f6cc7a;background:#325150}
+#champ-cards img{width:100%;display:block}
+#champ-launch{margin-bottom:4px}
+body[data-champion] #champ-badge{display:flex!important;align-items:center;gap:.7em;position:static;background:#102226ed;border-radius:10px;padding:4px 9px;z-index:1000;color:#ffdf96}
+body[data-champion] #champ-exit{padding:.3em .6em}
+body[data-champion] #battle{position:relative}
+body[data-champion] #heroes .hero{visibility:hidden!important;pointer-events:none}
+body[data-champion="0"] #heroes #hero-0,body[data-champion="1"] #heroes #hero-1,body[data-champion="2"] #heroes #hero-2,body[data-champion="3"] #heroes #hero-3{visibility:visible!important;pointer-events:auto;position:absolute!important;top:0!important;left:calc(50% - var(--champ-offset) - var(--champ-width) / 2)!important;width:var(--champ-width)!important;height:100%!important;margin:0!important}
+@media(max-width:730px){.qt-columns,#champ-cards{grid-template-columns:1fr 1fr}.qt-columns{grid-template-columns:1fr}}
+body[data-champion] #progress,body[data-champion] #home,body[data-champion] #party .party-card{display:none!important}
+body[data-champion="0"] #party .party-card:nth-child(1),body[data-champion="1"] #party .party-card:nth-child(2),body[data-champion="2"] #party .party-card:nth-child(3),body[data-champion="3"] #party .party-card:nth-child(4){display:block!important}
+body[data-champion] #heroes .hero[aria-hidden=true] *{visibility:hidden!important}
+body[data-champion] #champ-badge{display:flex!important;gap:10px;align-items:center;color:#ffe5a5;font-weight:600}
+#champ-badge{display:none}
+#qt-links{margin:10px 0}
+#qt-links button{margin:5px 0}
+body[data-champion] #enemy-name{background:#102226ee;padding:2px 8px;border-radius:6px}
+body[data-champion] #hero-command-menu{max-width:95vw}
+
+.qt-line details{flex:1;min-width:0}
+.qt-line summary{cursor:pointer}
+.qt-line details strong{display:block;color:#a7e6c6}
+#qt-selected details>*:not(summary){padding:3px 12px}
+
+#qt-preview{width:min(580px,92vw);padding:24px;border:1px solid #c59857;border-radius:16px;background:#10292d;color:#fff0cd;overflow-wrap:anywhere}
+#qt-preview::backdrop{background:#02090cd9}
+#qt-preview form{float:right}
+#qt-preview h3{clear:both}
+#qt-answers button{width:100%;text-align:left;display:block;margin:7px 0;white-space:normal;overflow-wrap:anywhere}
+#qt-answers button.qt-right{background:#205d49;border-color:#98e5b4;color:white}
+#qt-links{border-top:1px solid #61766a;padding-top:.5em}
+#quick-teach [hidden]{display:none!important}
+#qt-selected .qt-line button{font-size:.85rem;padding:.35rem .6rem}
+#qt-links button{margin-right:6px}
+
+#quick-teach{scroll-margin-top:64px}
+#qt-links{border:0;margin-top:0;padding-top:0}
+#qt-links #qt-file,#qt-links #qt-make{display:block;width:100%}
+#qt-links #qt-note{line-height:1.55;font-size:.9rem}
+#qt-share[aria-expanded=true]{outline:2px solid #ffe6a8}
+#qt-selected{max-height:27vh}
+
+/* Keep both feet on the same baseline regardless of roster slot. */
+body[data-champion] #arena{
+ --champ-offset:min(12vw,21vh);
+ --champ-width:min(20vw,calc(var(--actor-height)*.9));
+}
+body[data-champion] #game #battle #arena #heroes{left:0!important;width:100%!important;pointer-events:none}
+body[data-champion] #game #battle #arena #enemy{right:auto!important;left:calc(37.5% + var(--champ-offset))!important;width:25%!important}

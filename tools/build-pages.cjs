@@ -20,3 +20,12 @@ for (const match of html.matchAll(/(?:src|href)="([^"?#]+)(?:[?#][^"]*)?"/g)) {
 assert.ok(!html.includes('cloud-saves.js'), 'Account saves must not load in the classroom game');
 for (const file of ['pdf.mjs','pdf.worker.mjs','mammoth.browser.js']) assert.ok(fs.existsSync(path.join(output,'document-libs',file)));
 console.log('PASS static Pages package, relative entry paths and local document readers: '+output);
+
+const pilot = path.join(output, 'classroom');
+fs.cpSync(path.join(root,'classroom'),pilot,{recursive:true});
+for (const name of ['index.html','student.html','teacher.html','rates.html']) {
+ const page=fs.readFileSync(path.join(pilot,name),'utf8');
+ for(const match of page.matchAll(/(?:src|href)="([^"?#]+)(?:[?#][^"]*)?"/g)){
+  if(!/^(?:https?:|data:|mailto:)/.test(match[1]))assert.ok(fs.existsSync(path.join(pilot,match[1])),match[1]);
+ }
+}

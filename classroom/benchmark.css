@@ -1,0 +1,370 @@
+﻿/* Local preview only. Keep the campaign HUD and controls intact. */
+#forest-quest-card {
+ position:relative; isolation:isolate; overflow:hidden;
+ background:linear-gradient(90deg,#071e1bf7 6%,#102e25eb 45%,#0b1b16b0 77%,#0b1b1630),url("assets/battle-forest-mossgate-hd.webp") center 54%/cover;
+ border:1px solid #b39b60; border-radius:14px; padding:clamp(16px,2vw,30px);
+ text-align:left; box-shadow:inset 0 0 28px #001d18a0,0 9px 32px #03151177;
+}
+#forest-quest-card h2{color:#ffe5ac;font: bold clamp(24px,2.5vw,40px)/1.12 Georgia,serif;margin:8px 0}
+#forest-quest-card p{margin:8px 0;max-width:43ch;color:#f2f1db;text-shadow:0 1px 3px #001e18}
+#forest-quest-card .forest-quest-actions{justify-content:flex-start}
+#forest-quest-card .eyebrow{color:#f6ca79;letter-spacing:.14em}
+#forest-quest-card button:focus-visible,#studio-trails button:focus-visible,#forest-trail-board button:focus-visible{outline:3px solid #97ebff;outline-offset:2px}
+#forest-trail-board:not([data-compact=true]) {
+ background:linear-gradient(145deg,#102f29f7,#061f1cf2);
+ border:1px solid #a89159;border-radius:12px;box-shadow:0 8px 24px #031a1966;
+ padding:12px; width:min(380px,40vw);overflow:auto;
+}
+#forest-trail-board #forest-panel-toggle{float:right;margin:0;font-size:11px}
+#forest-trail-heading{color:#f8d68f;font: bold 18px/1.5 Georgia,serif}
+#forest-route-steps{clear:both;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0}
+#forest-route-steps button{padding:6px 8px;text-align:left;font-size:12px}
+#forest-route-steps button:disabled{opacity:1;color:#c5d1c3;border-color:#577267}
+#forest-route-steps button[data-current=true],#forest-follow{background:#f1cf86;color:#122c23;border:1px solid #ffe6ae;font-weight:bold}
+#forest-trail-board #forest-preparations{color:#d4dfca;line-height:1.4}
+#studio-trails::backdrop{background:#061511dd}
+#studio-trails{width:min(94vw,1120px);box-sizing:border-box}
+#studio-trails canvas{margin:8px auto;width:min(100%,108vh);display:block;border-radius:8px}
+#studio-trails section:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+#studio-trails:has(section:not([hidden])) canvas{width:min(100%,70vh)}
+#studio-trails button{overflow-wrap:anywhere;min-height:36px}
+#studio-trails [role=status]{font:500 15px/1.4 system-ui,sans-serif}
+#studio-trails strong{letter-spacing:.12em;margin-right:12px;color:#f6ce82}
+@media(max-width:900px),(max-height:640px){
+ #forest-trail-board:not([data-compact=true]){width:min(330px,47vw);padding:8px;}
+ #forest-route-steps button{font-size:11px;padding:4px}
+ #forest-trail-heading{font-size:15px}
+ #forest-quest-card{background-position:60% center}
+}
+#studio-start{background:#133c38;border-color:#d2b471;color:#ffe4a6}
+#studio-trails{width:fit-content;max-width:98vw;max-height:98dvh!important;background:linear-gradient(140deg,#172f2b,#071915)!important;border:1px solid #c7a769!important}
+#studio-trails::backdrop{background:#04100ff5}
+#studio-trails .trail-title{display:flex;gap:10px;align-items:center;justify-content:space-between}
+#studio-trails .trail-title span{font:600 clamp(16px,2vw,25px) Georgia;color:#fff2c8;text-align:left;flex:1}
+#studio-trails .trail-title strong{font:600 12px system-ui;color:#d5bc86}
+#studio-trails canvas{width:min(92vw,calc(150dvh - 198px),1536px)}
+#studio-trails:has(#trail-gate:not([hidden])) canvas{width:min(92vw,calc(150dvh - 268px),1536px)}
+#studio-trails:has(section:not([hidden])) canvas{width:min(90vw,72dvh)}
+#studio-trails #trail-gate{background:#edca86;color:#102a23;margin-top:5px}
+#studio-trails [role=status]{max-width:min(92vw,900px);margin:auto}
+@media(max-width:540px){#studio-trails .trail-title{flex-wrap:wrap}#studio-trails .trail-title span{flex-basis:100%}}
+
+/* Anchor the Heart above the eastern exit without covering the nearby bridge. */
+.elderfall .forest-mini-place[data-place=m3]{transform:translate(calc(-100% + 6px),-39px)}
+.elderfall .forest-mini-place[data-place=m3]::before{left:auto;right:3px;top:36px}
+.elderfall .forest-mini-place[data-place=m3]::after{content:"";position:absolute;right:5px;top:100%;height:14px;width:1px;background:#bdcdb9;pointer-events:none}
+
+#mill-road{position:absolute;left:12px;top:52px;z-index:15;background:#17342e;color:#ffe2a1;border:1px solid #caac67;border-radius:20px;padding:8px 14px}
+#studio-trails.journey{margin:auto;inset:0;width:100vw!important;height:100dvh;max-width:none!important;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;background:#0a1716!important;color:#fff3cd}
+#studio-trails.journey[open]{display:grid;grid-template-rows:52px minmax(0,1fr) 56px}
+#studio-trails.journey canvas{width:100%!important;height:100%;margin:0;object-fit:cover;border-radius:0;mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent)}
+#studio-trails.journey .trail-title{width:min(96%,1180px);margin:auto;gap:12px}
+#studio-trails.journey [role=status]{font-size:15px;color:#ffdf97;padding:6px}
+#studio-trails.journey section:not([hidden]){position:absolute;inset:auto 0 0;margin:auto;background:#102722f7;width:min(90%,740px);padding:14px;max-height:80vh;overflow:auto;border:1px solid #be9d5b;border-radius:14px}
+#studio-trails.journey section p{grid-column:1/-1;font-size:18px;color:#fff3ca;white-space:pre-line}
+#studio-trails.journey #trail-gate{position:absolute;bottom:55px;left:50%;transform:translateX(-50%);box-shadow:0 3px 12px #0009}
+#studio-trails.journey button{min-height:34px}
+
+#studio-trails.journey #road-beacon{position:absolute;z-index:2;transform:translate(-50%,-50%);border:2px solid #ffe7a3;box-shadow:0 0 0 4px #40260877,0 2px 18px #0008;background:#163431;width:44px;height:44px;border-radius:50%;padding:0}
+#road-beacon::before{display:block;content:'';margin:auto;width:21px;height:19px;background:#ffdc82;clip-path:polygon(0 0,100% 50%,0 100%,23% 50%);transform:rotate(var(--bearing))}
+#studio-trails.journey section:not([hidden]){bottom:12px;width:min(90%,720px);padding:14px 18px 18px;box-shadow:0 15px 60px #0009;background:linear-gradient(125deg,#102723fc,#142e32fc);text-align:left;border-color:#d7b876;gap:8px}
+#studio-trails.journey section header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding-bottom:9px;border-bottom:1px solid #d8c99644;color:#eff2df;font:14px/1.4 system-ui}
+#studio-trails.journey section header img{flex:none;object-fit:cover;border-radius:50%;border:1px solid #d7b876}
+#studio-trails.journey section header strong{display:block;color:#efca82;font:600 17px Georgia;margin-bottom:3px}
+#studio-trails.journey section p{margin:5px 0 9px;line-height:1.3;overflow-wrap:anywhere}
+#studio-trails.journey section button{display:flex;align-items:center;text-align:left;gap:10px;overflow-wrap:anywhere;white-space:normal;padding:9px 12px;min-height:46px;font-size:15px}
+#studio-trails.journey section button::before{content:attr(data-key);display:grid;place-items:center;min-width:24px;height:24px;border:1px solid #eed29480;border-radius:6px;color:#ffdf9d}
+#studio-trails.journey section button:disabled{opacity:.72;text-decoration:line-through;background:#563733}
+#studio-trails.journey section small{grid-column:1/-1;color:#ffd3ab;font-size:14px}
+#studio-trails.journey #road-reward{position:absolute;top:65px;left:50%;transform:translateX(-50%);width:min(68%,540px);padding:10px 16px;background:#112b28f5;box-shadow:0 6px 20px #0005;border:1px solid #cab177;border-radius:12px;font:15px/1.4 system-ui;color:#f9f7eb;max-height:23vh;overflow:auto;overflow-wrap:anywhere}
+#road-reward strong{display:block;color:#ffdf98;font:600 18px Georgia;margin-bottom:4px}
+#studio-trails.journey #road-guide{background:#f1cf88;color:#172924;font-weight:bold}
+@media(max-width:680px){#studio-trails.journey section:not([hidden]){grid-template-columns:1fr}#studio-trails.journey .trail-title strong{display:none}}
+
+#studio-trails.journey #vault-action{position:absolute;left:14px;bottom:66px;border:1px solid #efc77b;background:#241b2df5;color:#ffdc9a;box-shadow:0 4px 10px #07091788;border-radius:18px;padding:7px 14px}
+
+#game canvas[data-stage] {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;z-index:-1}
+#game > canvas[data-stage="forming"] {position:fixed;z-index:9999;pointer-events:auto;background:#151726}
+#arena.sun-vault,#result.vault-loot {isolation:isolate;background:#14101c!important}
+#arena.sun-vault canvas[data-stage] {filter:brightness(.79)}
+#result.vault-loot canvas[data-stage] {position:fixed;filter:brightness(.32)}
+#arena.sun-vault::before {background:linear-gradient(#06111acc,transparent 44%,transparent 61%,#09101c99)!important}
+
+@media (max-height:680px) and (min-width:760px){
+ #arena.sun-vault #hero-command-menu:has([data-action=attack]){top:auto!important;bottom:10px!important;width:246px!important}
+ #arena.sun-vault #hero-command-tabs{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px}
+ #arena.sun-vault #hero-command-tabs button{padding:6px 3px!important;min-height:40px!important;text-align:center}
+}
+
+html:is([data-vault-scale=B],[data-vault-scale=C],[data-vault-scale=D]) #arena.sun-vault :is(.hero,#enemy-art) > :is(canvas,svg,img){
+ transform-origin:50% 96%;
+ scale:var(--vault-figure);
+ translate:calc((var(--vault-figure) - 1) * 50%) 0;
+}
+
+/* One projection for the walkers and the combat actors. */
+html[data-vault-scale=D] #game #battle #arena.sun-vault{--ground:var(--seal-ground)}
+html[data-vault-scale=D] #game #battle #arena.sun-vault #heroes{
+ left:0;width:100%;display:block;pointer-events:none
+}
+html[data-vault-scale=D] #game #battle #arena.sun-vault #heroes .hero{
+ position:absolute;width:13.8%;margin-left:-6.9%;pointer-events:auto;
+}
+html[data-vault-scale=D] #arena.sun-vault #hero-0{left:var(--seat-x0);top:var(--seat-y0);z-index:4}
+html[data-vault-scale=D] #arena.sun-vault #hero-1{left:var(--seat-x1);top:var(--seat-y1);z-index:2}
+html[data-vault-scale=D] #arena.sun-vault #hero-2{left:var(--seat-x2);top:var(--seat-y2);z-index:3}
+html[data-vault-scale=D] #arena.sun-vault #hero-3{left:var(--seat-x3);top:var(--seat-y3);z-index:1}
+html[data-vault-scale=D] #game #battle #arena.sun-vault #enemy{
+ right:auto;left:calc(var(--seat-x4) - 12.5%);bottom:calc(100% - var(--ground) - var(--seat-y4))
+}
+html[data-vault-scale=D] #game #battle #arena.sun-vault #heroes .hero[data-striding]{z-index:9}
+html[data-vault-scale=D] #game #battle #arena.sun-vault #party .party-card{
+ left:10%!important;top:calc(29% + var(--rank) * 46px)!important
+}
+html[data-vault-scale=D] #party [data-hero="0"]{--rank:0}
+html[data-vault-scale=D] #party [data-hero="1"]{--rank:1}
+html[data-vault-scale=D] #party [data-hero="2"]{--rank:2}
+html[data-vault-scale=D] #party [data-hero="3"]{--rank:3}
+html[data-vault-scale=D] #game #battle #arena.sun-vault #enemy-read{left:4%!important;max-width:38%}
+
+@media(min-width:900px){
+ html[data-vault-scale=D] #game #battle #arena.sun-vault #hero-command-menu:has([data-action=attack]){
+  left:auto!important;right:2%!important;width:min(24%,270px)!important;bottom:4%!important
+ }
+}
+
+@media(min-width:900px){
+ html[data-vault-scale=D] #arena.sun-vault .defense-feedback{
+  left:23.5%!important;top:calc(29% + var(--rank) * 46px)!important;
+  width:12%!important;padding:4px 2px;font-size:11px;
+ }
+ #defense-feedback-0{--rank:0}
+ #defense-feedback-1{--rank:1}
+ #defense-feedback-2{--rank:2}
+ #defense-feedback-3{--rank:3}
+}
+
+@media(min-width:900px){
+ html[data-studio-rpg] #game #battle #arena{
+  & #forest-battle-read{top:58px;left:3%;width:auto;max-width:46%;border:1px solid #bb975d;border-radius:10px;background:#091f24f5;padding:8px 13px}
+  & #forest-battle-read[open]{max-height:62%;width:410px;z-index:46}
+  & #forest-battle-read:not([open]) summary :is(strong,span){display:none!important}
+  & .vault-tactics{color:#ffdc95;font:600 15px Georgia}
+  & #forest-defense-sequence{font-size:13px;color:#fff3d7}
+  & #party .party-card:has(.vault-face){padding-left:40px;width:150px!important;left:9.2%!important;background:#0b2228ed;border:1px solid #917e5b;border-radius:8px}
+  & #party .party-card[data-forest-target=true]{border-color:#ffc46c}
+  & .vault-face{position:absolute;left:3px;top:3px;width:34px;height:34px;border-radius:50%;background:#224048}
+  & #hero-command-menu[data-command-group=main]:has([data-action=attack]){
+    background:linear-gradient(135deg,#142f35f7,#0b1922fa);border:1px solid #c99f58;border-radius:14px;padding:10px;max-height:none!important;width:232px!important;bottom:1.5%!important;box-shadow:0 8px 22px #06101966
+  }
+  & #hero-command-menu[data-command-group=main] #hero-command-tabs{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:6px!important;margin-top:8px}
+  & #hero-command-menu[data-command-group=main] #hero-command-tabs button{display:flex!important;align-items:center;justify-content:center;flex-direction:column;padding:4px!important;gap:1px;border:1px solid #788e87;border-radius:8px;background:linear-gradient(#234648,#152e32);color:#fff1d5;font:bold 14px Georgia!important;min-height:62px!important}
+  & #hero-command-menu[data-command-group=main] #hero-command-tabs button:is(:hover,:focus-visible){border-color:#ffdc8d;background:#345655}
+  & #hero-command-tabs svg{display:none}
+  & #hero-command-menu[data-command-group=main] #hero-command-tabs svg{display:block;width:34px;height:34px}
+  & #hero-command-menu[data-command-group=main] #hero-menu-note{display:none}
+  & #hero-command-menu[data-command-group=main] button[data-action=flee]{background:transparent;border:none;text-align:center;min-height:26px;padding:3px;color:#e6daca}
+  & #hero-command-menu:not([data-command-group=main]) #hero-command-tabs{grid-template-columns:repeat(2,1fr)!important}
+  & #question-panel{background:#0c2029f7;border:1px solid #d5ae64;border-radius:12px}
+  & #question-panel .question-top{color:#efdaaa}
+  & #answers button{border-radius:8px;font-size:15px}
+ }
+}
+
+html[data-studio-rpg] #game #battle #arena #hero-command-menu:not([data-command-group=main]){
+ & #hero-menu-actions .action-icon{display:none!important}
+ & #hero-menu-actions button:disabled{opacity:.76}
+ & #hero-menu-actions button[data-action] strong{font-size:14px}
+ & #hero-menu-actions button[data-action] small{font-size:12px}
+ & #hero-command-tabs button[aria-pressed=true]{border-color:#ffd58c;background:#325454}
+}
+html[data-studio-rpg] #game #battle #arena #question-panel{
+ & .question-top *{color:#f3daa8;opacity:1}
+ & #answers button{font-size:15px!important}
+ & #question{font-size:clamp(16px,1.6vw,21px)}
+}
+
+html[data-studio-rpg] #forest-battle-read[open] .vault-tactics{display:block;margin-bottom:6px}
+@media(max-width:899px){
+ html[data-studio-rpg] :is(.vault-face,#hero-command-tabs svg,.vault-tactics){display:none}
+}
+
+/* Oversize spell frames extend above the foot anchor, not below it. */
+html[data-vault-scale=D] #game #battle #arena.sun-vault .hero[data-portrait-width="440"] .actor-portrait{position:absolute!important;top:auto!important;bottom:0!important}
+html[data-vault-scale=D] #arena.sun-vault #hero-0[data-state=attack][data-frame="7"] .actor-portrait{clip-path:inset(0 0 0 7%)}
+
+/* Shared battle controls. Keep the compact layout at smaller sizes. */
+@media(min-width:900px) and (min-height:540px){
+ html[data-studio-rpg] #game #battle #arena{
+  & #hero-command-menu:not([data-command-group=main]):has([data-action=attack]){
+   max-height:calc(100% - 154px)!important;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#a68a50 #102427;
+   border:1px solid #ba995f;border-radius:13px;background:linear-gradient(130deg,#142e32fa,#0d1c23fc);
+   & #hero-command-tabs button{border-radius:7px;border:1px solid #57716a}
+   & #hero-command-tabs button[aria-pressed=true]{background:#3d4938;color:#ffe1a1;border-color:#d6b777}
+   & #hero-menu-actions button{border-radius:7px;padding:7px!important}
+   & #hero-menu-actions button[data-action] strong{color:#ffe9ba}
+  }
+  & #hero-command-menu[data-command-group=main]:not([hidden]):has([data-action=attack]){
+   display:grid!important;grid-template-columns:minmax(144px,1.4fr) 4fr 72px;grid-template-rows:1fr 1fr;
+   align-items:center;gap:0 12px;left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+   width:min(820px,91%)!important;bottom:3%!important;padding:10px 16px!important;
+   border-radius:16px;border:1px solid #dcba72;background:linear-gradient(105deg,#213f3cfa,#091c23fc 35%,#10282bfc);
+   box-shadow:inset 0 0 0 3px #0c1b20,inset 0 0 0 4px #bd965445,0 8px 25px #030e16ab;
+   & #hero-menu-title{grid-area:1/1;align-self:end;position:relative;padding-left:60px;display:block;overflow:visible;color:#ffdfa2;font: bold 19px Georgia;text-align:left}
+   & #hero-menu-title img{position:absolute;left:0;top:calc(100% - 25px);width:50px;height:50px;object-fit:cover;border-radius:50%;border:2px solid #cdaa63}
+   & #hero-menu-status{grid-area:2/1;align-self:start;padding-left:60px;margin:4px 0;text-align:left;color:#d1e3d9;font-size:13px}
+   & #hero-command-tabs{grid-area:1/2/3/3;grid-template-columns:repeat(4,minmax(0,1fr))!important;margin:0!important;gap:9px!important}
+   & #hero-command-tabs button{
+    border-radius:11px;min-height:82px!important;border:1px solid #aa905b;
+    background:radial-gradient(ellipse at 50% 34%,#506050,#213738 55%,#12272c);
+    box-shadow:inset 0 0 0 2px #08171a85,inset 0 2px 5px #fff3;letter-spacing:.2px;
+    font:bold 16px Georgia!important;text-shadow:0 1px 3px #000
+   }
+   & #hero-command-tabs img{display:block;height:50px;width:56px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #0009)}
+   & #hero-command-tabs svg{display:none}
+   & #hero-command-tabs button:is(:hover,:focus-visible):enabled{background:radial-gradient(#716239,#42351f);border-color:#ffdf8b}
+   & #hero-menu-actions{grid-area:1/3/3/4;align-self:end;margin:0!important;display:block!important;padding:0!important}
+   & #hero-menu-actions button[data-action=flee]{width:100%;min-height:38px!important;color:#ecc7ac;font-size:14px!important}
+   & button:focus-visible{outline:2px solid #ffe4a3!important;outline-offset:-4px}
+   & #hero-menu-close{position:static!important;grid-area:1/3;justify-self:center;width:38px;height:34px}
+  }
+ }
+ html[data-studio-rpg] #game:has(#question-panel:not([hidden])) #battle #arena #heroes .hero[data-turn=true]:not([data-boss-target=true])::after{content:none!important}
+ html[data-studio-rpg] #game:has(#arena) #battle-dock{
+  & #question-panel:not([hidden]){
+   padding:12px 18px!important;border-radius:14px!important;border:1px solid #c9ab70!important;
+   background:linear-gradient(115deg,#142f31fa,#0b1e26fc)!important;
+   box-shadow:inset 0 0 0 3px #081b20,inset 0 0 0 4px #c5a16945,0 6px 22px #020b12aa;
+   & .question-top,& .question-top :is(#turn,#school){color:#eac889!important;opacity:1!important;font-size:12px!important}
+   & #question{font-size:clamp(16px,1.6vw,21px)!important;font-weight:600;color:#fff6df;line-height:1.25;margin:6px 0 9px;overflow-wrap:anywhere}
+   & #answers{gap:6px 10px!important}
+   & #answers button{display:flex;align-items:center;gap:10px;font-size:15px!important;text-align:left;border-radius:8px!important;padding:5px 10px!important;min-height:42px!important;overflow-wrap:anywhere}
+   & #answers button:enabled{background:linear-gradient(#2c4b4c,#1b383f);border:1px solid #68847b;color:#fff8e9}
+   & #answers button:enabled:hover{border-color:#ffcf75;background:#375954}
+   & .answer-key{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#ffe2a4;background:#0a1d25;border:1px solid #bd9c61;font:bold 15px Georgia}
+  }
+  & #question-panel button:focus-visible{outline:2px solid #ffe4a3!important;outline-offset:-4px}
+ }
+}
+html[data-studio-rpg] #hero-command-tabs img{display:none}/* Read the keeper, not a diagram. The larger hit surface stays clickable. */
+html[data-studio-rpg] #game #battle #arena{
+ & #forest-attack-tell{display:none!important}
+ & #vault-practice,& #vault-drill{position:absolute;z-index:38;bottom:calc(3% + 114px);right:4%;border:1px solid #bfa15e;border-radius:9px;background:#10282bf5;color:#ffe7ac;padding:9px 16px}
+ & #vault-practice{min-height:40px}
+ & #vault-drill:not([hidden]){display:grid;place-items:center;left:50%;transform:translateX(-50%);right:auto;bottom:12px;width:min(96%,740px);gap:5px;text-align:center;color:#fff1cd}
+ & #vault-drill strong{font: bold 17px Georgia;color:#ffcf7d}
+ & #vault-drill span{font:14px system-ui}
+ & #vault-drill button{font:bold 15px system-ui;min-height:40px;padding:6px 14px;background:#244547;color:#fff3d1;border:1px solid #a49768;border-radius:7px}
+ & #vault-drill nav{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+ &[data-drill] #hero-command-menu,&[data-drill] #vault-practice,&[data-drill=playing] #vault-drill nav{display:none!important}
+ &[data-drill] .hero:after{content:none!important}
+ &[data-drill] :is(#party,#heroes,#forest-battle-read){pointer-events:none}
+ & #keeper-glint{position:absolute;pointer-events:none;z-index:30;width:32px;height:32px;transform:translate(-50%,-50%);background:radial-gradient(#fff,#ffdc76 46%,#ffc33c00 72%);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+ & #heroes .hero[data-response=now] .actor-portrait{filter:drop-shadow(0 0 5px #ffe177) drop-shadow(0 0 3px #ffb125)!important}
+ & #heroes .hero[data-response=perfect] .actor-portrait{filter:drop-shadow(0 0 6px #80ffc5) drop-shadow(0 0 3px #47ffb8)!important}
+ & #attack-cue[data-style=arrow]{
+  min-width:0!important;width:104px!important;height:46px!important;display:flex;align-items:center;justify-content:center;gap:0;z-index:39;
+  & .defense-rings{display:none!important}
+  & #attack-cue-action{background:#0a2128;color:#fff3cb;border:1px solid #dabc75;width:36px;height:36px;border-radius:9px;font:700 25px system-ui}
+  & #defense-word:not(:empty){font:bold 13px system-ui;background:#10282bf5;color:#fff4cd;padding:6px;border-radius:0 6px 6px 0}
+  &[data-response=now] :is(#attack-cue-action,#defense-word:not(:empty)){background:#ffda74;color:#142123}
+  &[data-response=perfect] :is(#attack-cue-action,#defense-word:not(:empty)){background:#91ffce;color:#132825}
+  &[data-response=chosen]{opacity:.72}
+ }
+ & #attack-cue[hidden],& #attack-cue[data-style=ring] #defense-word{display:none!important}
+}
+@media(max-width:899px){
+ html[data-studio-rpg] #game #battle #arena #vault-practice{bottom:8px;left:8px;right:auto}
+}
+
+html[data-studio-rpg] #game {
+ & #arena #attack-cue[data-style=arrow]:not([hidden]){display:flex!important;flex-direction:row!important;align-items:center!important;gap:0!important}
+ & #vault-drill[hidden],&:has(#arena[data-drill]) #forest-battle-read{display:none!important}
+ &:has(#arena[data-coached=yes]) #battle-dock #enemy-defense{visibility:hidden!important;pointer-events:none!important}
+}
+
+html[data-raven-road] #studio-trails #raven-journal{
+ margin:auto;width:min(570px,92vw);max-height:87vh;overflow:auto;padding:clamp(14px,3vw,30px);
+ color:#f5e6c3;background:linear-gradient(140deg,#203d38,#0e1c22);border:1px solid #c39b55;
+ box-shadow:0 0 0 4px #172420,0 18px 60px #0009;border-radius:12px;text-align:left;font:15px/1.45 system-ui;
+ &::backdrop{background:#060f12ad}
+ & small,& #raven-next{color:#f4ca7c;font-weight:700}
+ & h2{font:normal 27px Georgia;margin:8px 0}
+ & ol{padding:0;list-style:none}
+ & li{border-top:1px solid #d7be8838;padding:7px 0;color:#bdc9bd}
+ & li[data-state=current]{color:#ffe198}
+ & li[data-state=done]{color:#94dcbd}
+ & button{background:#f3d597;color:#132622;font-weight:bold}
+}
+html[data-raven-road] #studio-trails:not(.journey) #raven-book{display:none}
+
+html[data-raven-road] #studio-trails #raven-cache{
+ position:absolute;transform:translate(-50%,-85%);width:48px;height:48px;
+ padding:0;border:none;background:none;box-shadow:none;filter:drop-shadow(0 0 5px #ffc957);
+ & img{width:100%;height:100%}
+ &[hidden]{display:none!important}
+}
+
+/* Keep the objective and tactics disclosures independently clickable. */
+@media(min-width:900px){
+ html[data-studio-rpg] #game #battle #arena:has(#forest-battle-goal:not([hidden])){
+  & #forest-battle-goal{top:58px;left:2%;max-width:29%}
+  & #forest-battle-read{left:32%;max-width:25%}
+  & #forest-battle-read[open]{max-width:42%}
+ }
+}
+
+/* Phase changes still drive the Guardian fight. Keep the painted figure clear. */
+#game #arena #forest-binding-veil { display: none !important; }
+
+/* Supplement the painted windup and the original input clock without adding lines. */
+#arena #enemy-art[data-read-phase=wait]{transform-origin:50% 94%;transition:rotate .26s ease-out}
+#arena #enemy-art[data-read-phase=wait][data-read-move=dodge]{rotate:4deg}
+#arena #enemy-art[data-read-phase=wait][data-read-move=block]{rotate:-3deg}
+#arena #enemy-art[data-read-phase=wait][data-read-move=jump]{translate:0 -3%}
+#arena #enemy-art[data-read-phase=wait][data-read-move=parry]{translate:3% 0}
+#arena #enemy-art:is([data-read-phase=now],[data-read-phase=perfect]){filter:brightness(1.12) saturate(1.12)}
+#arena[data-coached=yes] #forest-battle-read{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#arena #enemy-art[data-read-phase]{rotate:none!important;translate:none!important}}
+#heart-mastery{font:14px/1.5 system-ui;margin-top:8px;color:#ebdcb7}
+#heart-mastery summary{cursor:pointer;color:#f0ce80}
+#item-reward-art small{font:14px/1.35 system-ui;white-space:normal;color:#ffe8ae}
+
+.heart-journal{margin-top:8px;color:#eadab4;font:14px/1.4 system-ui}
+.heart-journal summary{cursor:pointer;color:#ffd88e}
+.heart-journal>div{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px}
+#raven-atlas .heart-journal button{display:flex;flex-direction:column;text-align:left;align-items:start;gap:4px;margin:0;font:14px/1.4 system-ui;color:#d8e1d7;background:#0b2124;padding:12px;border:1px solid #59716b}
+#raven-atlas .heart-journal button[data-found=true]{background:linear-gradient(130deg,#214639,#10252b);border-color:#ada16b}
+#raven-atlas .heart-journal strong{font:18px Georgia;color:#ffda95}
+#raven-atlas .heart-journal small{font:12px system-ui;letter-spacing:1px}
+#raven-atlas .heart-journal button:hover{border-color:#ffdb93}
+
+.heart-voice{margin:6px 0;color:#f4dcaa;font:14px/1.4 system-ui}
+.heart-voice summary{cursor:pointer}
+.heart-gift{border-left:3px solid #647171;padding:4px 8px;color:#d0d8d4}
+.heart-gift[data-earned=true]{border-color:#f7c571;color:#ffeeaf}
+
+.review-gear :is(#forest-reward-upgrades,.forest-reward-equip,#rune-forge,#open-skill-paths,#skill-paths,#equipment-forge,#party-talents,#camp-go-roster,#camp-go-skills,#camp-go-equipment,#camp-go-forge,#party-roster,#world-party){display:none!important}
+.review-gear #item-reward-art{display:flex;justify-content:center;align-items:center;gap:12px;padding:6px;margin:auto;min-height:0}
+.review-gear #item-reward-art img{width:66px;height:66px}
+.review-gear #item-reward-art small{display:block;color:#a8eecc}
+.gear-pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.gear-pages article{padding:10px;color:#ffe1ac;background:#102627;border:1px solid #ad915d;border-radius:8px}
+.gear-pages article div{display:flex;align-items:center;gap:6px;font:14px/1.4 system-ui;color:#fff0cd}
+.gear-pages img{flex:none}
+
+#heart-earned{position:fixed;z-index:9999;bottom:12%;left:50%;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:88vw;background:#102d28f5;color:#ffeaaf;border:1px solid #f5cd79;border-radius:12px;box-shadow:0 4px 14px #0007;pointer-events:none;padding:12px 19px;font:600 16px Georgia}
+.heart-gold #heroes canvas,.heart-gold #victory-party canvas{filter:drop-shadow(0 0 6px #f9c452)}
+
+#arena #vault-choices[hidden]{display:none!important}
+#arena #vault-choices:not([hidden]){position:absolute;left:50%;bottom:3%;transform:translateX(-50%);display:flex;gap:8px;width:min(94%,520px);z-index:50;pointer-events:auto}
+#arena #vault-choices button{display:grid;grid-template-columns:auto 1fr;gap:0 6px;align-items:center;flex:1;min-width:0;min-height:53px;background:#112628f5;color:#fff2cf;border:1px solid #c7a567;border-radius:9px;padding:5px 9px;touch-action:manipulation;box-shadow:0 3px 8px #0006}
+#arena #vault-choices kbd{grid-row:span 2;padding:5px;background:#061417;color:#ffdf9a;border:1px solid #8b7b59;border-radius:5px;font:bold 14px system-ui}
+#arena #vault-choices strong{font:bold 17px Georgia}
+#arena #vault-choices small{font:12px system-ui}
+#arena #vault-choices button:is([data-selected=true],[data-open=true]){background:#ffe19b;color:#102226}
+#arena[data-duel] #vault-drill{bottom:calc(3% + 62px)!important;padding:4px!important;width:auto!important}
+#arena[data-duel] #vault-drill :is(strong,span),#arena[data-duel] #attack-cue :is(#attack-cue-action,#defense-word,#attack-cue-phase){display:none!important}
+#arena[data-duel] #attack-cue{pointer-events:none!important}
+#arena[data-duel] #vault-drill>button{min-height:25px;font-size:12px;padding:2px 10px}
+@media(max-width:620px){#arena #vault-choices button{padding:4px;display:flex;flex-direction:column}#arena #vault-choices small{display:none}}

@@ -1,0 +1,18 @@
+/* A visual and all four answers share the dock on classroom displays. */
+@media(min-width:760px){
+ #game #battle-dock #question-panel:has(#question-math-model):not([hidden]){
+  display:grid;grid-template-columns:minmax(245px,36%) minmax(0,1fr);
+  width:min(1050px,calc(100% - 24px));gap:4px 15px;padding:8px 14px;align-items:center
+ }
+ #game #battle-dock #question-panel:has(#question-math-model)>.question-top{grid-column:1/-1}
+ #game #battle-dock #question-panel #question-math-model{grid-column:1;grid-row:2/4;width:100%;margin:0;padding:3px}
+ #game #battle-dock #question-math-model svg{width:100%;max-height:min(28dvh,196px);display:block}
+ #game #battle-dock #question-panel:has(#question-math-model) #question{grid-column:2;margin:0;font-size:clamp(15px,1.4vw,19px);line-height:1.2}
+ #game #battle-dock #question-panel:has(#question-math-model) #answers{grid-column:2;margin:0;gap:6px}
+ #game #battle-dock #question-panel:has(#question-math-model) #answers button{min-height:40px;padding:6px 10px}
+ #game #battle-dock #question-panel:has(#question-math-model) #feedback:empty{display:none}
+ #game #battle-dock #question-panel:has(#question-math-model) #feedback{grid-column:1/-1}
+ #game #battle-dock #question-math-model :is(td,th){padding:3px 8px;font-size:14px}
+}
+.math-model svg{display:block;max-width:100%}
+.math-model td,.math-model th{color:#163b40}
