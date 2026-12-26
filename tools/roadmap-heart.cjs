@@ -82,8 +82,11 @@ run(async({page,origin,assert,main,body,shot,download,upload,fs,path})=>{
  await p.reload();await p.waitForTimeout(2300);await shot(p,'heart-resume');
  const resumed=await snapshot();assert.equal(resumed.data.xp,end.xp);assert(resumed.data.campaign.completed.includes('m3'));assert(resumed.data.campaign.forestQuest.road.charm);
  assert(resumed.data.campaign.forestQuest.road.fragment);
- await p.waitForSelector('#trail-cross');assert.match(await p.innerText('#trail-cross'),/Travel to Wildwood/);
- await p.click('#trail-cross');await p.waitForTimeout(3100);
+ await p.waitForSelector('#trail-walk');
+ assert.equal(await p.innerText('#trail-heading'),'4/4 \u00b7 Travel to Wildwood');
+ assert.equal(await p.getAttribute('#trail-walk','title'),'Travel to Wildwood');
+ await p.click('#trail-walk');
+ await p.locator('#trail-heading').filter({hasText:/Timber yard/i}).waitFor({state:'visible',timeout:30000});
  const next=await remember('wildwood');
  assert.equal(next.campaign.forestQuest.road.region,'valley');
  assert.match(await p.innerText('#trail-heading'),/Timber yard/i);

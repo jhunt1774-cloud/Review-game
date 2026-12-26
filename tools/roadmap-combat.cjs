@@ -58,9 +58,12 @@ run(async({page,origin,assert,main,body,shot,download,upload,fs,path})=>{
  await p.click('#advance');await p.waitForSelector('#trail-walk');await p.waitForTimeout(800);
  await p.reload();await p.waitForSelector('#trail-walk');await p.waitForTimeout(850);
  await shot(p,'gate-resumed');
- assert.match(await p.innerText('#trail-heading'),/Gate cleared.*Whispering Hollow/);
+ assert.equal(await p.innerText('#trail-heading'),'2/4 \u00b7 Whispering Hollow');
  const back=await snapshot();assert(back.data.campaign.completed.includes('m0'));
+ assert(!back.data.campaign.completed.includes('m1'));
  assert.equal(back.data.gold,victory.data.gold);
+ assert.equal(back.data.xp,victory.data.xp);
+ assert.equal(back.data.campaign.hearthLife.friend,'fox');
  console.log('victory and reload',w,await p.innerText('#trail-heading'));
  // Recreate a defeat with old stagger, a perfect and a different starting actor.
  const lost=structuredClone(saved);Object.assign(lost.data,{turn:9,phase:'defeat',hp:[0,0,0,0],actor:3});
