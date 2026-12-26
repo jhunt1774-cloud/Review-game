@@ -15,7 +15,23 @@ window.SideGeography={data:SIDE_GEOGRAPHY_DATA,version:1,
  },
  features(id){return this.get(id)?[]:null;},
  returnToTrail(c,back,id){DungeonRules.bind(c);ForestWorld.init();const l=OpenPaintedMaps.layout,n=FOREST_NODES.find(n=>n.id===(id==='rootbound'?'crypt-entrance':id+'-entrance')),origin=n||back.returnPosition||l.entry,closed=!RegionGates.open(c.viewChapter,c.completed),start=RegionGates.safePosition(c.viewChapter,origin,c.completed),destination=l.graph.points.get('merchant')||l.entry;
- const route=ForestWorld.route(start,destination,closed)||ForestWorld.route(start,l.entry,closed);let position=route?.find(p=>metric(p,origin)>=6);if(!position){const reachable=OpenPaintedMaps.reachable(closed);let best=null;for(let y=1;y<ForestWorld.height-1;y++)for(let x=1;x<ForestWorld.width-1;x++){if(!reachable[y*ForestWorld.width+x])continue;const p=ForestWorld.point(x,y),d=metric(p,origin);if(d>=6&&(!best||d<best.d))best={...p,d};}position=best||start;}
+ // Returning from Rootbound used to place the party inside Heartwood Den.
+ // Prefer the nearby path, outside the interaction radius of any live battle.
+ const fights=FOREST_NODES.filter(target=>target.chapter===c.viewChapter&&target.kind==='battle'&&
+  DungeonRules.visible(target)&&!c.completed.includes(target.id));
+ const clear=p=>fights.every(target=>metric(p,target)>Math.max(3.5,target.radius||0));
+ const route=ForestWorld.route(start,destination,closed)||ForestWorld.route(start,l.entry,closed);
+ let position=route?.find(p=>metric(p,origin)>=6&&metric(p,origin)<=11&&clear(p));
+ if(!position){
+  const reachable=OpenPaintedMaps.reachable(closed);
+  let best=null;
+  for(let y=1;y<ForestWorld.height-1;y++)for(let x=1;x<ForestWorld.width-1;x++){
+   if(!reachable[y*ForestWorld.width+x])continue;
+   const p=ForestWorld.point(x,y),d=metric(p,origin);
+   if(d>=6&&(!best||d<best.d)&&clear(p))best={...p,d};
+  }
+  position=best||start;
+ }
  c.explorePosition={x:position.x,y:position.y,chapter:c.viewChapter};c.location=n?.id||back.returnLocation||'entry';
  }
 };

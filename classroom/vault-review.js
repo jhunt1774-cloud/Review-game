@@ -1,4 +1,4 @@
-// Loaded only by the local Studio vault inspection page. Never import a classroom save.
+// Full adventure and local Studio previews use separate slots. Never import a classroom save.
 (()=>{
  const Q=ForestAdventure,$=id=>document.getElementById(id);
  Q.slot='web-wizardry-twin-vault-preview-v1';
@@ -11,12 +11,17 @@
  const bridge=document.documentElement.hasAttribute('data-guardian-start');
  if(bridge)Q.slot='web-wizardry-studio-guardian-preview-v1';
  Q.refreshTitle();
- if(chapter&&location.hash!=='#fresh'&&JSON.parse(localStorage.getItem(Q.slot)||'null')?.campaign?.heartJourney){
+ let later=false;
+ for(const suffix of ['','-backup']){
+  try{const c=JSON.parse(localStorage.getItem(Q.slot+suffix))?.campaign;if(c){later=!!c.heartJourney;break}}catch{}
+ }
+ if(chapter&&location.hash!=='#fresh'&&later){
   window.HeartCampaign=true;
   if(location.hash==='#continue')history.replaceState(null,'',location.href.split('#')[0]);
   addEventListener('load',()=>{
    Q.refreshTitle();
    if($('forest-quest-continue').disabled){
+     if(full&&window.ProgressCare?.recover(Q.slot))return;
     const backup=localStorage.getItem(Q.slot+'-ridge');
     if(backup&&confirm('Unable to load this crossing. Restore the ridge checkpoint?')){
      localStorage.setItem(Q.slot,backup);location.reload();
@@ -50,9 +55,9 @@
  let launch=true;
  MillRoad.bind=function(s,...args){
   bind.call(this,s,...args);
-  if(launch&&s&&(!full||s.campaign.completed.includes('m2'))){
+  if(launch&&s&&(!full||Q.gorgeClear(s.campaign))){
    launch=false;
-   if((chapter||s.campaign.forestQuest.road?.area==='dungeon')&&!$('studio-trails').open&&!$('mill-road').hidden)$('mill-road').click();
+   if(!window.TrailStudy&&(chapter||s.campaign.forestQuest.road?.area==='dungeon')&&!$('studio-trails').open&&!$('mill-road').hidden)$('mill-road').click();
   }
  };
  StudioPreview.launch(Q,Q.slot,()=>{

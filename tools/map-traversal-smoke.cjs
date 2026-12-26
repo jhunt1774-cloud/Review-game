@@ -33,6 +33,15 @@ require('./browser-harness.cjs')(async({evaluate:e,send,wait,errors,missing,root
   await wait(`!document.querySelector('#crypt-interact').hidden && document.querySelector('#crypt-interact').textContent.includes('Leave area')`,25000);
   await e(`document.querySelector('#crypt-interact').click()`);await wait(`!GameProgress.exportData().data.campaign.dungeon && !JourneyGuide.traveling`,20000);
   assert.equal(await e(`ForestWorld.walkable(GameProgress.exportData().data.campaign.explorePosition)`),true);
+  // Give the map a chance to process nearby interactions after the crossing.
+  await e('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))');
+  assert.equal(await e("document.querySelector('#startup-error').hidden"),true,id+' displayed a game error');
+  assert.equal(await e('GameProgress.exportData().data.phase'),'world',id+' exit must leave the party on the trail');
+  if(id==='rootbound'){
+   assert.ok(await e(`(()=>{const c=GameProgress.exportData().data.campaign,den=FOREST_NODES.find(n=>n.id==='ranger-den');
+    return !c.completed.includes(den.id)&&!ExplorationLayout.approach(c,c.explorePosition,den);})()`),
+    'Returning from Rootbound must leave Heartwood Den optional');
+  }
   console.log('ROUNDTRIP',id);
  }
  await e(`GameModes.title()`);

@@ -36,18 +36,18 @@ window.CombatTiming={
   return {mark,motion};
  },
  async enemyStrike({renderer,defenders,step,type,alternate,arena,layer,audio,onImpact,valid,prepared=null}){
-  if(!defenders.length||!valid()){await prepared?.finish();return;}type=renderer.config.attackEffects?.[alternate?1:0]||type;const motions=[],nodes=[],reactions=prepared?(prepared.defend(step),prepared.reactions):defenders.map(d=>DefenseAnimations.create(d,step)),actor=renderer.el,reduced=MotionPreference.reduced(),melee=type!=='enemy-spell',box=arena.getBoundingClientRect(),a=actor.getBoundingClientRect(),first=defenders[0].el.getBoundingClientRect(),origin={x:a.left+a.width*(renderer.config.releasePoint?.x??.5)-box.left,y:a.top+a.height*(renderer.config.releasePoint?.y??.55)-box.top},approach=melee?Math.min(0,document.body.hasAttribute('data-champion')?first.left+first.width/2-a.left-a.width/2+Math.min(first.height*.61,box.width*.108):first.left+first.width-a.left+45):0;
+  if(!defenders.length||!valid()){await prepared?.finish();return;}type=prepared?.type||renderer.config.attackEffects?.[alternate?1:0]||type;const motions=[],nodes=[],reactions=prepared?(prepared.defend(step),prepared.reactions):defenders.map(d=>DefenseAnimations.create(d,step)),actor=renderer.el,reduced=MotionPreference.reduced(),melee=type!=='enemy-spell',box=arena.getBoundingClientRect(),a=actor.getBoundingClientRect(),first=defenders[0].el.getBoundingClientRect(),origin={x:a.left+a.width*(renderer.config.releasePoint?.x??.5)-box.left,y:a.top+a.height*(renderer.config.releasePoint?.y??.55)-box.top},approach=melee?Math.min(0,document.body.hasAttribute('data-champion')?first.left+first.width/2-a.left-a.width/2+Math.min(first.height*.61,box.width*.108):first.left+first.width-a.left+45):0;
   const animate=async(el,frames,duration,fill)=>{const motion=el.animate(frames,{duration:reduced?0:duration,easing:'ease-out',...(fill?{fill}:{} )});motions.push(motion);await motion.finished;};
   try{
    if(!prepared)reactions.forEach(r=>r.prepare());if(!prepared&&melee&&!reduced){renderer.setState('walk');await animate(actor,[{translate:'0px'},{translate:approach+'px'}],160,'forwards');}if(!valid())return;
    const reacting=prepared?prepared.reacting:reactions.map(r=>r.react());if(!prepared)await this.release(renderer,alternate&&renderer.config.states.attackAlt?'attackAlt':'attack');if(!valid())return;if(!prepared)audio?.launch(type,.25);
    if(!prepared&&!melee){await Promise.all(defenders.map(async d=>{const r=d.el.getBoundingClientRect(),p=document.createElement('div');p.className='timed-projectile';if(renderer.config.projectileColor){const color=renderer.config.projectileColor;p.style.background='radial-gradient(circle,#fff 5%,'+color+' 50%,transparent 75%)';p.style.boxShadow='0 0 12px '+color;}p.style.left=origin.x+'px';p.style.top=origin.y+'px';layer.append(p);nodes.push(p);await animate(p,[{translate:'0px'},{translate:(r.left+r.width/2-box.left-origin.x)+'px '+(r.top+r.height*.5-box.top-origin.y)+'px'}],260);p.hidden=true;}));}
-   if(!valid())return;if(step.grade!=='miss'&&audio?.defense)audio.defense(step);else audio?.impact(type,-.25);await onImpact();if(valid())reactions.forEach(reaction=>reaction.contact?.());if(prepared)renderer.playTail?.(prepared.state,prepared.releaseIndex);
-   for(const defender of defenders){
+   if(!valid())return;if(step.grade!=='miss'&&audio?.defense)audio.defense(step);else audio?.impact(type,-.25);if(valid())prepared?.impact?.(step);await onImpact();if(valid())reactions.forEach(reaction=>reaction.contact?.());if(prepared)renderer.playTail?.(prepared.state,prepared.releaseIndex);
+   if(!prepared?.contactVfx)for(const defender of defenders){
     const {mark,motion}=this.contactMark(layer,arena,actor,defender,step,reduced);
     nodes.push(mark);motions.push(motion);
    }
-   await Promise.allSettled(reacting);await this.wait(180);if(!prepared&&melee&&!reduced&&valid()){renderer.setState('walk');await animate(actor,[{translate:approach+'px'},{translate:'0px'}],180);}
+   await Promise.allSettled(reacting);await this.wait(step.grade==='perfect'&&window.HeartStage?.active()?275:180);if(valid())await prepared?.recover?.();if(!prepared&&melee&&!reduced&&valid()){renderer.setState('walk');await animate(actor,[{translate:approach+'px'},{translate:'0px'}],180);}
   }finally{if(prepared)await prepared.finish();else await Promise.allSettled(reactions.map(r=>r.finish()));motions.forEach(m=>m.cancel?.());nodes.forEach(n=>n.remove());if(valid()&&['walk','attack','attackAlt','recover'].includes(renderer.state))renderer.setState('idle');}
  }
 };

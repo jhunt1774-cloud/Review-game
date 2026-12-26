@@ -40,7 +40,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   if(!e.repeat&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(e.key))startSound(e);
  },true);
  const canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d'),info=panel.querySelector('[role=status]'),quiz=panel.querySelector('section'),gate=panel.querySelector('#trail-gate');
- const hero=new Image(),visited=new Set();let dirty=true,facing=1,stride=0;
+ const hero=new Image(),visited=new Set();let dirty=true,facing=1,stride=0;let firstStep=0;
  hero.onload=()=>dirty=true;
  const card=document.querySelector('#forest-quest-card');
  if(card){
@@ -485,11 +485,11 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
    jewel({x:0,y:0},active?'#ffe293':solved?'#91dfbe':'#c7d3de',solved?'✓':id==='entry'?'‹':id==='exit'?active?'›':'×':id==='well'?'I':'II');
    ctx.restore();
   }
-  const slots=partyTrail();
-  actors.slice(0,slots.length).map((im,i)=>{
-   return {im,i,f:slots[i]};
-  }).sort((a,b)=>a.f.p.y-b.f.p.y||b.i-a.i).forEach(({im,i,f})=>{
-   if(!im.naturalWidth||!f.alpha)return;
+  const slots=partyTrail(),order=MapWalkers.order();
+  slots.slice(0,4).map((f,rank)=>{
+   const i=order[rank];return {im:actors[i],i,f,rank};
+  }).sort((a,b)=>a.f.p.y-b.f.p.y||b.rank-a.rank).forEach(({im,i,f})=>{
+   if(!im?.naturalWidth||!f.alpha)return;
    ctx.save();ctx.globalAlpha=f.alpha;
    const cfg=MapWalkers.configs[i],n=motion.frame(stride,i,walkingFrame),sw=im.naturalWidth/4,sh=im.naturalHeight/(cfg.rows||4);
    const u=f.p.x*18,v=f.p.y*12;
@@ -500,7 +500,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
     ctx.fillStyle='#140d26aa';ctx.beginPath();ctx.ellipse(u+6,v-2,20,6,-.19,0,Math.PI*2);ctx.fill();
    }
    ctx.fillStyle='#14211e66';ctx.beginPath();ctx.ellipse(u,v,17,5,0,0,Math.PI*2);ctx.fill();
-   if(!window.drawPartyStep?.(ctx,i,f.facing,u,v,stride,walkingFrame))ctx.drawImage(im,n*sw,(f.facing+(cfg.rowOffset||0))*sh,sw,sh,u-35,v-70*(cfg.feet?.[f.facing*4+n]||.92),70,70);
+   if(!window.drawPartyStep?.(ctx,i,f.facing,u,v,walkingFrame?stride:0,walkingFrame||'rest',name))ctx.drawImage(im,n*sw,(f.facing+(cfg.rowOffset||0))*sh,sw,sh,u-35,v-70*(cfg.feet?.[f.facing*4+n]||.92),70,70);
    if(inVault())ctx.restore();
    ctx.restore();
   });
@@ -537,7 +537,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
 
  function load(next,where){
   if(trip){
-   history=[];party=[];searching=walkingFrame=false;stride=0;view=null;
+   history=[];party=[];searching=walkingFrame=false;stride=0;firstStep=0;view=null;
    canvas.width=Math.min(1366,innerWidth);
    canvas.height=Math.min(960,Math.round(canvas.width*Math.max(200,innerHeight-108)/innerWidth));
    canvas.style.opacity='.35';
@@ -618,17 +618,20 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
  }
  const cleared=()=>map.encounters.every(id=>done.has(name+':'+id));
  let lastAir=0;
+ window.addEventListener('party-art-ready',()=>{dirty=true});
  function tick(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   frame=requestAnimationFrame(tick);
   if(!ready||!quiz.hidden||document.hidden||journal.open)return;
   if(!dirty&&!keys.size&&!path.length&&!(inVault()&&TwinVault.animate(now))&&
+     !(window.PartyMotion&&!MotionPreference.reduced()&&now-lastAir>=(PartyMotion.stepping?.()?16:192))&&
      !(trip&&StudioWeather.moving()&&now-lastAir>=(StudioWeather.calm()?82:49)))return;
   lastAir=now;
   dirty=false;
   const from=position;
   const dx=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),dy=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp'));
   let budget=dt*(trip?17:23);
+  budget*=window.PartyMotion?.pace?.(firstStep,trip ? (window.TrailStudy&&path.length ? .231 : .302) : .365)??1;
   if(trip&&dx&&dy)budget/=Math.SQRT2;
   if(dx||dy){
    const next={x:position.x+dx*budget/1.5,y:position.y+dy*budget};
@@ -648,7 +651,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
    }
    position=next;budget-=d;if(t===1)path.shift();
   }
-  walkingFrame=distance(from,position)>.001;
+  walkingFrame=distance(from,position)>.001;firstStep=walkingFrame?firstStep+dt:0;
   if(walkingFrame){
    const a=position.x-from.x,b=position.y-from.y;
    facing=motion.facing(leader,facing,a,b,now);
@@ -673,7 +676,9 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   ctx.beginPath();ctx.ellipse(x,y,30,10,0,0,Math.PI*2);ctx.fillStyle='#091b18aa';ctx.fill();ctx.strokeStyle='#fff0a5';ctx.lineWidth=3;ctx.stroke();
   if(hero.naturalWidth){
    const config=MapWalkers.configs[0],n=Math.floor(stride),w=hero.naturalWidth/4,h=hero.naturalHeight/(config.rows||4),size=102;
-   ctx.drawImage(hero,n*w,(facing+(config.rowOffset||0))*h,w,h,x-size/2,y-size*(config.feet?.[facing*4+n]||.92),size,size);
+   ctx.save();ctx.translate(x,y);ctx.scale(size/70,size/70);
+   const dressedHero=window.drawPartyStep?.(ctx,MapWalkers.leader||0,facing,0,0,stride,walkingFrame||'rest',name);
+   ctx.restore();if(!dressedHero)ctx.drawImage(hero,n*w,(facing+(config.rowOffset||0))*h,w,h,x-size/2,y-size*(config.feet?.[facing*4+n]||.92),size,size);
   }
  }
  canvas.onclick=e=>{
@@ -890,11 +895,11 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
  const profile=variants[document.documentElement.dataset.vaultScale]||variants.A;
  const {span:battleWidth,center,figure,combat}=profile;
  $('arena').style.setProperty('--vault-figure',combat);
- const vault=window.TwinVault={
+ const vault=window.TwinVault={onSeal:active,
   profile,
   guard,won,foe:point(703,351),chest:point(665,352),approach:point(558,365),
   init(world){
-   enemy??=img(EnemyRoster.resolve(0,guard).image);
+   enemy??=img(EnemyRoster.resolve(0,guard).image);window.HeartTracks?.warm(guard);
    box??=img('assets/map-painted-chest-closed.webp');
    // Clear the stone causeway, then carve out the braziers and the two plinths.
    for(let i=0;i<60000;i++){
@@ -945,8 +950,9 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
    if(!won(s)&&enemy.naturalWidth){
     const rig=EnemyRoster.resolve(0,guard),f=rig.frameRects[Math.floor(t*1.8)%2];
     const x=this.foe.x*18,y=this.foe.y*12;
+    if(!window.HeartTracks?.seal(c,guard,x,y,104*figure,t)){
     c.fillStyle='#17101c88';c.beginPath();c.ellipse(x,y,36,10,0,0,Math.PI*2);c.fill();
-    c.drawImage(enemy,f.x,f.y,f.w,f.h,x-52*figure*f.w/f.h,y-104*figure,104*figure*f.w/f.h,104*figure);
+    c.drawImage(enemy,f.x,f.y,f.w,f.h,x-52*figure*f.w/f.h,y-104*figure,104*figure*f.w/f.h,104*figure);}
     c.fillStyle='#ffb07d';c.font='bold 20px Georgia';c.fillText('!',x-4,y-104*figure);
    }else if(won(s)&&!s.campaign.forestQuest.road.charm&&box.naturalWidth){
     const x=this.chest.x*18,y=this.chest.y*12;
@@ -1003,9 +1009,9 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
  let scene,raf,stamp=0;
  const formation=profile.formation;
  // Feet, in reference artwork pixels. Keep both ranks and the keeper inside the stone ring.
- const seats=[[550,376],[516,321],[472,378],[450,325],[637,350]];
+ const seats=[[566,372],[508,333],[451,374],[393,341],[668,352]];
  const lane=formation?seats.map(([x])=>x):[325,391,457,523,644].map(x=>center+(x-497)*battleWidth/440);
- const horizon=formation ? .064 : .1;
+ const horizon=formation ? .013 : .1;
  if(formation){
   const css=$('arena').style;
   css.setProperty('--seal-ground',(50+horizon*100)+'%');
@@ -1066,7 +1072,9 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   surface.height=Math.round(surface.width*innerHeight/innerWidth);
   }
   const start=performance.now(),duration=reduced()?0:back?1020:1360;
-  const paths=starts.map((p,i)=>{
+  const formationOrder=MapWalkers.order();
+  const paths=starts.map((_,i)=>{
+   const p=starts[i<4?formationOrder.indexOf(i):i];
    const end=point(lane[i],351+depth[i]),route=world.route(p,end,false)||[];
    const nodes=[p,...route];let total=0;
    const lengths=nodes.map((a,j)=>j?total+=Math.hypot((a.x-nodes[j-1].x)*1.5,a.y-nodes[j-1].y):0);
@@ -1087,15 +1095,17 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
    c.setTransform(scale,0,0,scale,surface.width/2-cx*scale,surface.height/2-cy*scale);
    paths.map((fn,i)=>({...fn(t),i})).sort((a,b)=>a.y-b.y).forEach(({i,x,y,face})=>{
     x*=18;y*=12;
-    c.fillStyle='#180f26a8';c.beginPath();c.ellipse(x,y, i===4?36:24,7,0,0,Math.PI*2);c.fill();
+    if(i!==4){c.fillStyle='#180f26a8';c.beginPath();c.ellipse(x,y,24,7,0,0,Math.PI*2);c.fill()}
     if(i===4){
      const rig=EnemyRoster.resolve(0,guard),f=rig.frameRects[p>.83?2:rig.states.walk.frames[Math.floor(p*8)%2]],h=mix(104*figure,126*combat*battleWidth/440,t);
-     if(enemy.naturalWidth)c.drawImage(enemy,f.x,f.y,f.w,f.h,x-h*f.w/f.h/2,y-h,h*f.w/f.h,h);
+     if(!window.HeartTracks?.seal(c,guard,x,y,h,now/1000,t)&&enemy.naturalWidth)c.drawImage(enemy,f.x,f.y,f.w,f.h,x-h*f.w/f.h/2,y-h,h*f.w/f.h,h);
     }else{
      const a=actors[i],cfg=MapWalkers.configs[i],w=a.naturalWidth/4,h=a.naturalHeight/(cfg.rows||4);
      const row=back?[1,0,3,2][face??3]:p>.85?2:face??2,n=p>.96?0:Math.floor(p*14)%4,size=mix(63*figure,90*combat*battleWidth/440,t);
      const trim=i===3&&row===0&&!cfg.image.startsWith('assets/party-travel/')?.085:0;
-     if(w)c.drawImage(a,n*w,(row+(cfg.rowOffset||0)+trim)*h,w,h*(1-trim),x-size/2,y-size*((cfg.feet?.[row*4+n]||.92)-trim),size,size*(1-trim));
+     c.save();c.translate(x,y);c.scale(size/70,size/70);
+     const posed=window.drawPartyStep?.(c,i,row,0,0,p*14,p>.96?'rest':true,'dungeon');
+     c.restore();if(!posed&&w)c.drawImage(a,n*w,(row+(cfg.rowOffset||0)+trim)*h,w,h*(1-trim),x-size/2,y-size*((cfg.feet?.[row*4+n]||.92)-trim),size,size*(1-trim));
     }
    });
    c.setTransform(1,0,0,1,0,0);
@@ -1137,7 +1147,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
    }
    if(key==='result'&&s.phase==='victory'){
     $('result-title').textContent='The seal is broken';
-    $('result-copy').textContent='The Thornsentinel drops its iron key. Open the chest east of the sun to recover the Root whisper charm.';
+    $('result-copy').textContent='You found the iron key. Walk to the chest on the right to claim the Root whisper charm.';
     $('advance').textContent='Return to the vault';
    }
    return out;
@@ -1227,12 +1237,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
  ring.onchange=()=>{try{localStorage.setItem(pref,ring.checked?'yes':'no')}catch{}};
  const label=document.createElement('label');
  label.append(ring,' Show defense timing ring');
- const settings=mode.closest('label'),help=settings.nextElementSibling;
- help.after(label);
- const titles=['Guided · wider window','Adventure · timed','Assisted · automatic guard'];
- [...mode.options].forEach((o,i)=>{if(titles[i])o.textContent=titles[i]});
- help.textContent='Watch the enemy. Press the matching arrow or tap the hero prompt when it turns gold. Green means perfect.';
- help.textContent='Watch the enemy. Space blocks, Shift dodges, E parries at contact. Tap any defense instead. Assisted blocks automatically.';
+ window.setupDefenseOptions(mode,label);
  const names={dodge:'Dodge',block:'Duck',jump:'Jump',parry:'Parry'};
  const arrows={dodge:'←',block:'↓',jump:'↑',parry:'→'};
  const moves={
@@ -1248,23 +1253,29 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
  const note=panel.querySelector('span'),exit=panel.querySelector('button');
  const instructions='No health lost. Choose a move. When the hero glows, tap the prompt or press its arrow key.';
  arena.append(button,panel);
- let current=null;
+ let current=null,fromQuestion=false;
  function close(){
-  current?.cancel();menu.inert=false;menu.style.removeProperty('visibility');panel.hidden=true;delete arena.dataset.drill;
-  if(!menu.hidden)button.focus();
+  current?.cancel();window.HeartDrills?.close(panel);menu.inert=false;menu.style.removeProperty('visibility');panel.hidden=true;delete arena.dataset.drill;
+  if(fromQuestion&&!menu.hidden&&active())document.dispatchEvent(new Event('practice-return'));
+  fromQuestion=false;visibility();if(!button.hidden)button.focus({preventScroll:true});
  }
  function visibility(){
-  button.hidden=!active()||menu.hidden||menu.dataset.commandGroup!=='main'||!panel.hidden;
+  const quick=menu.hidden&&arena.dataset.question==='visible'&&document.documentElement.hasAttribute('data-full-quest');
+  button.dataset.quick=String(quick);
+  button.hidden=!active()||(!quick&&(menu.hidden||menu.dataset.commandGroup!=='main'))||!panel.hidden;
   if(!active()||menu.hidden){if(!panel.hidden)close()}
  }
  const observer=new MutationObserver(visibility);
- for(const el of [arena,enemy,menu,$('game')])observer.observe(el,{attributes:true,attributeFilter:['class','data-enemy','data-command-group','hidden','data-scene']});
+ for(const el of [arena,enemy,menu,$('game')])observer.observe(el,{attributes:true,attributeFilter:['class','data-enemy','data-command-group','hidden','data-scene','data-question']});
  button.onclick=()=>{
+  fromQuestion=menu.hidden;
+  if(fromQuestion)document.dispatchEvent(new Event('practice-enter'));
+  if(menu.hidden)return;
   menu.inert=true;menu.style.setProperty('visibility','hidden','important');panel.hidden=false;button.hidden=true;arena.dataset.drill='ready';note.textContent=choices()?readyText:instructions;
-  for(const b of panel.querySelectorAll('[data-drill]'))b.textContent=choices()?moves[b.dataset.drill][0]:arrows[b.dataset.drill]+' '+names[b.dataset.drill];
-  panel.querySelector('nav button').focus()
+  for(const b of panel.querySelectorAll('[data-drill]'))b.textContent=choices()?clock.drillLabel(b.dataset.drill):arrows[b.dataset.drill]+' '+names[b.dataset.drill];
+  if(!choices()||!window.HeartDrills?.open(panel,note,mode))panel.querySelector('nav button').focus()
  };
- for(const action of Object.keys(moves)){
+ for(const action of ['block','dodge','parry','jump']){
   const b=document.createElement('button');b.textContent=arrows[action]+' '+names[action];b.dataset.drill=action;
   b.onclick=()=>document.dispatchEvent(new CustomEvent('vault-practice',{detail:action}));
   panel.querySelector('nav').append(b)
@@ -1279,14 +1290,14 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
  const trio=document.createElement('nav');
  trio.id='vault-choices';trio.hidden=true;trio.setAttribute('aria-label','Choose a timed defense');
  const options={block:['Space','Block','75% guard'],dodge:['Shift','Dodge','Evade'],parry:['E','Parry','2x counter']};
- let owner;
  for(const [key,[shortcut,title,detail]] of Object.entries(options)){
   const b=document.createElement('button');b.type='button';b.dataset.choice=key;
   b.innerHTML='<kbd>'+shortcut+'</kbd><strong>'+title+'</strong><small>'+detail+'</small>';
-  b.onclick=()=>owner?.attempt(key);trio.append(b)
+  trio.append(b)
  }
  arena.append(trio);
- const readyText='Space blocks early, Shift dodges later, E parries at contact. Two perfect parries charge a team counter.';
+ const clock=window.createDefenseClock({arena,trio,mode});
+ const readyText='Practice costs no HP. Hold Space to block, or wait for Dodge or Parry to light up.';
  const choices=()=>active()&&!!document.documentElement.dataset.studioRpg;
  // Telegraph speed varies by enemy family. The last timing windows stay in milliseconds.
  function rhythm(key,boss,turn){
@@ -1318,23 +1329,14 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
  }
 
  function duel(index,training,turn,pending,charged){
-  const auto=!training&&mode.value==='assisted',wide=mode.value!=='timed';
   const boss=keeper()||!!pending?.boss;
   const rhythmInfo=rhythm(enemy.dataset.enemy||'',boss,turn);
-  const duration=training?2200:(wide?2050:1750)+rhythmInfo.offset;
-  const windows=wide?{block:840,dodge:480,parry:235}:{block:650,dodge:340,parry:150};
-  const commit=Math.min(.755,1-windows.block/duration);
+  const timing=clock.begin({training,offset:rhythmInfo.offset,charged,pending});
+  const {duration,windows,commit,auto,grade}=timing;
   let last=-1;
-  function grade(action,remaining){
-   const hit=remaining>0&&remaining<=windows[action];
-   return {action,grade:!hit?'miss':action==='parry'?'perfect':'guard',
-    multiplier:!hit?1:action==='block'?.25:0,
-    label:!hit?'Too early':action==='parry'?'Perfect parry':action==='block'?'Blocked 75%':'Dodged'}
-  }
   function paint(c,p,attack){
    if(c.beat!==last){
-    last=c.beat;owner=c;
-    trio.querySelector('[data-choice=parry] small').textContent=charged?'Team ready':'2x counter';
+    last=c.beat;
     enemy.dataset.rhythm=rhythmInfo.family;arena.dataset.coached='yes';arena.dataset.duel='yes';
     trio.hidden=auto;cue.hidden=!ring.checked||auto;
     if(!cue.hidden){
@@ -1343,13 +1345,12 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
      cue.style.left=Math.max(74,Math.min(box.width-74,r.left+r.width/2-box.left))+'px';
      cue.style.top=Math.max(85,r.top-box.top-64)+'px'
     }
-    if(training)note.textContent='Watch the enemy approach. Choose any defense.';
+    if(training)note.textContent='Hold Space, or time Shift or E.';
     c.ui.history&&(c.ui.history.textContent='');glint.hidden=true
    }
    if(auto&&p>=commit&&!c.input){
     c.input=grade('block',1);c.onInput?.({...c.input},c.beat)
    }
-   const remaining=duration*(1-p);
    if(!cue.hidden){
     for(const [key,start] of [['target',windows.block],['perfect',windows.parry]]){
      const r=cue.querySelector('[data-ring='+key+']');
@@ -1357,18 +1358,14 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
     }
     cue.setAttribute('aria-label','Timing guide')
    }
-   for(const b of trio.children){
-    b.disabled=!!c.input||p>=1;
-    b.dataset.selected=String(c.input?.action===b.dataset.choice);
-    b.dataset.open=String(!c.input&&(ring.checked||MotionPreference.reduced())&&remaining<=windows[b.dataset.choice])
-   }
+   timing.paint(c,p);
    if(p>=1)cue.hidden=true
   }
-  return {choice:grade,automatic:auto,duration,paint,
+  return {choice:grade,automatic:auto,duration,paint,windows,speed:training?.speed,pauseAt:timing.pauseAt,report:timing.report,missLabel:timing.missLabel,
    tell(action){
     const [,a,i,b,j]=moves[action];
-    const alt=action==='jump'||!!pending?.attackVariant;
-    return {commit,alternate:alt,pose(r,p){
+    const alt=action==='jump'||(!!pending?.attackVariant!==((pending?.resolvedSteps?.length||0)%2===1));
+    return {commit,duration,windows,training,alternate:alt,pose(r,p){
      if(MotionPreference.reduced())return;
      const t=p/commit,states=r.config.states;
      const wind=states.windup?'windup':states.attack?'attack':'idle';
@@ -1388,7 +1385,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
      r.holdPose(attack,keeper()?(t>=.94?2:t>.62?1:j):Math.round(t*release))
     }}
    },
-   clear(){owner=null;trio.hidden=cue.hidden=true;delete cue.dataset.style;delete enemy.dataset.rhythm;delete arena.dataset.duel;delete arena.dataset.coached}
+   clear(){clock.clear();trio.hidden=cue.hidden=true;delete cue.dataset.style;delete enemy.dataset.rhythm;delete arena.dataset.duel;delete arena.dataset.coached}
   }
  }
 
@@ -1567,7 +1564,12 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
    await CombatPresentation.basic({action:'attack',type,renderer:hero,target:foe.el,arena,layer:$('effects'),audio,valid,onImpact:impact})
   }finally{if(valid())foe.setState('idle',true)}
  }
- async function practice(controller,foe,hero,index,audio,valid,action){
+ async function practice(controller,foe,hero,index,audio,valid,action,cast){
+  if(!current&&window.HeartDrills?.ready(panel)){
+   current=controller;
+   try{return await HeartDrills.play({panel,arena,note,mode,controller,foe,hero,index,cast,audio,valid,action,lesson,counter})}
+   finally{current=null}
+  }
   if(panel.hidden||!moves[action]||current)return;
   window.preloadReply?.(hero);current=controller;arena.dataset.drill='playing';
   const live=()=>valid()&&!panel.hidden;
@@ -1585,7 +1587,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
     }});
    if(live()&&!result.cancelled){
     const r=result.steps[0];
-    if(choices())note.textContent=(r.grade==='perfect'?'Perfect parry - boosted counter!':r.grade==='miss'?(r.label==='Too early'?'Too early. Wait for the approach.':'Too late. Try a little sooner.'):r.label)+' Choose another strike.';
+    if(choices())note.textContent=clock.feedback(action,r);
     else note.textContent=r.grade==='miss'?(r.label.startsWith('Too early')?'Too early. Wait for gold.':r.label.startsWith('Wrong')?'Use '+arrows[action]+' for '+names[action]+'.':'Too late. Press as the hero glows.'):(r.grade==='perfect'?'Perfect '+names[action]+'!':'Good timing!')+' Try another move.';
    }
   }finally{
@@ -1748,7 +1750,7 @@ window.PaintedCover=(()=>{
  PartyTrail.formation=function(){
   if(!this.history.length)return [];
   const w=width(),ideal=figure(w)*150/w*1.12;
-  const gap=this.lastGap?this.lastGap+(ideal-this.lastGap)*.18:ideal;
+  const gap=ideal;
   this.lastGap=gap;
   const slots=[];
   for(let i=0;i<4;i++){
@@ -1768,6 +1770,22 @@ window.PaintedCover=(()=>{
  const resetWalkers=MapWalkers.reset;
  MapWalkers.reset=function(group,p,chapter=0){
   resetWalkers.apply(this,arguments);
+  // On the western edge the old fallback seeded a trail ahead of the
+  // player, through the unopened gate and into its guard. Only use the
+  // length of legal paving behind this entry. The other companions follow
+  // naturally as the leader makes room along the path.
+  if(chapter===0&&OpenPaintedMaps.layout?.elderfall&&!DungeonRules.campaign?.dungeon&&
+     PartyTrail.distance(p,MapRoutes.graphs[0].points.get('entry'))<1.5){
+   const tail=[{x:p.x,y:p.y}],gates=RegionGates.open(chapter,DungeonRules.campaign?.completed||[])?[]:[RegionGates.gate(chapter)];
+   for(let k=1;k<=18;k++){
+    const at={x:p.x-k*.18,y:p.y-k*.053};
+    if(at.x<1.39||!ForestWorld.stepClear(tail.at(-1),at,gates))break;
+    tail.push(at)
+   }
+   PartyTrail.history=tail;
+   for(const member of this.renderers)member.direction='east';
+   this.update(p,0,0,false,0);return
+  }
   if(chapter!==3||DungeonRules.campaign?.dungeon||PartyTrail.history.length>2)return;
   const graph=MapRoutes.graphs[chapter],distance=(a,b)=>PartyTrail.distance(a,b);
   if(distance(graph.points.get('entry'),p)>1)return;
@@ -2190,10 +2208,11 @@ window.StudioWeather=(()=>{
     if(typeof document!=='undefined')window.HeartLegends.glow?.(i)
    }
    if(i===3&&relics>=8&&skill){
-    const j=s.hp.reduce((best,h,j)=>h>0&&j!==i&&h<s.hp[best]?j:best,i);
-    if(j!==i){
-     const limit=HEROES[j].maxHp+(s.level-1)*12;
-     const gain=Math.max(0,Math.min(bonus,limit-s.hp[j]));
+    const ally=ForestAdventure.health(s).heroes.filter(h=>h.index!==i&&h.hp>0&&h.hp<h.max)
+     .sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
+    if(ally){
+     const j=ally.index;
+     const gain=Math.min(bonus,ally.max-ally.hp);
      if(gain){s.hp[j]+=gain;hit.labels.push('EMBER MEND +'+gain)}
     }
    }

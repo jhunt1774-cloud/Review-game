@@ -4,3 +4,7 @@
 #game[data-forest-fast=true] #world-controls :is(#open-skill-paths,#open-quest-board){display:none!important}
 
 .forest-mini-place[data-place=merchant]{transform:translate(36px,-2px)}.forest-mini-place[data-place=merchant]::before{left:-33px;top:2px}.forest-mini-place[data-place=merchant]::after{content:"";position:absolute;left:-29px;top:4px;width:29px;height:1px;background:#bdcdb9;pointer-events:none}
+
+#forest-next-stop{width:100%;border:0;border-radius:0;border-block:1px solid #f7da94;background:#edcc83;color:#102b26;padding:7px 10px;text-align:left;font:700 14px system-ui}
+#forest-next-stop:focus-visible{outline:3px solid #10342b;outline-offset:-4px}
+#forest-next-stop[hidden]{display:none!important}

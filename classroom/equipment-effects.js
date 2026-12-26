@@ -27,7 +27,16 @@ window.EquipmentEffects={traits,
   return {damage,labels,heal};
  },
  defend(s,i,amount,max){if(amount<=0)return {damage:0,labels:[]};const b=this.counters(s.campaign),effects=this.equipped(s.campaign,i),has=k=>effects.some(e=>e.key===k),labels=[];let damage=amount;if(has('ward')&&!b.ward[i]){b.ward[i]=true;damage*=.7;labels.push('FIRST-HIT WARD');}if(has('resolve')&&s.hp[i]>0&&s.hp[i]<=max*.35){damage*=.8;labels.push('LAST STAND');}return {damage:Math.max(1,Math.round(damage)),labels};},
- feedback(i,labels){if(!labels.length)return;const hero=document.getElementById('hero-'+i),layer=document.getElementById('effects'),arena=document.getElementById('arena');if(!hero||!layer||!arena)return;const p=CombatPresentation.point(hero,arena,.25),el=document.createElement('div');el.className='equipment-proc';el.textContent=labels.join(' · ');el.style.left=p.x+'px';el.style.top=p.y+'px';layer.appendChild(el);const task=(async()=>{let motion;try{motion=el.animate([{transform:'translate(-50%,-75px)',opacity:1},{transform:'translate(-50%,-90px)',opacity:1,offset:.85},{transform:'translate(-50%,-100px)',opacity:0}],{duration:MotionPreference.reduced()?1100:1500,easing:'ease-out'});await motion.finished;}catch{}finally{motion?.cancel?.();el.remove();}})();CombatPresentation.pending.add(task);task.finally(()=>CombatPresentation.pending.delete(task));}
+ feedback(i,labels){if(!labels.length)return;const hero=document.getElementById('hero-'+i),layer=document.getElementById('effects'),arena=document.getElementById('arena');if(!hero||!layer||!arena)return;
+ const belowParty=window.VaultDefense?.choices?.()&&document.documentElement.hasAttribute('data-full-quest');
+ const p=CombatPresentation.point(hero,arena,belowParty?1:.25),el=document.createElement('div');
+ if(belowParty){
+  // Leave HP and the attack animation clear, including during a forward lunge.
+  const edge=Math.min(154,arena.clientWidth/2);
+  p.x=Math.max(edge,Math.min(arena.clientWidth-edge,p.x));
+  p.y+=100
+ }
+ el.className='equipment-proc';if(arena.hasAttribute('data-strike'))el.dataset.heartBonus='yes';el.textContent=labels.join(' · ');el.style.left=p.x+'px';el.style.top=p.y+'px';layer.appendChild(el);const task=(async()=>{let motion;try{motion=el.animate([{transform:'translate(-50%,-75px)',opacity:1},{transform:'translate(-50%,-90px)',opacity:1,offset:.85},{transform:'translate(-50%,-100px)',opacity:0}],{duration:MotionPreference.reduced()?1100:1500,easing:'ease-out'});await motion.finished;}catch{}finally{motion?.cancel?.();el.remove();}})();CombatPresentation.pending.add(task);task.finally(()=>CombatPresentation.pending.delete(task));}
 };
 const reset=PartyRoles.reset,defaults=Progression.defaults,describe=EquipmentLoot.describe;
 PartyRoles.reset=function(c){reset.call(this,c);delete c.equipmentEffects;EquipmentEffects.counters(c);};

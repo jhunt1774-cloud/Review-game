@@ -164,7 +164,7 @@
   attach(game) {
    api=game;
    const card=document.createElement('section');card.id='forest-quest-card';card.className='forest-quest-card';
-   card.innerHTML='<span class="eyebrow">FOREST PATH · A COMPLETE SHORT QUEST</span><h2>Wake the Emerald Heart</h2><p>Four heroes. Three dangers. One Guardian. Choose your preparations and bring the forest back to life.</p><div class="forest-quest-actions"><button id="forest-quest-start" class="primary">Play forest quest →</button><button id="forest-quest-continue">Continue forest quest</button></div><p id="forest-quest-note" class="small" role="status">Designed for a short classroom session. Saved separately from the full campaign.</p>';
+   card.innerHTML='<span class="eyebrow">FOREST PATH  ·  4 ENCOUNTERS</span><h2>Wake the Emerald Heart</h2><p>Lead four heroes into the woods. Answer questions to power their attacks and free the Guardian.</p><div class="forest-quest-actions"><button id="forest-quest-start" class="primary">Play forest quest →</button><button id="forest-quest-continue">Continue forest quest</button></div><p id="forest-quest-note" class="small" role="status">10–15 minutes · Saves separately from the full campaign.</p>';
    $('title').insertBefore(card,$('title').querySelector('.title-actions'));
    $('start').textContent='Start full campaign →';
    $('forest-quest-start').onclick=()=>this.start();
@@ -226,7 +226,7 @@
   refreshTitle() {
    if(!api)return;const summary=api.summary();$('forest-quest-continue').disabled=!summary;
    if($('forest-quest-start').dataset.confirm)return;
-   $('forest-quest-note').textContent=summary?(summary.complete?'Your forest is restored. Continue to explore or revisit your recap.':'Saved forest quest · '+summary.cleared+'/4 encounters cleared.')+(summary.lesson?' Practice: '+summary.lesson+'.':''):'Designed for a short classroom session. Saved separately from the full campaign.';
+   $('forest-quest-note').textContent=summary?(summary.complete?'Your forest is restored. Continue to explore or revisit your recap.':'Saved forest quest · '+summary.cleared+'/4 encounters cleared.')+(summary.lesson?' Practice: '+summary.lesson+'.':''):'10–15 minutes · Saves separately from the full campaign.';
   },
   nearby(offer) {
    if(!this.active(current))return;

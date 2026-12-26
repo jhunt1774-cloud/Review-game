@@ -1,4 +1,27 @@
-# Forest Path: Web Wizardry
+# Forest Path · The Emerald Heart
+
+[Play the game](https://jhunt1774-cloud.github.io/Review-game/) · [Check the current release](https://jhunt1774-cloud.github.io/Review-game/forest-path-version.json) · [Build and test](FOREST-BUILD.md)
+
+A middle-school review RPG. The party explores 17 areas, answers questions to attack, and restores the forest one encounter at a time.
+
+## Play and resume
+
+1. Select **Play adventure** or **Continue adventure** on the title screen. **Walk** follows the next objective. You can also use the arrow keys or WASD. **Map** shows all 17 areas.
+2. Choose a move and answer with a click or the number keys **1–4**. Hold **Space** to block. Settings includes assisted defense and reduced motion. Sound is optional.
+3. After a missed question, read the explanation. A correction keeps the original attempt on your report.
+4. On the same device and browser profile, use **Continue adventure**. To change browsers or devices, choose **Settings → Progress backup & restore → Download progress** first. Open the same adventure or assignment before restoring the file.
+
+**More ways to play** contains the four-encounter short quest, classic campaign and classic teacher tools. These modes have separate saves. The older `forest-path/` directory is retained for compatibility.
+
+## Classroom
+
+Use **Teacher mode** to prepare review questions and create an assignment. Share the assignment link or file. Students can load a file through **Join class**. **Download my results** exports a report for a teacher, while **Download progress** exports a playable checkpoint. The browser keeps these records on the device. Keep a copy before clearing browser data or changing sites.
+
+## Development
+
+Use `jhunt1774-cloud/Review-game` on `main` for the game source. The root `index.html` launches `classroom/quest-preview.html`. The integrated assignment route uses `classroom/adventure.html`. The folder `work/site` is generated. See [the release guide](FOREST-BUILD.md) before editing or publishing.
+
+## Earlier release notes
 
 Pacing update: [fast play, compact destination map and restored patrols](FOREST-FAST-PLAY-UPDATE.md).
 
@@ -14,27 +37,7 @@ Adventure update: [encounter twists, teamwork, the ranger and the Guardian rescu
 
 Map update: [painted maps, story connections and traversal](MAP-TRAVERSAL-AUDIT.md) covers clear-path boundaries, safer stair controls, entrance/exit checks and map-aligned narration.
 
-Latest development: [forest tactics, story and visual direction](FOREST-DIRECTION.md) describes the sentinel's armor-opening mechanic, enemy-intent briefing, connected river story and restoration visuals.
-
-A single-player educational review RPG for middle school. The active version is the repository-root **index.html**, titled *The Last Light of Asterfall*. Choose **Play forest quest** for the four-encounter classroom adventure, or **Start full campaign** for the longer journey. The `forest-path/` folder and standalone exports are older versions, retained for compatibility.
-
-## Classroom quick start
-
-1. Open https://jhunt1774-cloud.github.io/Review-game/ in Chrome.
-2. Choose **Play forest quest**. Fast play uses one short opening, a clickable location map at the bottom left, and direct encounters. The imp and wolf patrol their clearings. Use WASD/arrows or select a destination; Party contains skills, equipment, quests and upgrades. Full story remains available in Settings.
-3. Choose an action, then answer with a click or **1–4**. Correct damaging actions hit enemies. Incorrect answers cause no hero attack and strengthen the incoming strike. Correct answers can still be followed by the existing enemy counterattack. Read the explanation, then click **Next question** or press **Enter**.
-4. Use the displayed arrow/button to defend. Settings offers **Assisted practice · no timer**, still poses and audio controls. Sound is opt-in.
-5. **Continue forest quest** resumes on the same browser profile. Settings → **Progress backup & restore** downloads/restores progress files.
-
-The forest quest targets 10–15 minutes. Automated completion is not a student timing study; reading, mistakes and exploration affect duration. A timed classroom trial remains necessary.
-
-## Teacher questions and difficulty
-
-Open **Teacher mode**. Select banks and depth, review the draft, choose battle difficulty, then **Play forest quest with this set**. Existing campaign level/playtest selection and teacher tools remain available.
-
-Import CSV/JSON sets, or extract readable PDF, DOCX and text documents using the review step. Download the CSV template for its exact format. CSV/JSON imports replace the draft; review every correct answer before assigning. Scanned PDFs need OCR elsewhere. Downloaded assignments and assigned-quest links remain supported. One separate forest save slot is available; replacing it requires confirmation.
-
-No account or backend is required. Saves belong to the device, browser profile and website origin; school data cleanup can remove them. Download backups before switching devices. The entry point no longer loads the old optional cloud adapter; historical source remains unused.
+Tactics and story work in [forest tactics, story and visual direction](FOREST-DIRECTION.md) describes the sentinel's armor-opening mechanic, enemy-intent briefing, connected river story and restoration visuals.
 
 ## GitHub Pages
 
@@ -62,4 +65,4 @@ foreach ($test in Get-ChildItem tools/forest-*-smoke.cjs) {
 
 Published-package checks use the project URL prefix to catch broken asset paths. They cover the full quest, teacher imports, wrong answers, saves/reload, choices, camp healing, upgrades, tactical goals, markers and smaller-screen bounds.
 
-See [FOREST-QUEST.md](FOREST-QUEST.md) for mechanics, [CHROMEBOOK-TRIAL.md](CHROMEBOOK-TRIAL.md) for physical-device checks, and [AUDIT-2026-11-09.md](AUDIT-2026-11-09.md) for current results and remaining work. The old audio README is preserved in [AMBIENCE-UPDATE-2026-10-24.md](AMBIENCE-UPDATE-2026-10-24.md).
+See [FOREST-QUEST.md](FOREST-QUEST.md) for mechanics, [CHROMEBOOK-TRIAL.md](CHROMEBOOK-TRIAL.md) for physical-device checks, and [AUDIT-2026-11-09.md](AUDIT-2026-11-09.md) for earlier test results. The old audio README is preserved in [AMBIENCE-UPDATE-2026-10-24.md](AMBIENCE-UPDATE-2026-10-24.md).

@@ -1,0 +1,56 @@
+/* Shared forest setup. Keep assignments and campaign saves on their original controls. */
+#game #title:not([hidden]){
+ display:flex;align-items:start;justify-content:center;gap:12px;text-align:left;
+ padding:76px 5vw 24px;min-height:100dvh;
+ background:linear-gradient(90deg,#041b19 0%,#041b19ed 27%,#041b1977 52%,transparent 80%),linear-gradient(0deg,#031612ad,transparent 45%),url(assets/battle-forest-guardian-hd.webp) center/cover;
+}
+#title>h1,#title>.subtitle,#title>p:not([id]),#title-world-map img,#title-world-map figcaption,
+#title #forest-quest-continue:disabled,#title #continue:disabled,#title #continue-teacher:disabled{display:none}
+#title>.eyebrow{font:600 12px system-ui;letter-spacing:.22em;color:#c7e5d3}
+#title #forest-quest-card{background:none;border:none;box-shadow:none;padding:0;margin:0;width:min(580px,100%);text-align:left}
+#title #forest-quest-card h2{font:normal clamp(44px,5.6vw,84px)/.98 Georgia;letter-spacing:-.045em;color:#ffedbf;margin:12px 0 16px;max-width:10em;text-shadow:0 3px 18px #00100d}
+#forest-quest-card>.eyebrow{display:flex;align-items:center;gap:12px;font:600 13px system-ui;letter-spacing:.15em;color:#efcf87}
+#forest-quest-card>.eyebrow:before{content:'';width:48px;height:48px;background:url(assets/emerald-seal.png) center/contain}
+#title #forest-quest-card p{margin:8px 0;max-width:44ch;font:16px/1.45 system-ui;color:#f0f4e7}
+#title #forest-quest-card #forest-quest-note,#title #save-note{font:13px/1.4 system-ui;color:#d1dfcf}
+#title .forest-quest-actions,#game #title .teacher-entry,#game #title .title-actions{display:flex;flex-flow:row wrap;justify-content:start;gap:8px;margin:0;max-width:100%}
+#title .forest-quest-actions{margin:18px 0 10px}
+#title button,#title #title-world-map button{background:#092925ed;color:#ecf3de;border:1px solid #adc39577;border-radius:7px;padding:9px 14px;font:600 14px system-ui}
+#title button.primary{padding:14px 24px;background:linear-gradient(#ffe4a1,#e2ae56);color:#18241c;font:bold 17px system-ui}
+#title button:hover:not(:disabled),#title button:focus-visible{outline:2px solid #ffdf86;outline-offset:2px}
+#title #title-world-map{width:auto;align-self:start;margin:0}
+#title #linked-assignment:not([hidden]){order:-3}
+#title #save-note:empty{display:none}
+#game[data-forest-fast=true] #prologue{padding:68px 16px 16px}
+#game[data-forest-fast=true] #prologue h1{font-size:clamp(28px,3vw,46px);margin:2px auto}
+#game[data-forest-fast=true] #prologue-party{display:none}
+#game[data-forest-fast=true] #prologue-text{max-width:80ch;text-align:center;margin:8px auto;font:15px/1.4 system-ui}
+#prologue-text p:only-child{margin:0}
+#game[data-forest-fast=true] #hero-creation{margin:8px auto}
+#game[data-forest-fast=true] .hero-identity{padding:14px 18px;margin:0 auto}
+#game[data-forest-fast=true] .hero-identity h2{display:none}
+#game[data-forest-fast=true] .hero-identity p{margin:4px 0}
+#game[data-forest-fast=true] .forest-role-choices{margin:10px 0}
+#game[data-forest-fast=true] #begin-chapter{margin:4px auto;padding:12px 28px}
+@media(min-width:801px){
+ #game[data-forest-fast=true] .forest-role-choice{display:grid;grid-template-columns:54px 1fr;gap:4px 9px;align-items:center}
+ #game[data-forest-fast=true] .forest-role-choice img{width:54px;height:54px;grid-row:1/3}
+ #game[data-forest-fast=true] .forest-role-choice small{grid-column:1/-1}
+ #game[data-forest-fast=true] .hero-identity>label:first-of-type{display:inline-flex;align-items:center;gap:10px;margin:0 12px 0 0}
+ #game[data-forest-fast=true] .hero-identity input{width:200px;margin:0}
+}
+@media(max-width:900px){
+ #game #title:not([hidden]){background-image:linear-gradient(90deg,#041b19f5,#041b1999),url(assets/battle-forest-guardian-hd.webp)}
+}
+#title #forest-quest-card h2{max-width:7.3em;text-wrap:balance}
+#title #forest-quest-card #forest-quest-note{max-width:60ch}
+#title #start{background:#143b31;color:#f7e2b6;padding:9px 14px;font:600 14px system-ui}
+#title .title-actions,#title .teacher-entry,#title #title-world-map{order:0}
+@media(min-width:960px){
+ #game #title:not([hidden]){display:grid;grid-template-columns:max-content minmax(0,1fr);align-content:center;gap:10px 12px}
+ #title>*{grid-column:1/-1}
+ #title .title-actions{grid-column:1;grid-row:auto}
+ #title #title-world-map{grid-column:2;grid-row:auto;align-self:center}
+ #title .teacher-entry{order:1}
+ #title #save-note{order:2}
+}

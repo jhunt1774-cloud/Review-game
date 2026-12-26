@@ -1,0 +1,80 @@
+#hearthvale .life-tabs,#hearthvale .life-strip{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+#game #hearthvale .life-tabs button{flex:1;padding:6px;font-size:14px}
+#game #hearthvale .life-strip button{font-size:12px;padding:5px 2px;flex:1;min-width:60px;display:grid;place-items:center;gap:3px}
+.life-strip img{width:48px}
+.life-strip [data-earned=false] img{filter:grayscale(.85);opacity:.72}
+.life-row{display:flex;align-items:center;gap:14px}
+.life-row>img{width:32%;max-height:168px;filter:drop-shadow(0 6px 4px #0006)}
+.life-row strong{font:700 21px Georgia;color:#ffe5a3}
+#game #hearthvale .life-row input{background:#fef4d8;color:#152920;max-width:155px;padding:9px;border-radius:6px;margin:4px;font:16px system-ui}
+#game #hearthvale .life-row button{margin:4px}
+#game #hearthvale:has(.life-tabs) #hv-panel{width:min(95%,740px)}
+@media(max-width:760px){#hearthvale #hv-title{font-size:16px}#game #hearthvale .hv-head button{font-size:12px;padding:4px}.life-row>img{width:21%}}
+
+
+.life-yard{position:absolute;inset:0;pointer-events:none}
+.life-yard.evening{background:radial-gradient(circle at 16% 50%,#ff992620,transparent 20%),radial-gradient(circle at 85% 48%,#ffe06814,#20164583 27%,#0f1736af 80%)}
+.life-flag{position:absolute;top:25.4%;text-align:center;width:2.55%;height:7.5%;font:700 clamp(10px,1.55vw,23px)/1.6 Georgia;color:#ffdf8b;clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);border-top:3px solid #ffcf77;box-shadow:inset 0 0 0 2px #d6af61}
+.life-resident{position:absolute;width:6.3%;filter:drop-shadow(0 5px 3px #0007)}
+.life-bed{position:absolute;bottom:18%;width:10%;height:8%;border-bottom:8px solid #406027;border-radius:50%}
+.life-bed i{font:clamp(12px,1.9vw,27px) Georgia;position:absolute;text-shadow:0 5px 1px #153a1b,0 1px 3px #153a1b}
+.life-water{position:absolute;top:54%;left:42%;width:16%;height:6%;border-radius:50%;box-shadow:0 0 13px 6px #90fff4,inset 0 0 8px #7ceafe}
+@media(max-width:580px){#hearthvale .hv-head>div{display:none}}
+
+
+#raven-atlas .heart-chart aside{position:relative;isolation:isolate}
+.life-air{pointer-events:none;position:absolute;inset:0;overflow:hidden;z-index:2;--hue:#fff698;--drop:34px}
+#world>.life-air{inset:12% 2% 17%}
+.heart-chart aside .life-air{bottom:47%}
+.life-air i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--hue);box-shadow:0 0 8px 2px var(--hue);opacity:.55}
+.life-air.leaf,.life-air.amber,.life-air.snow{--drop:-56px;--hue:#ffe167}
+.life-air.snow{--hue:white}
+.life-air.amber{--hue:#ff983d}
+.life-air.spray{--hue:#d1ffff}
+.life-air.spore{--hue:#50ffd7}
+.life-air.spark{--hue:#c3a2ff}
+.life-air.ember{--hue:#ff8043}
+.life-air:is(.leaf,.amber) i{width:9px;border-radius:92% 5%;box-shadow:none}
+.life-air.spark i{height:9px;border-radius:55% 0}
+.life-air.spray i{width:12px;height:2px}
+.life-air[data-healed=true]{--hue:#7dffd1}
+#raven-atlas .heart-world button[data-restored=yes]{outline:2px solid #72e4bd;box-shadow:0 0 12px #67ffba88}
+@media(prefers-reduced-motion:no-preference){
+ .life-air[data-rest=false] i{animation:lifeDrift 8s linear infinite}
+ @keyframes lifeDrift{0%{opacity:0;transform:translate(0,var(--drop))}40%{opacity:.82}100%{opacity:0;transform:translate(24px,calc(-1 * var(--drop))) rotate(135deg)}}
+}
+
+
+#life-meter{font:600 13px/1.25 system-ui;letter-spacing:0;color:#ffe7aa;margin-top:3px}
+#life-meter[data-ready=true]{color:#83ffcf}
+#enemy-art.life-shift{filter:saturate(1.35) drop-shadow(0 0 10px var(--aura))}
+#enemy-art.life-shift::before{content:'';position:absolute;inset:2%;border-radius:50%;border:2px solid var(--aura);box-shadow:inset 0 0 16px var(--aura);opacity:.7;pointer-events:none}
+.life-burst{position:absolute;z-index:30;top:57%;left:50%;translate:-50% 0;background:#0b2b2af5;color:#ffe29c;text-align:center;border:1px solid #ebc77d;border-radius:12px;padding:8px 18px;font:700 20px Georgia;pointer-events:none}
+
+
+#raven-atlas .life-trial{display:block;margin:6px 0 2px;padding:7px 12px;min-height:34px;background:#20453b;color:#ffe6ad;border:1px solid #9ccab5;font:600 14px system-ui}
+dialog.life-puzzle{box-sizing:border-box;width:min(92vw,540px);margin:auto;padding:24px;border-radius:18px;color:#fff3cd;background:radial-gradient(ellipse at top,#244c41,#0b2221);border:1px solid #cfa766;text-align:center;font:16px/1.42 system-ui}
+.life-puzzle::backdrop{background:#001914c9}
+.life-puzzle h2{font:700 28px Georgia;margin:6px 0;color:#ffe099}
+.life-puzzle button{border-radius:8px;padding:10px 14px;background:#23463c;color:#fff2cc;border:1px solid #bba872;font:600 16px system-ui;margin:4px;min-height:43px}
+.life-puzzle button:focus-visible{outline:3px solid #fff}
+.life-puzzle .life-board button,.life-puzzle button[aria-pressed=true]{background:#ffdd92;color:#143029}
+.life-puzzle .life-board button[aria-pressed=false]{background:#18372e;color:#fff}
+.life-board progress{display:block;width:80%;margin:10px auto;accent-color:#7dffbc}
+.life-puzzle [role=status]{color:#a5f2cf;min-height:26px}
+.life-seal{font-size:58px;color:#ffdb79}
+.life-stamps{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;font-size:14px}
+.life-stamps span{padding:4px 8px;background:#153530;border-radius:5px}
+.life-stamps [data-won=true]{color:#ffda85;background:#2c5241}
+.life-band{position:absolute;top:23%;left:50%;transform:translateX(-50%);color:#ffdc6a;font-size:20px;text-shadow:0 2px 4px #201308}
+
+
+.life-share{display:block;user-select:all;background:#08201b;color:#ffe18e;text-align:center;padding:9px;letter-spacing:3px;font:bold 24px monospace;margin:6px 0}
+#hearthvale .life-pane input[placeholder]{max-width:180px;background:#fff1cd;color:#0c2820;padding:10px;margin-right:10px;border-radius:8px;font-size:17px;text-transform:uppercase}
+.life-spark{position:absolute;left:50%;translate:-50% 0;top:8px;z-index:60;background:#123c30;color:#ffefa5;border:1px solid #f2d077;border-radius:10px;padding:10px;font:600 15px system-ui;pointer-events:none}
+
+
+#hearthvale .life-row small{display:block;letter-spacing:0;font:14px/1.4 system-ui;color:#bfe9d8}
+#raven-atlas:has(.life-trial) .heart-world{height:clamp(305px,51vh,460px)}
+@media(min-width:900px){#raven-atlas:has(.life-trial) .life-trial{font-size:14px;margin-top:6px}}
+@media(max-width:680px){#game #hearthvale .life-tabs button{min-width:76px}}

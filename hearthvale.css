@@ -1,0 +1,71 @@
+﻿#game #world #village-open{display:none}
+#game #world #village-open.hv-later,#game[data-forest-fast=true] #world #village-open{display:flex;align-items:center;gap:9px;position:absolute;right:15px;top:64px;z-index:10;padding:9px 16px;background:#112f29f5;color:#ffe4a0;border:1px solid #e2bf74;border-radius:9px;font:700 17px Georgia;box-shadow:0 3px 10px #08160e66}
+#village-open::before{content:"";background:#f6d37e;clip-path:polygon(0 45%,50% 0,100% 45%,88% 45%,88% 100%,60% 100%,60% 65%,40% 65%,40% 100%,12% 100%,12% 45%);width:18px;height:18px}
+#game #hearthvale{position:fixed;inset:0;width:min(96vw,164dvh,1366px);height:auto;max-width:none;max-height:96dvh;box-sizing:border-box;margin:auto;padding:0!important;min-height:0;border:1px solid #d4b371;border-radius:17px;background:#102b24;color:#fff8e3;overflow:hidden;font:16px/1.45 system-ui;text-align:left}
+#hearthvale::backdrop{background:#02140fd9}
+#hearthvale .hv-map{position:relative;aspect-ratio:16/9;background-size:100% 100%;isolation:isolate}
+#hearthvale .hv-head,#hearthvale .hv-note{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:18px;padding:18px 25px 36px;background:linear-gradient(#021811e8,transparent);text-shadow:0 2px 4px #000}
+#hearthvale .hv-head>div{margin-right:auto}
+#hearthvale small,#hv-count{color:#ffe5a6;font-weight:700;letter-spacing:1px}
+#game #hearthvale h2,#game #hearthvale h3{margin:0;font:700 clamp(22px,3vw,36px)/1.1 Georgia;color:#ffedc6}
+#hearthvale .hv-note{inset:auto 0 0;flex-direction:column;gap:3px;background:linear-gradient(transparent,#031b15ed 55%);padding:50px 12px 16px;text-align:center;pointer-events:none}
+#hearthvale .hv-note b{font:700 21px Georgia;color:#ffe7ac}
+#game #hearthvale button{padding:10px 15px;border-radius:9px;border:1px solid #c8b479;background:#102e28f7;color:#fff4d5;font:650 15px/1.25 system-ui;min-height:42px;cursor:pointer}
+#game #hearthvale button:hover:not(:disabled),#game #hearthvale button[aria-pressed=true],#game #hearthvale .hv-gold{background:linear-gradient(#ffe6a6,#dfb668);color:#162b23}
+#game #hearthvale button:disabled{opacity:.65;cursor:default}
+#game #hearthvale button:focus-visible,#game #village-open:focus-visible{outline:3px solid white;outline-offset:2px;box-shadow:0 0 0 6px #082e23}
+#game #hearthvale .hv-pin{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:700 clamp(13px,1.5vw,18px) Georgia;box-shadow:0 4px 10px #0007;z-index:2}
+.hv-pin:before{content:'◇';margin-right:7px;color:#ebbe65}
+.hv-pin[data-lit=true]:before{content:'✦';color:#74f3c2}
+.hv-pin:hover:before{color:inherit}
+.hv-pin:nth-child(1){left:18%;top:65%}
+.hv-pin:nth-child(2){left:84%;top:65%}
+.hv-pin:nth-child(3){left:50%;top:37%}
+.hv-pin:nth-child(4){left:50%;top:72%}
+#hv-display{position:absolute;left:35%;bottom:31%;width:13%;filter:drop-shadow(0 6px 5px #211a0c99)}
+#hv-display img{width:100%;display:block}
+.hv-light{position:absolute;width:16%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:0;background:radial-gradient(#ffeb89d9,transparent 68%);pointer-events:none}
+.hv-smith{left:16%;top:50%}.hv-hearth{left:86%;top:47%}.hv-glass{left:50%;top:19%}.hv-spring{left:50%;top:49%;background:radial-gradient(#adffef,#21ffd799 22%,transparent 68%)}
+.lit0 .hv-smith,.lit1 .hv-hearth,.lit2 .hv-glass,.lit3 .hv-spring{opacity:.82}
+@media(prefers-reduced-motion:no-preference){#game:not([data-motion=still]) .hv-map:not(.still):is(.lit0,.lit1,.lit2,.lit3) .hv-light{animation:hvshine 4s ease-in-out infinite alternate}}
+@keyframes hvshine{to{transform:translate(-50%,-50%) scale(.73)}}
+#hearthvale #hv-panel{box-sizing:border-box;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(620px,95%);max-height:94%;padding:22px;overflow:auto;border:1px solid #dfbf78;border-radius:16px;background:#0b2824fa;box-shadow:0 0 0 150vw #031915a6}
+#hearthvale #hv-panel[hidden]{display:none}
+#hearthvale .hv-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#hearthvale #hv-body p{margin:16px 0;color:#e1ecdd}
+#hearthvale .hv-ranks,#hearthvale .hv-health{display:grid;grid-template-columns:1fr 1.65fr 1.65fr;align-items:center;gap:8px;margin-top:10px}
+#hearthvale .hv-health meter{width:100%}
+#hearthvale .hv-line{border-top:1px solid #436055;padding:8px 0}
+#hearthvale .hv-gold{margin:16px 10px 0 0}
+#hv-status{color:#9fefc6;margin:14px 0 0}
+#hv-status:empty{display:none}
+#hearthvale .hv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#game #hearthvale .hv-grid button{display:flex;flex-direction:column;align-items:center;padding:7px;font-size:14px}
+.hv-grid img,.hv-grid strong{width:100%;height:98px;object-fit:contain;font:44px/98px Georgia}
+@media(max-width:760px){#hearthvale .hv-head{padding:6px;gap:5px}#hearthvale small,#hv-count,#hv-news{display:none}#game #hearthvale .hv-pin{padding:5px;min-height:32px}#hearthvale .hv-note{padding:14px 5px 4px;font-size:12px}#hearthvale .hv-grid{grid-template-columns:1fr 1fr}#game #hearthvale .hv-ranks button{font-size:12px;padding:3px}#game[data-forest-fast=true] #world #village-open{top:50px;font-size:13px;padding:5px}}
+
+
+#game #hearthvale #hv-panel:has(#armory){width:min(770px,96%);padding:18px 22px}
+#game #hearthvale #hv-gear{background:#f7d38a;color:#183326}
+#game #hearthvale .hv-armory-link{margin:12px 0 0}
+.ar-tabs,.ar-main{display:grid;gap:9px;margin-top:12px;grid-template-columns:repeat(4,1fr)}
+.ar-main{grid-template-columns:1fr 1fr;gap:16px}
+.ar-stage,.ar-items,.ar-figure{display:flex;flex-direction:column;gap:7px}
+.ar-stage{align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse,#577a59aa,#0a211ee8),url(hearthvale.webp) 12% 56%/240% auto;border-radius:11px;padding:12px;color:#ffe9b3;text-shadow:0 2px 3px #071812}
+.ar-figure{align-items:center;justify-content:center;height:clamp(140px,32vh,245px);width:100%}
+#armory .ar-figure canvas{position:static;width:auto;max-width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 5px #0008)}
+#game #hearthvale #armory .ar-item{display:flex;align-items:center;gap:12px;text-align:left;padding:5px 12px;min-height:55px}
+#armory .ar-item img{width:42px;height:42px;object-fit:contain}
+#armory .ar-item small{display:block;color:inherit;font-size:13px;letter-spacing:0;font-weight:500;margin-top:2px}
+.ar-detail{display:grid;padding:4px;font:14px/1.4 system-ui;color:#c7dbce}
+.ar-detail b{color:#9af5c5;font-size:16px}
+#game #hearthvale #armory .hv-gold{margin:auto 0 0;width:100%}
+#hearthvale #hv-status{font-size:14px;margin-top:8px}
+@media(max-width:680px){.ar-main{grid-template-columns:1fr}#game #hearthvale .ar-tabs button{padding:4px;font-size:12px}#game #hearthvale #hv-gear{padding:5px}.ar-tabs{gap:3px}}
+
+#game #world #village-open[hidden]{display:none!important}
+.hv-bank{display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer}
+#hearthvale .hv-bank input{width:19px;height:19px;accent-color:#85dbad;margin:0}
+#hearthvale .hv-bank+small{font:14px system-ui;letter-spacing:0;color:#c7dece}
+#game #hearthvale .ar-auto{font-size:13px;padding:4px;min-height:34px}
+#hv-body .hv-milestone{display:block;color:#ffe39c;margin-top:14px}

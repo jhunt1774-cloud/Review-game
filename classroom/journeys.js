@@ -27,11 +27,19 @@
  launch.onclick=()=>panel.showModal();
  const resume=document.createElement('button');
  resume.type='button';resume.id='resume-file';resume.textContent='Continue last file';resume.hidden=true;
- launch.before(resume);
+ const daily=document.getElementById('daily');
+ if(daily)daily.append(resume);else launch.before(resume);
  const last='forest-path-last-assignment-file';
  function refresh(){
   try{const id=localStorage.getItem(last);resume.hidden=!id||!GameModes.hasLinkedSave(id);
-   resume.onclick=()=>GameModes.continueLinked(id);
+   resume.onclick=async()=>{
+    const saved=JSON.parse(localStorage.getItem('web-wizardry-assignment-'+id)||'null');
+    if(window.ClassJourney&&saved?.lesson?.route==='forest'){
+     const original=await AssignmentLinks.identity({...saved.lesson,route:'campaign'});
+     if(await ClassJourney.key(original)===id)return ClassJourney.openFile(id)
+    }
+    GameModes.continueLinked(id)
+   };
   }catch{resume.hidden=true;}
  }
  window.addEventListener('assignmentfile',refresh);

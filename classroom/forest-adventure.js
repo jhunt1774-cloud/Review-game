@@ -3,6 +3,24 @@
  'use strict';
  const $ = id => document.getElementById(id);
  const steps = ['m0', 'm1', 'm2', 'm3'];
+
+ function showTrail(c){
+  const names=['Gate','Hollow','Bridge','Heart'];
+  const current=steps.find(id=>!c.completed.includes(id));
+  const target=$('progress');
+  const count=document.createElement('span');
+  count.className='trail-count';
+  count.textContent='Forest quest · '+steps.filter(id=>c.completed.includes(id)).length+' / 4';
+  const stops=steps.map((id,i)=>{
+   const item=document.createElement('span');
+   const done=c.completed.includes(id);
+   item.className='trail-stop'+(done?' done':'');
+   if(id===current)item.setAttribute('aria-current','step');
+   item.append(document.createElement('i'),(done?'✓ ':'')+names[i]);
+   return item;
+  });
+  target.replaceChildren(count,...stops);
+ }
  const distance = (a, b) => Math.hypot((a.x - b.x) * 1.5, a.y - b.y);
  const node = id => FOREST_NODES.find(n => n.id === id);
  const sites = [
@@ -21,7 +39,8 @@
    const q = s.campaign?.forestQuest;
    const challenge=q?.challenge;
    const dungeon=s.campaign.dungeon?.id;
-   const allowedDungeon=!s.campaign.dungeon || (dungeon==='rootbound'&&['web-wizardry-wildwood-v1','web-wizardry-wildwood-valley-v1'].includes(this.slot)) || (dungeon==='amber-hollow'&&this.slot==='web-wizardry-wildwood-valley-v1');
+   const full=document.documentElement.hasAttribute('data-full-quest');
+   const allowedDungeon=!s.campaign.dungeon || (full&&(dungeon==='rootbound'||dungeon==='amber-hollow'&&q?.road?.region==='valley')) || (dungeon==='rootbound'&&['web-wizardry-wildwood-v1','web-wizardry-wildwood-valley-v1'].includes(this.slot)) || (dungeon==='amber-hollow'&&this.slot==='web-wizardry-wildwood-valley-v1');
    return s.adventure === 'forest-quest' && q?.version === 1 && (challenge==null || typeof challenge==='object'&&!Array.isArray(challenge)&&challenge.version===1&&steps.includes(challenge.node)&&typeof challenge.complete==='boolean'&&typeof challenge.paid==='boolean'&&(!challenge.paid||challenge.complete)&&[undefined,0,1].includes(challenge.gain)) && s.campaign.viewChapter === 0 && allowedDungeon &&
     [null,'supplies','spirit'].includes(q.boon) && ['ranger','bossPrepared','shortcut'].every(k => typeof q[k] === 'boolean') &&
     Number.isFinite(q.walkingSeconds) && q.walkingSeconds >= 0 && (!q.returnPoint ||
@@ -56,7 +75,11 @@
    $('forest-boss-readiness').textContent='Guardian ahead · '+(h.hurt?'Visit camp to heal, or keep going with '+h.percent+'% party health.':'Your party is healthy. Equip your rewards, then take the bridge shortcut.');
   },
   visible(c, n) { return n.id === 'merchant' || steps.includes(n.id) || c.completed.includes('m0') && sites.some(s => s.id === n.id); },
+  gorgeClear(c){return steps.slice(0,3).every(id=>c.completed.includes(id))},
   available(c, n) {
+   if(this.active(c)&&document.documentElement.hasAttribute('data-full-quest')&&steps.includes(n.id)){
+    return !c.completed.includes(n.id)&&(n.id!=='m3'||this.gorgeClear(c)&&!!c.forestQuest.road?.completed);
+   }
    if (!this.active(c)) return false;
    if (n.id === 'merchant') return true;
    if (steps.includes(n.id)) return this.next(c) === n.id;
@@ -100,7 +123,7 @@
    if(this.active(s)){
     const number=steps.indexOf(s.campaign.battleNode)+1;
     $('battle-chapter').textContent='FOREST PATH · ENCOUNTER '+number+' OF 4';
-    $('progress').textContent='FOREST PATH · WAKE THE EMERALD HEART';
+    showTrail(s.campaign);
     $('trail').textContent='Forest quest · '+number+' of 4 · '+(node(s.campaign.battleNode)?.name||'Forest Guardian');
    }
    const panel=$('forest-battle-goal'),active=this.active(s)&&s.phase==='battle',info=active&&this.challengeInfo(s);
@@ -281,13 +304,13 @@
    }
    $('forest-follow').textContent=optional?'Resume main trail':'Follow gold trail';
    $('world-title').textContent=this.complete(c)?'Forest Path · Restored':'Forest Path · The Emerald Heart';
-   $('progress').textContent='FOREST QUEST · '+steps.filter(id=>c.completed.includes(id)).length+' / 4 ENCOUNTERS';
+   showTrail(c);
    $('chapter-picker').disabled=true;
    const list=$('forest-route-steps');list.replaceChildren();
    for(const [i,id]of steps.entries()){
     const b=document.createElement('button'),done=c.completed.includes(id);b.type='button';
     b.textContent=(done?'✓ ':i+1+'. ')+(id==='m2'?'Bridge sentinel':id==='m3'?'Forest Guardian':node(id).name.replace('The ',''));
-    b.disabled=done||id!==next;b.dataset.current=String(id===next);b.setAttribute('aria-current',id===next?'step':'false');b.onclick=()=>api.follow();list.append(b);
+    b.disabled=done||!this.available(c,node(id));b.dataset.current=String(id===next);b.setAttribute('aria-current',id===next?'step':'false');b.onclick=()=>api.walkTo(id);list.append(b);
    }
    $('forest-trail-heading').textContent=this.complete(c)?'The forest is alive again':'Your next adventure';
    $('forest-preparations').textContent=(q.boon==='supplies'?'Supplies packed · +2 potions':q.boon==='spirit'?'Spirit blessing · first boss strike shielded':'Choose supplies or a spirit blessing')+' · '+(q.ranger?'Ranger rescued · boss starts with 2 focus':'Optional: rescue the ranger');
@@ -305,7 +328,7 @@
    if(!this.forgeDetails){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Spend your earned runes · optional upgrades';details.append(summary,...forge.childNodes);forge.append(details);this.forgeDetails=details;}
    this.forgeDetails.open=false;
    const c=s.campaign,q=c.forestQuest;
-   $('progress').textContent='FOREST QUEST · '+steps.filter(id=>c.completed.includes(id)).length+' / 4 ENCOUNTERS';
+   showTrail(c);
    this.upgradeSuggestions(s);
    forge.before($('advance'),$('menu'));
    $('rune-balance').textContent=c.runes+' runes available · earned through victories, defenses and optional battle goals';
@@ -319,6 +342,11 @@
     $('reward').append(recap);$('advance').textContent='Explore the restored forest →';
    } else if(s.phase==='victory'){
     const next=node(this.next(c));
+    if(document.documentElement.hasAttribute('data-full-quest')){
+     const remaining=steps.slice(0,3).filter(id=>!c.completed.includes(id)).length;
+     $('result-copy').textContent=remaining?remaining+' more to open Mill Road.':'Mill Road is open!';
+     $('advance').textContent=remaining?'Back to the gorge':'To Mill Road';return
+    }
     $('result-copy').textContent=s.encounter===2?'The sentinel yields. The bridge and eastern trail reopen. Return to camp to prepare, or take the shortcut to the ancient tree.':s.encounter===0?'Mossgate is safe. Ahead: choose healing supplies or the spirit’s protection, then seek Whispering Hollow.':'Whispering Hollow is quiet. Your camp shortcut is open. A trapped ranger waits along the route to the bridge.';
     $('advance').textContent=next?'Continue to '+(next.id==='m2'?'the bridge':next.name)+' →':'Return to forest →';
    }
@@ -380,7 +408,7 @@
  };
  const marker=ExplorationPolish.marker;
  ExplorationPolish.marker=function(c,n,at,done){
-  const campaign=DungeonRules.campaign,target=campaign&&JourneyGuide.target(campaign),main=target?.id===n.id&&!n.forestFind;
+  const campaign=DungeonRules.campaign,target=campaign&&JourneyGuide.target(campaign),main=target?.id===n.id&&!n.forestFind&&!(window.TrailStudy&&steps.slice(0,3).includes(n.id));
   const questBattle=Q.active(campaign)&&steps.includes(n.id);
   if(!n.forestFind&&!main&&!questBattle)return marker.call(this,c,n,at,done);
   const unavailable=(n.forestFind||questBattle)&&Q.active(campaign)&&!Q.available(campaign,n)&&!done;

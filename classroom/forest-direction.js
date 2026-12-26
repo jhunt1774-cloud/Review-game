@@ -5,7 +5,7 @@
  const scenes={
   m0:{title:'Mossgate · the sealed road',speaker:2,
    arrival:'Lira finds fresh claw marks on the inside of the gate. The briar imp is not guarding a way in. It is trying to escape something deeper in the forest.',
-   danger:'Fire cuts through its briar hide. A correct attack succeeds, then the surviving enemy responds. A mistake strengthens that response.',
+   danger:'Fire cuts through its briar hide. A correct attack succeeds, then the surviving enemy responds. Watch the enemy prepare, then defend.',
    victory:'The imp breaks apart into dry leaves. Beneath the gate, a strand of black root recoils from the light. Lira follows it toward the hollow: the same growth has closed every path to the river.'},
   m1:{title:'Whispering Hollow · a cornered hunter',speaker:1,
    arrival:'Thornfang blocks the upper trail above camp. Black roots cling to the ruined pillars. Brom keeps his hammer low. “Give it room.” The wolf lunges as they approach the stairs.',
@@ -35,7 +35,7 @@
    const c=s.campaign,max=Q.encounter(s,{...FOREST_ENCOUNTERS[s.encounter],hp:Math.round(FOREST_ENCOUNTERS[s.encounter].hp*(s.lesson?.pace==='challenge'?1.2:1))}).hp,p=TacticalRules.profile(s.encounter,c.battleNode,s.enemyHp,max);
    const next=plan||s.pendingEnemy;
    const names=(next?.targets||[next?.target]).filter(Number.isInteger).map(i=>HEROES[i].name).join(' + ');
-   const committed=!!s.pendingEnemy,damage=next?(committed?next.damage+' HP':DefenseRules.damage(next.damage,true)+' HP · '+DefenseRules.damage(next.damage,false)+' if incorrect'):'';
+   const committed=!!s.pendingEnemy,damage=next?(committed?next.damage+' HP':window.HeartBattle?.enabled(s)?DefenseRules.damage(next.damage,true)+' HP':DefenseRules.damage(next.damage,true)+' HP · '+DefenseRules.damage(next.damage,false)+' if incorrect'):'';
    let response=next?.charging?'Charging · no strike this turn':next?.damage===0?'Interrupted · no incoming damage':next?next.name+' → '+names+' · '+damage+' before defense':'Choose your next move';
    const armor=c.battleNode==='m2'?(this.armor(c)?'Armor open · '+this.armor(c)+' damaging hits left · +25% damage':'Armor braced · non-hammer damage −25% · guard to open it'):'';
    const opportunity=c.guardianCharge?'Rootfire primed · hit '+p.weak+' to interrupt':next?.behavior?.heavy?(next.behavior.disrupted?'Heavy attack disrupted · damage reduced 35%':'Committed attack · hit '+p.weak+' to reduce its damage 35%'):p.hint;
@@ -43,7 +43,7 @@
   },
   present(s,plan){
    let box=$('forest-battle-read');
-   if(!box){box=document.createElement('details');box.id='forest-battle-read';box.innerHTML='<summary><strong></strong><span></span></summary><p class="forest-read-opportunity"></p><p class="forest-read-resources"></p><p class="forest-read-rule">Predicted HP shows correct / incorrect answer damage before defense. Targets and damage can change with your action. Shared focus caps at 3; each living hero acts once per round.</p>';$('arena').append(box);}
+   if(!box){box=document.createElement('details');box.id='forest-battle-read';box.innerHTML='<summary><strong></strong><span></span></summary><p class="forest-read-opportunity"></p><p class="forest-read-resources"></p><p class="forest-read-rule">The prediction shows damage before defense. Your action can change the target or reduce damage. The party shares up to 3 energy. Each living hero acts once per round.</p>';$('arena').append(box);}
    box.hidden=!Q.active(s)||s.phase!=='battle';if(box.hidden)return;
    const model=this.read(s,plan),c=s.campaign;
    const scene=scenes[c.battleNode];if(scene)$('battle-narration').textContent=RosterSystem.story(scene.arrival)+' '+(scene.danger||'Break the Guardian’s bindings by exploiting its changing weaknesses.');
@@ -51,7 +51,7 @@
    if(box.querySelector('strong').textContent!==title)box.querySelector('strong').textContent=title;
    box.querySelector('summary span').textContent=model.armor||(model.phase===null?'':'Binding '+(model.phase+1)+'/3 · ')+'Weakness: '+model.weak+' · Focus '+c.focus+'/3 · inspect tactics';
    box.querySelector('.forest-read-opportunity').textContent=model.opportunity;
-   box.querySelector('.forest-read-resources').textContent='Focus '+c.focus+'/3 · Stagger '+c.stagger+'/3'+(c.powerStrike?' · POWER STRIKE READY · next damaging correct answer ×2.5':'')+' · '+(PartyRoles.status(c)||'No team effects active. Guard buys protection; channel trades damage for focus.');
+   box.querySelector('.forest-read-resources').textContent='Focus '+c.focus+'/3 · Stagger '+(window.HeartBattle?.enabled(s)?c.heartFight.stagger:c.stagger)+'/3'+(c.powerStrike?' · POWER STRIKE READY · next damaging correct answer ×2.5':'')+' · '+(PartyRoles.status(c)||'No team effects active. Guard reduces damage. Channel builds focus.');
    $('arena').dataset.forestBinding=model.phase===null?(c.battleNode==='m2'?this.armor(c)?'open':'braced':'none'):['shell','bark','heart'][model.phase];
    [...$('party').children].forEach((card,i)=>{card.dataset.forestTarget=String(s.enemyHp>0&&model.targets.includes(i));card.dataset.forestSpent=String(c.acted.includes(i));});
   }

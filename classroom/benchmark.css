@@ -368,3 +368,77 @@ html[data-raven-road] #studio-trails #raven-cache{
 #arena[data-duel] #attack-cue{pointer-events:none!important}
 #arena[data-duel] #vault-drill>button{min-height:25px;font-size:12px;padding:2px 10px}
 @media(max-width:620px){#arena #vault-choices button{padding:4px;display:flex;flex-direction:column}#arena #vault-choices small{display:none}}
+
+/* Defense prompts stay in the empty lower lane, including during practice. */
+#arena #defense-clock[hidden]{display:none!important}
+#arena #defense-clock{
+ position:absolute;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(3% + 65px);
+ box-sizing:border-box;width:min(95%,650px);padding:10px 14px 14px;border-radius:13px;
+ color:#fff5dc;background:linear-gradient(#133738fa,#091f23fc);border:1px solid #c9b073;
+ box-shadow:0 3px 16px #0008;pointer-events:none;font:600 15px/1.25 system-ui;text-align:center
+}
+#defense-clock .dc-top{display:grid;grid-template-columns:1fr 3.2fr 1fr;align-items:center;margin-bottom:10px}
+#defense-clock .dc-beat{text-align:left;color:#ffe09a}
+#defense-clock .dc-count{text-align:right;font-variant-numeric:tabular-nums}
+#defense-clock strong{font:750 clamp(16px,1.5vw,20px)/1.2 system-ui;color:#fff6d4}
+#defense-clock:is([data-state=chosen],[data-state=dodge],[data-state=parry]) strong{color:#99ffda}
+#defense-clock:is([data-state=miss],[data-state=retry]) strong{color:#ffbb99}
+#defense-clock .dc-track{position:relative;display:grid;height:28px;background:#061618;border-radius:6px;box-shadow:0 0 0 1px #e6d5a755}
+#defense-clock .dc-track span{min-width:0;display:grid;place-items:center;font:750 14px/1 system-ui;color:#102323;text-shadow:none;border-left:2px solid #0a212a}
+#defense-clock .dc-track span:first-child{background:#35515a;color:white;border:none;border-radius:6px 0 0 6px}
+#defense-clock .dc-track span:nth-child(2){background:#ffda81}
+#defense-clock .dc-track span:nth-child(3){background:#84dcee}
+#defense-clock .dc-track span:nth-child(4){background:#85efb6;border-radius:0 6px 6px 0}
+#defense-clock .dc-track i{position:absolute;top:-7px;bottom:-7px;left:var(--dc-progress);width:0;filter:drop-shadow(0 1px 1px #011) drop-shadow(0 -1px 1px #011)}
+#defense-clock .dc-track i::before,#defense-clock .dc-track i::after{content:"";position:absolute;left:-8px;border-inline:8px solid transparent}
+#defense-clock .dc-track i::before{top:0;border-top:12px solid white}
+#defense-clock .dc-track i::after{bottom:0;border-bottom:12px solid white}
+#defense-clock[data-still=true] .dc-track i{display:none}
+#arena #defense-clock[data-auto=true]{bottom:4%;padding-bottom:10px}
+#defense-clock[data-auto=true] .dc-top{margin-bottom:0}
+#defense-clock[data-auto=true] .dc-track{display:none}
+#arena #vault-choices:not([hidden]){width:min(95%,650px)}
+#arena #vault-choices button{min-height:55px;box-sizing:border-box;grid-template-columns:auto 1fr;line-height:1.1;padding-inline:7px;user-select:none;cursor:pointer;transition:none!important}
+#arena #vault-choices button small{font:650 12px/1.2 system-ui;white-space:nowrap}
+#arena #vault-choices button[data-target=true]:enabled{outline:2px solid white;outline-offset:2px}
+#arena #vault-choices button:disabled{cursor:default}
+#arena #vault-choices button:disabled[data-selected=false]{opacity:1;color:#bbc9c5;background:#142527f2;border-color:#728883}
+#arena #vault-choices button[data-open=true]{background:#ffda81;color:#041914;box-shadow:inset 0 0 0 2px white,0 0 8px #f3bc627a}
+#arena #vault-choices button[data-choice=dodge][data-open=true]{background:#84dcee}
+#arena #vault-choices button[data-choice=parry][data-open=true]{background:#85efb6}
+#arena #vault-choices button[data-selected=true]{background:#a6f9cd;color:#102323;opacity:1}
+#arena #vault-choices button[data-missed=true]{background:#ffb596;color:#1b1512}
+#arena #vault-choices button:focus-visible{outline:3px solid white;outline-offset:2px}
+#game[data-forest-visuals=true] #arena[data-duel] #heroes .hero[data-turn=true]::after,
+html[data-full-quest] #game[data-forest-visuals=true] #arena[data-question=hidden] #heroes .hero[data-turn=true]:not([data-boss-target=true])::after{content:none!important}
+html[data-full-quest] #arena .equipment-proc{font:700 14px/1.2 system-ui;max-width:min(300px,90%);border-radius:7px}
+#game #arena[data-defending=melee] #enemy{z-index:5}
+#game #arena[data-defending] #heroes .hero:not([data-focus-target]) .actor-portrait{filter:brightness(.77) saturate(.78)}
+#game #arena[data-defending] #heroes .hero[data-focus-target] .actor-portrait{filter:drop-shadow(0 0 5px #ffc55a)}
+#game #battle #arena .defense-feedback[data-duel=true] small{display:block;color:#ffda83;margin-top:3px;font-size:12px}
+#game #battle #arena .defense-feedback[data-duel=true]{font-size:14px;border-radius:8px;background:#10292ef7;border:1px solid #e8a97a;color:#ffdfc4}
+#game #battle #arena .defense-feedback[data-duel=true][data-grade=guard]{border-color:#8adcef;color:#bbf4ff}
+#game #battle #arena .defense-feedback[data-duel=true][data-grade=perfect]{border-color:#7af9bd;color:#adffd7}
+#arena[data-duel] #vault-drill{bottom:calc(3% + 166px)!important}
+html[data-studio-rpg] #game #battle #arena #vault-practice[data-quick=true]:not([hidden]){display:block!important;top:64px;left:3%;right:auto;bottom:auto;min-height:38px;font:650 14px system-ui;cursor:pointer}
+#arena #vault-practice[hidden]{display:none!important}
+#audio-settings .audio-panel:has(#battle-options){width:min(335px,94vw);max-height:calc(100dvh - 76px);overflow-y:auto;letter-spacing:normal;overscroll-behavior:contain;padding:14px 17px}
+#audio-settings .audio-panel:has(#battle-options) label{font:600 14px/1.28 system-ui;align-items:center}
+#battle-options{padding-bottom:13px;margin-bottom:12px;border-bottom:1px solid #bfa15e7a}
+#battle-options label:first-child{margin-top:0;color:#ffdf93;font-weight:750}
+#battle-options label[hidden]{display:none!important}
+#battle-options #defense-mode{width:49%;font:650 14px system-ui}
+#battle-options #defense-help{font:500 14px/1.4 system-ui;margin:6px 0 12px;color:#d6ebe7}
+#battle-options input{margin:0;height:16px;width:16px;flex-shrink:0;accent-color:#8de6cd}
+@media(max-width:720px){
+ #arena #defense-clock{padding:8px 8px 11px;bottom:calc(3% + 69px)}
+ #defense-clock .dc-top{font-size:12px;grid-template-columns:1fr 3fr 1fr}
+ #defense-clock .dc-track span{font-size:10px}
+ #arena #vault-choices button{display:flex;flex-direction:column;gap:2px;padding:4px}
+ #arena #vault-choices button small{display:block;font-size:10px}
+ #arena #vault-choices kbd{padding:1px 5px;font-size:11px}
+ #arena #vault-choices strong{font-size:14px}
+ html[data-studio-rpg] #game #battle #arena #vault-practice[data-quick=true]:not([hidden]){display:none!important}
+}
+@media(max-width:490px){#defense-clock .dc-track span{font-size:0}#defense-clock .dc-track{height:15px}#arena #vault-choices button small{font-size:9px;white-space:normal}}
+@media(prefers-reduced-motion:reduce){#defense-clock .dc-track i{display:none}}

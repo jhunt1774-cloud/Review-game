@@ -1,0 +1,22 @@
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hearthvale class raid</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{background:linear-gradient(100deg,#061f1af2,#0a251787),url(assets/battle-forest-guardian-hd.webp) center/cover fixed;color:#fff6dc;min-height:100dvh;margin:0;font:18px/1.4 system-ui;display:grid;place-items:center}
+main{width:min(940px,94vw);border:1px solid #d5b574;border-radius:24px;padding:clamp(16px,3vw,34px);background:#072820ed;box-shadow:0 14px 40px #0006}
+h1,h2{font:700 clamp(28px,4vw,49px)/1.1 Georgia;color:#ffe5a8;margin:12px 0}
+small{color:#a6ddc5;letter-spacing:1.5px;font-weight:650}p{margin:.65em 0}button,input{padding:11px;border:1px solid #ffd17d;border-radius:8px;max-width:100%;font:700 17px system-ui}
+button{background:#ffda89;color:#1c3129;cursor:pointer}button:disabled{opacity:.65}input{background:#f6fffa;color:#0f3326}input:focus,button:focus{outline:3px solid #8fffd2;outline-offset:3px}
+#boss{background:url(assets/enemy-forest-guardian.webp) 0 0/400% 400%;width:clamp(170px,25vw,275px);aspect-ratio:1;float:right;filter:drop-shadow(0 0 18px #dab46e45)}
+#room{font:bold 48px monospace;letter-spacing:5px;color:#91ffda}progress{display:block;width:100%;height:28px;accent-color:#7af1b6}#score{font-size:24px}#status{color:#ffe6a6}#again{background:transparent;color:#ffe6a6;font-size:14px}
+@media(max-width:650px){#boss{float:none;margin:auto}}
+</style></head><body><main>
+<small>ASTERFALL &nbsp; / &nbsp; CLASS RAID</small><div id="boss" aria-hidden="true"></div>
+<h1 id="name">The Briar Crown</h1>
+<form id="setup"><p>Choose a shared target. Each player can earn up to three sparks. For a first session, try one spark per player.</p>
+<label>Team goal <input required type="number" min="1" max="180" id="size" value="15"></label> <button id="start">Open room</button></form>
+<section id="active" hidden>
+<div>Room <strong id="room"></strong></div><p>Open Hearthvale → Sanctuary → Team. Join this room, then earn a spark with three correct battle answers or one new map stamp.</p>
+<strong id="score"></strong><progress id="meter" aria-label="Class progress"></progress>
+<form id="receive"><p><label>Contribution code <input id="token" placeholder="ABCD-ABCDEF-1" required autocomplete="off" maxlength="18"></label> <button id="add">Add sparks</button></p></form>
+<p id="status" role="status"></p><button id="again">Start another room</button></section>
+<p id="storage">This board runs on one device. Enter each player’s latest code here. No names, grades or live connection needed.</p>
+</main><script src="class-board.js"></script></body></html>

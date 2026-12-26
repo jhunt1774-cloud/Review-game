@@ -17,11 +17,11 @@
    }
    const row={north:0,south:1,east:2,west:3}[r.direction];r.frame=motion?motion.frame(time*8,r.trailIndex??r.index,moving):moving&&!MotionPreference.reduced()?Math.floor(time*8)%4:0;r.opacity=at.opacity??1;r.position={x:at.x,y:at.y};
    r.walking=moving;r.stride=time*8;if(canvasMode)continue;
-   const styles={left:at.x+'%',top:at.y+'%',transform:'translate(-50%,-'+((config.feet?.[row*4+r.frame]||.92)*100)+'%)',zIndex:String(Math.round(at.y*10)),backgroundImage:'url("'+config.image+'")',backgroundSize:'400% '+((config.rows||4)*100)+'%',backgroundPosition:r.frame/3*100+'% '+(row+(config.rowOffset||0))/((config.rows||4)-1)*100+'%'},crop=config.travelCrops?.[row*4+r.frame];
+   const styles={left:at.x+'%',top:at.y+'%',transform:'translate(-50%,-'+((config.feet?.[row*4+r.frame]||.92)*100)+'%)',zIndex:String(Math.round(at.y*10)),backgroundImage:window.PartyMotion?.mapSheet?.(r.index)?'none':'url("'+config.image+'")',backgroundSize:'400% '+((config.rows||4)*100)+'%',backgroundPosition:r.frame/3*100+'% '+(row+(config.rowOffset||0))/((config.rows||4)-1)*100+'%'},crop=config.travelCrops?.[row*4+r.frame];
    styles.clipPath=crop?'inset('+[crop.top,Math.max(0,1-crop.left-crop.width),Math.max(0,1-crop.top-crop.height),crop.left].map(v=>(v*100)+'%').join(' ')+')':'';
    for(const [key,value]of Object.entries(styles))if(r.el.style[key]!==value)r.el.style[key]=value;
    if(r.step)r.step.hidden=true;
-if(moving&&window.drawPartyStep&&!MotionPreference.reduced()){
+if(window.drawPartyStep&&(window.PartyMotion||moving&&!MotionPreference.reduced())){
  if(!r.step){
   const el=r.step=document.createElement('canvas');
   el.width=el.height=210;el.setAttribute('aria-hidden','true');
@@ -30,7 +30,7 @@ if(moving&&window.drawPartyStep&&!MotionPreference.reduced()){
  }
  const g=r.step.getContext('2d');
  g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,105,105);
- if(window.drawPartyStep(g,r.index,row,52.5,87.5,time*8,true)){
+ if(window.drawPartyStep(g,r.index,row,52.5,87.5,r.stride,moving||'rest')){
   r.el.style.backgroundImage='none';r.el.style.clipPath='none';
   r.el.style.transform='translate(-50%,-100%)';r.step.hidden=false
  }

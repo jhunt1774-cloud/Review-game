@@ -1,0 +1,25 @@
+#game #world-controls #relic-open{display:none}
+#game[data-forest-fast=true] #world-controls .map-toolbar #relic-open{display:block;color:#ffe4a0;border:1px solid #c8a558;background:#16362b;font:700 14px system-ui;min-height:40px}
+#game #relic-book{box-sizing:border-box;width:min(850px,96vw);max-width:96vw;max-height:94dvh;margin:auto;padding:0;overflow:auto;border:1px solid #c9ad69;border-radius:18px;background:#0c2523;color:#fff6da;font:16px/1.45 system-ui;text-align:left;box-shadow:0 20px 80px #0009}
+#relic-book::backdrop{background:#031514be}
+#relic-book .relic-head,#relic-tabs{display:flex;align-items:center;gap:12px;padding:14px 22px}
+#relic-title{font:700 24px Georgia;color:#ffdfa0;margin-right:auto}
+#relic-count{color:#a4e2c2;font-weight:600}
+#game #relic-book button{min-height:42px;padding:6px 16px;background:#163d35;color:#f8efd4;border:1px solid #638779;font:600 15px system-ui;border-radius:8px}
+#game #relic-book button:focus-visible{outline:3px solid white;outline-offset:2px}
+#relic-book #relic-tabs{padding-top:0}
+#relic-tabs button{flex:1}
+#game #relic-book button[aria-pressed=true],#game #relic-book #relic-walk{color:#153025;background:linear-gradient(#ffe8ab,#e7b860);border-color:#f9dc90}
+#relic-page{display:grid;grid-template-columns:46% 54%;border-top:1px solid #c9ad6966}
+#relic-stage{display:grid;place-items:center;background-size:cover;background-position:center}
+#relic-figure{width:98%;max-height:380px;object-fit:contain;filter:drop-shadow(0 12px 8px #0009)}
+#relic-copy{padding:24px}
+#relic-book #relic-enemy{font:700 32px/1.1 Georgia;color:#fff5dc;margin:8px 0}
+#relic-state,#relic-goal strong{color:#f8d487;font-size:13px;letter-spacing:1px;text-transform:uppercase}
+#relic-book #relic-story{margin:12px 0 18px;color:#d5e2d7}
+#relic-goal{display:grid;gap:6px;border-left:3px solid #8dd8b6;padding:12px 16px;background:#173931}
+#relic-hint{font-size:15px;color:#cef2df}
+#relic-walk{margin-top:16px;width:100%}
+#relic-walk[hidden]{display:none!important}
+@media(max-width:660px){#relic-page{grid-template-columns:1fr}#relic-figure{height:180px}#relic-count{display:none}#game #relic-book button{font-size:13px;padding:5px}#relic-book #relic-tabs{gap:4px;padding:6px}#relic-copy{padding:14px}}
+#relic-earned{width:1.65em;height:1.65em;max-height:86px;max-width:86px;object-fit:contain;vertical-align:middle;margin-right:.3em}

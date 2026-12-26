@@ -115,7 +115,7 @@ MineExpansion.modal=function(title,text,choices,s,ui){
   const title=make('h2',null,head);title.textContent='The road to Asterfall';
   const close=make('button',null,head);close.textContent='Back to journey ×';close.onclick=()=>dialog.close();
   const purpose=make('p','atlas-purpose',dialog),scroll=make('div',null,dialog);scroll.className='atlas-scroll';
-  const map=make('div','atlas-map',scroll),image=make('img',null,map);image.src='assets/asterfall-world-atlas.webp?v=20261024-1';image.alt='One connected country: forest, mountain pass, Asterfall, coast and the northeastern Sunforge.';
+  const map=make('div','atlas-map',scroll),image=make('img',null,map);image.loading='lazy';image.src='assets/asterfall-world-atlas.webp?v=20261024-1';image.alt='One connected country: forest, mountain pass, Asterfall, coast and the northeastern Sunforge.';
   const paths=make('div','atlas-roads',map);paths.setAttribute('aria-hidden','true');
   const pins=make('div','atlas-pins',map),info=make('div','atlas-selection',dialog);info.setAttribute('aria-live','polite');
   const next=make('p','atlas-next',dialog),legend=make('p',null,dialog);legend.className='atlas-legend';legend.textContent='◆ You are here · Gold = next story stop · ✓ Restored · Dim = ahead';

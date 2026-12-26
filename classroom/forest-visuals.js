@@ -29,6 +29,7 @@
    const labels={m0:'1',m1:'2',m2:'3',m3:'4',merchant:'C','forest-supplies':'+','forest-spirit':'◇','forest-ranger':'R'};
    if(!Q.active(c)||!Object.hasOwn(labels,n.id))return null;
    const available=Q.available(c,n),target=Q.optionalTarget(c)?.id||Q.next(c);
+   if(window.TrailStudy&&['m0','m1','m2'].includes(n.id)&&!done)return {id:n.id,label:'⚔',state:'next',boss:false};
    return {id:n.id,label:done?'✓':labels[n.id],state:done?'cleared':!available?'locked':!n.forestFind&&n.id===target?'next':'optional',boss:n.id==='m3'};
   },
   badgeArt(info){
@@ -83,22 +84,22 @@
  }
  const contact=CombatPresentation.contact;
  CombatPresentation.contact=async function(options){
-  const base=contact.call(this,options);if(!V.enabled)return base;
+  const base=contact.call(this,options);if(!V.enabled||options.target?.id==='enemy-art'&&document.getElementById('heart-damage'))return base;
   const work=Promise.all([base,V.impact(options)]);this.pending.add(work);
   try{await work;}finally{this.pending.delete(work);}
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)V.clear();});
  const mapMarker=ExplorationPolish.marker;
  ExplorationPolish.marker=function(c,n,at,done){
-  const result=mapMarker.call(this,c,n,at,done),info=V.mapBadge(n,DungeonRules.campaign,done);
+   const info=V.mapBadge(n,DungeonRules.campaign,done);if(window.HeartTracks?.sign(c,info,at))return;const result=mapMarker.call(this,c,n,at,done);
   if(info){c.save();c.globalAlpha=info.state==='locked'?.75:1;c.drawImage(V.badgeArt(info),at.x-(Q.steps.includes(n.id)?53:20),at.y-48,40,44);c.restore();}
   return result;
  };
  const art=ForestArt.landmark;
  ForestArt.landmark=function(c,n,at,done,time){
-  const result=art.call(this,c,n,at,done,time),campaign=DungeonRules.campaign;
+  const campaign=DungeonRules.campaign;if(Q.active(campaign)&&done&&['m0','m1','m2'].includes(n.id)){c.save();c.globalAlpha*=window.HeartTracks?.clearness(at,58,14,0,31)??1;c.drawImage(V.restoration(n.id),at.x-80,at.y-10,160,70);c.restore()}const result=art.call(this,c,n,at,done,time);
   if(!Q.active(campaign))return result;
-  if(['m0','m1','m2'].includes(n.id)){if(done)c.drawImage(V.restoration(n.id),at.x-80,at.y-10,160,70);c.drawImage(V.lantern(done),at.x+18,at.y-60,44,66);}
+  if(['m0','m1','m2'].includes(n.id)){c.save();c.globalAlpha*=window.HeartTracks?.clearness(at,11,28,37,-26)??1;c.drawImage(V.lantern(done),at.x+18,at.y-60,44,66);c.restore();}
   if(n.id==='m3'&&done){
    c.save();c.fillStyle='#fff0b4';
    for(let i=0;i<4;i++){const phase=MotionPreference.reduced()?0:Math.sin(time*.7+i);c.globalAlpha=.45+phase*.15;const x=at.x-42+i*28,y=at.y-72-(i%2)*24+phase*3;c.beginPath();c.moveTo(x,y-4);c.lineTo(x+2,y);c.lineTo(x,y+4);c.lineTo(x-2,y);c.closePath();c.fill();}c.restore();

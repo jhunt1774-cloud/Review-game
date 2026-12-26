@@ -39,8 +39,8 @@ window.FantasyAudio={
 
 };
 window.CombatAudio=class{
- constructor(){this.enabled=false;this.ctx=null;this.music=true;this.volume=.65;this.musicVolume=.28;this.region=0;this.battleMusic=false;this.hidden=false;this.cache=new Map();this.voices=new Set();this.musicVoices=new Set();this.musicBuffers=new Map();this.musicPositions={};this.musicToken=0;this.error='';try{const p=JSON.parse(localStorage.getItem('web-wizardry-audio-v2'));if(p){if(typeof p.music==='boolean')this.music=p.music;if(Number.isFinite(p.effects))this.volume=Math.max(0,Math.min(1,p.effects));if(Number.isFinite(p.score))this.musicVolume=Math.max(0,Math.min(1,p.score));}}catch{}}
- remember(){try{localStorage.setItem('web-wizardry-audio-v2',JSON.stringify({music:this.music,effects:this.volume,score:this.musicVolume}));}catch{}}
+ constructor(){this.enabled=false;this.ctx=null;this.music=true;this.volume=.65;this.timing=true;this.musicVolume=.28;this.region=0;this.battleMusic=false;this.hidden=false;this.cache=new Map();this.voices=new Set();this.musicVoices=new Set();this.musicBuffers=new Map();this.musicPositions={};this.musicToken=0;this.error='';try{const p=JSON.parse(localStorage.getItem('web-wizardry-audio-v2'));if(p){if(typeof p.music==='boolean')this.music=p.music;if(typeof p.timing==='boolean')this.timing=p.timing;if(Number.isFinite(p.effects))this.volume=Math.max(0,Math.min(1,p.effects));if(Number.isFinite(p.score))this.musicVolume=Math.max(0,Math.min(1,p.score));}}catch{}}
+ remember(){try{localStorage.setItem('web-wizardry-audio-v2',JSON.stringify({music:this.music,effects:this.volume,score:this.musicVolume,timing:this.timing}));}catch{}}
  async unlock(){if(!this.enabled)return false;try{if(!this.ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('unsupported');const c=this.ctx=new Audio();this.master=c.createGain();this.fx=c.createGain();this.score=c.createGain();const limiter=c.createDynamicsCompressor();limiter.threshold.value=-10;limiter.knee.value=14;limiter.ratio.value=5;limiter.attack.value=.006;limiter.release.value=.18;this.fx.connect(this.master);this.score.connect(this.master);this.master.connect(limiter);limiter.connect(c.destination);this.fx.gain.value=this.volume;this.score.gain.value=this.musicVolume;}await this.ctx.resume();if(this.ctx.state&&this.ctx.state!=='running')throw Error('suspended');this.master.gain.setTargetAtTime(1,this.ctx.currentTime,.025);this.error='';if(!this.hidden)await this.startMusic();return true;}catch{this.error='Sound could not start. Check your browser’s sound permission and try again.';return false;}}
  async toggle(){if(this.enabled){this.enabled=false;this.stopMusic(true);this.stopVoices(this.voices);if(this.master)this.master.gain.setTargetAtTime(0,this.ctx.currentTime,.015);return false;}this.enabled=true;if(!await this.unlock()){this.enabled=false;return false;}this.play('chime');return true;}
  setVolume(channel,value){const v=Math.max(0,Math.min(1,Number(value)||0));if(channel==='music'){this.musicVolume=v;if(this.score)this.score.gain.setTargetAtTime(v,this.ctx.currentTime,.035);}else{this.volume=v;if(this.fx)this.fx.gain.setTargetAtTime(v,this.ctx.currentTime,.035);}this.remember();}
@@ -85,7 +85,9 @@ function studioRecording(url){
  if(location.protocol!=='file:')return fetch(url);
  return new Promise((resolve,reject)=>{
   const script=document.createElement('script');
-  script.src='offline-audio/'+url.split('?')[0].split('/').pop()+'.js';
+  const file=url.split('?')[0];
+  if(!/^assets\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\.(mp3|wav|ogg)$/.test(file)){reject(Error('Unknown recording'));return}
+  script.src='offline-audio/'+file.slice(7)+'.js'+url.slice(file.length);
   script.onerror=()=>{script.remove();reject(Error('Missing audio '+url))};
   script.onload=()=>{
    try{

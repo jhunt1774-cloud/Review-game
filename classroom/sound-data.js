@@ -1,5 +1,6 @@
 // Existing CC0 physical Foley and fourteen generated ElevenLabs effects.
 window.RECORDED_FOLEY={
+ "bronze-bell":{"url":"assets/heart-battle/bronze-bell.mp3?v=123816eb4222","gain":0.78},"open-dodge":{"url":"assets/heart-battle/open-dodge.wav?v=6ba2e198e24f","gain":0.63},"open-parry":{"url":"assets/heart-battle/open-parry.wav?v=9e6ca0e50ae6","gain":0.52},
   "axe-swing-0": {
     "url": "assets/audio-v3/axe-swing-0.wav?v=3c765fed26",
     "gain": 0.8

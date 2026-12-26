@@ -1,0 +1,11 @@
+
+#game #forest-next-stop{display:flex;align-items:center;gap:8px;padding:3px 10px;min-height:44px}
+#game #forest-next-stop[hidden]{display:none}
+#forest-next-stop::before{content:"";width:24px;height:36px;background:url(beacon.png) center/contain no-repeat;filter:drop-shadow(0 1px 1px #173e35)}
+#game .forest-mini-place{font:600 12px system-ui;height:26px;background:#082920f5}
+#game .forest-mini-place:disabled{opacity:1;color:#c9d5ce;background:#22302ef5;border-color:#89938d}
+#game .forest-mini-place[data-next=true]{color:#ffe5a1;outline:1px solid #ffe5a1}
+#game #answers button[data-key]::after{content:attr(data-key);float:right;font:600 12px system-ui;padding:1px 5px;border:1px solid currentColor;border-radius:4px;margin-left:5px}
+#game #answers button:focus-visible,#game #forest-location-map button:focus-visible{outline:3px solid white;outline-offset:-4px}
+#game .audio-panel{max-height:calc(100dvh - 85px);overflow-y:auto}
+@media(pointer:coarse),(max-width:760px){#game #answers button[data-key]::after{display:none}}

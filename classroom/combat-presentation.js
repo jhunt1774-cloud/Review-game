@@ -2,6 +2,7 @@
 window.CombatPresentation={pending:new Set(),
  point(el,arena,y=.55){const r=el.getBoundingClientRect(),b=arena.getBoundingClientRect();return {x:r.left+r.width/2-b.left,y:r.top+r.height*y-b.top};},
  spellOrigin(renderer,arena,target){
+  const projected=window.PartyMotion?.origin(renderer,arena);if(projected)return projected;
   const r=(renderer.portrait||renderer.el).getBoundingClientRect(),box=arena.getBoundingClientRect();
   const side=Math.min(r.width,r.height),center=r.left+r.width/2;
   const right=target.getBoundingClientRect().left+target.getBoundingClientRect().width/2>=center;
@@ -10,11 +11,18 @@ window.CombatPresentation={pending:new Set(),
   return {x:center-box.left+(right?1:-1)*side*.39,y:r.bottom-box.top-side*height};
  },
  arrowOrigin(renderer,arena){
+  const projected=window.PartyMotion?.origin(renderer,arena);if(projected)return projected;
   const portrait=renderer.portrait||renderer.el,r=portrait.getBoundingClientRect(),box=arena.getBoundingClientRect();
   const side=Math.min(r.width,r.height),x=r.left+(r.width-side)/2,y=r.bottom-side;
   return {x:x+side*.82-box.left,y:y+side*.46-box.top};
  },
  async contact({type,target,arena,layer,damage=null,label='',heavy=false}){
+  const badge=window.HeartStage?.readout?.(target,damage,label);
+  if(badge){
+   this.pending.add(badge);
+   try{await badge}finally{this.pending.delete(badge)}
+   return
+  }
   const nodes=[],motions=[],reduced=MotionPreference.reduced(),p=this.point(target,arena),colors={slash:'#ffe2a0',hammer:'#e4b47b',arrow:'#c3edaf',fireball:'#ffb75c',ice:'#a9eeff'},color=colors[type]||'#e2d1ff';
   const add=(kind,at=p)=>{const el=document.createElement('div');el.className='combat-fx '+kind;el.style.left=at.x+'px';el.style.top=at.y+'px';el.style.setProperty('--strike-color',color);layer.appendChild(el);nodes.push(el);return el;};
   const move=(el,frames,ms)=>{const m=el.animate(frames,{duration:reduced?80:ms,easing:'ease-out'});motions.push(m);return m.finished;};

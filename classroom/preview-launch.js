@@ -1,4 +1,4 @@
-// Only included on development preview pages. Never accept a save key from a URL.
+// The full adventure and development previews use explicit slot names. Never accept a save key from a URL.
 window.StudioPreview={
  campaign(){
   const slot='web-wizardry-studio-campaign-preview-v1',fresh=location.hash==='#fresh';
@@ -21,6 +21,7 @@ window.StudioPreview={
    const resume=document.getElementById('forest-quest-continue');
    if(!fresh&&!resume.disabled)resume.click();
    else{
+    if(!fresh&&slot===window.ProgressCare?.main&&ProgressCare.recover(slot))return;
     // Authorize replacement only on the scoped preview's own start button.
     if(fresh)document.getElementById('forest-quest-start').dataset.confirm='yes';
     await quest.start();

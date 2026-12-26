@@ -12,6 +12,20 @@
    if(!lesson.route)return GameModes.startTeacher(lesson);
    const id=await AssignmentLinks.identity(lesson);
    fileStudy=[...(repeat?[lesson]:[]),...study];render(fileStudy);
+   if(lesson.route==='campaign'&&window.ClassJourney&&!new URLSearchParams(location.search).has('classic')){
+    const heartId=await ClassJourney.key(id);
+    if(GameModes.hasLinkedSave(id)&&!GameModes.hasLinkedSave(heartId)){
+     // Files opened on an older release used the classic map. Keep that save accessible.
+     const choice=document.createElement('div');
+     choice.id='file-route-choice';
+     choice.innerHTML='<p>You have progress on the original campaign map. Both saves will be kept.</p><button type="button">Continue original campaign</button><button type="button">Play The Emerald Heart</button>';
+     document.getElementById('file-route-choice')?.remove();daily.append(choice);
+     choice.querySelector('button').onclick=()=>{choice.remove();GameModes.continueLinked(id)};
+     choice.lastChild.onclick=()=>ClassJourney.openFile(heartId,lesson);
+     choice.querySelector('button').focus();return
+    }
+    return ClassJourney.openFile(heartId,lesson)
+   }
    if(GameModes.hasLinkedSave(id))GameModes.continueLinked(id);else GameModes.startLinked(lesson,id);
    try{localStorage.setItem('forest-path-last-assignment-file',id)}catch{}
    window.dispatchEvent(new Event('assignmentfile'))

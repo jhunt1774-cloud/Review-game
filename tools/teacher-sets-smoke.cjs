@@ -1,7 +1,12 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 require('./browser-harness.cjs')(async({evaluate:e,send,wait,errors,missing,root})=>{
  await wait('!!window.TeacherSets');
- await e(`document.querySelector('#teacher-open').click();document.querySelector('#teacher-code').value='2373';document.querySelector('#teacher-access-form').requestSubmit();document.querySelector('#workspace-cs-sets').click()`);
+ // The main Teacher mode button now opens the integrated classroom portal.
+ // Exercise the original set manager through its visible classic entry point.
+ await e(`document.querySelector('#forest-quest-card details summary').click()`);
+ const classic = "[...document.querySelectorAll('#forest-quest-card details button')].find(b=>b.textContent==='Classic teacher tools')";
+ await wait(classic+"?.checkVisibility()");
+ await e(`${classic}.click();document.querySelector('#teacher-code').value='2373';document.querySelector('#teacher-access-form').requestSubmit();document.querySelector('#workspace-cs-sets').click()`);
  assert.equal(await e(`document.querySelector('#teacher-set-manager').checkVisibility()`),true);
  await e(`Promise.all(document.querySelector('#teacher').getAnimations().map(a=>a.finished))`);await e(`document.querySelector('#teacher-set-manager').scrollIntoView({block:'start'})`);fs.writeFileSync(path.resolve(root,'../teacher-dashboard-desktop.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});await e(`document.querySelector('#teacher-set-manager').scrollIntoView({block:'start'})`);assert.equal(await e(`document.documentElement.scrollWidth<=innerWidth`),true);fs.writeFileSync(path.resolve(root,'../teacher-dashboard-mobile.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));await send('Emulation.clearDeviceMetricsOverride');

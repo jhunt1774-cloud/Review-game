@@ -22,7 +22,7 @@
    if(!Q.active(s)||s.phase!=='battle'||s.enemyHp<=0){this.clear();return;}
    const c=s.campaign,id=c.battleNode,model=ForestDirection.read(s,plan);
    const changed=s.enemyHp<=Q.encounter(s,{...FOREST_ENCOUNTERS[s.encounter],hp:Math.round(FOREST_ENCOUNTERS[s.encounter].hp*(s.lesson?.pace==='challenge'?1.2:1))}).hp/2;
-   if(['m0','m1'].includes(id)){if(this.twist!==null&&this.twist!==changed&&changed)this.event('TACTIC CHANGED',id==='m0'?'The briars flare outward. Jump the flare; fire disrupts it.':'The wolf changes its pursuit. It now targets the healthiest hero.','twist');this.twist=changed;if(changed&&plan?.behavior)$('forest-battle-read').querySelector('.forest-read-opportunity').textContent=plan.behavior.hint;}
+   if(['m0','m1'].includes(id)){if(this.twist!==null&&this.twist!==changed&&changed)this.event('TACTIC CHANGED',id==='m0'?(window.HeartBattle?.enabled(s)?'The briars flare outward. Hold Space to block. Fire disrupts the flare.':'The briars flare outward. Jump the flare; fire disrupts it.'):'The wolf changes its pursuit. It now targets the healthiest hero.','twist');this.twist=changed;if(changed&&plan?.behavior)$('forest-battle-read').querySelector('.forest-read-opportunity').textContent=plan.behavior.hint;}
    if(id==='m3'){
     const phase=model.phase;
     if(this.phase!==null&&this.phase!==phase)this.event(phase===1?'ROOT SHELL BROKEN':'BARK BINDING BROKEN',phase===1?HEROES[1].name+': The seams are exposed. Bring the hammer.':HEROES[3].name+': Only the dark roots remain. Burn them clear.','phase');

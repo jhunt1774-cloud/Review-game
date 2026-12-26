@@ -1,0 +1,610 @@
+/* Keep the stage independent of both the academic panel and the defense clock. */
+#arena[data-heart] #heart-stage {
+ position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;
+}
+#arena[data-heart] #heart-landscape{
+ position:absolute;inset:0;pointer-events:none;z-index:0;transform-origin:50% 51%;
+ transform:translate(var(--heart-pan,0px),var(--heart-rise,0px)) scale(var(--heart-zoom,1));
+}
+#arena[data-heart] #heart-landscape:not(:empty)::after {
+ content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,#0c19222b 75%,#081620ac);
+}
+#arena[data-heart] #enemy-art:not([data-heart-plate]){scale:var(--heart-zoom,1)}
+#arena[data-heart] :is(#enemy-art,.hero)[data-heart-plate] .actor-portrait {opacity:0!important}
+#arena[data-heart] #enemy-art[data-heart-plate]::after {visibility:hidden}
+/* Skip the old half-health outline at the portrait's resting position.
+   The three phase glows follow the animated boss on the battle stage. */
+#game #arena[data-heart] #enemy-art.life-shift:is([data-heart-plate],[data-layered])::before {content:none!important}
+#arena[data-heart] #enemy-art[data-heart-plate]{filter:none!important}
+#arena[data-heart] #enemy-art[data-layered] .actor-portrait {opacity:0!important}
+#arena[data-heart] #enemy-art[data-layered]::after {visibility:hidden}
+#game #arena[data-heart] #enemy:has(>#enemy-art[data-layered])::before {content:none!important}
+/* Remove the fixed portrait shadow when the canvas draws the actor's feet.
+   Keep the gold turn ring while the player is choosing a move. */
+#game #arena[data-heart] #heroes .hero[data-heart-plate]:not([data-visual-active=true],[data-forest-combo=true])::before,
+#game #arena[data-heart][data-shot] #heroes .hero[data-heart-plate]::before {content:none!important}
+#game #arena[data-heart]:not([data-charging=true]) #enemy:has(>#enemy-art[data-heart-plate])::before,
+#game #arena[data-heart][data-shot] #enemy:has(>#enemy-art[data-heart-plate])::before {content:none!important}
+#arena[data-heart] #combat-arts:not([hidden]){
+ --rim:#8d7748;position:absolute;z-index:37;left:50%;top:var(--art-y,70%);transform:translate(-50%,-100%);
+ display:grid;grid-template-columns:104px repeat(3,minmax(0,1fr)) 133px;align-items:stretch;gap:6px;
+ box-sizing:border-box;width:min(900px,94vw);min-height:56px;padding:5px 8px;
+ color:#ffefd1;border:1px solid #c79c52;border-radius:13px;
+ background:linear-gradient(112deg,#193d39f8,#0c272cdc 68%,#132722f8),#0c1e22;
+ box-shadow:0 3px 9px #07150e70,inset 0 0 0 3px #071d24,inset 0 0 0 4px #ad965c61;
+ text-align:left;line-height:1.1;
+}
+#arena[data-heart] #combat-arts[data-high=true]{top:clamp(102px,18vh,147px);transform:translateX(-50%);z-index:35}
+#arena[data-heart] #combat-arts button{
+ font-family:inherit;font-weight:600;line-height:1.16;letter-spacing:normal;text-transform:none;
+ height:auto;min-height:43px;margin:0;padding:4px 6px;border:1px solid #809b8d;border-radius:8px;
+ background:linear-gradient(#2d504b,#153536);color:#fbf5da;
+ display:flex;align-items:center;gap:8px;text-align:left;box-shadow:inset 0 1px #e0f4d317;
+ transition:background-color .1s;
+}
+#arena[data-heart] #combat-arts button[aria-pressed=true]{
+ background:linear-gradient(120deg,#675129,#334331);color:#ffe096;
+ border-color:#ffce61;box-shadow:inset 0 0 0 1px #ffce6180,0 0 7px #f4b33326;
+}
+#arena[data-heart] #combat-arts button[aria-pressed=true] small{color:#fff4ce}
+#arena[data-heart] #combat-arts button:hover:enabled {border-color:#ffe693;filter:brightness(1.19);transform:none}
+#arena[data-heart] #combat-arts button:disabled{opacity:1;color:#c0ceca;background:#112829;border-color:#435d58;cursor:default;filter:none}
+#arena[data-heart] #combat-arts button:disabled svg{opacity:.62}
+#arena[data-heart] #combat-arts button small{display:block;color:#b7d5cb;font:600 11px/1.25 system-ui;margin-top:2px}
+#combat-arts svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#combat-arts .ha-symbol{display:flex;align-items:center;justify-content:center;min-width:26px}
+#combat-arts .ha-power{align-self:center;padding:0 7px;color:var(--art)}
+#combat-arts .ha-power b,#arena[data-heart] #combat-arts button b{font-size:14px;line-height:1.05;font-weight:750}
+#combat-arts .ha-power span{display:flex;align-items:center;gap:6px;margin-top:5px}
+#combat-arts .ha-power i{width:9px;height:9px;background:#10201c;border:1px solid #8dafa6;transform:rotate(45deg);border-radius:2px}
+#combat-arts .ha-power i.lit{background:#9cf5ed;border-color:#fcfff3;box-shadow:0 0 7px #54ede699}
+#combat-arts em{font:700 11px/1.1 system-ui;color:#ecf3d9;margin-left:3px}
+#ha-hint{font:600 12px/1.25 system-ui;color:#fff3d4;text-wrap:balance;padding:2px;text-align:center;align-self:center}
+#combat-arts[data-combo=true] #ha-hint{color:#ffdd7b}
+#arena[data-heart] #life-meter[data-break]:not([hidden]){
+ display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.15;
+}
+#life-meter .ha-stones{display:inline-flex;gap:3px;transform:skewX(-18deg)}
+#life-meter .ha-stones i{width:23px;height:7px;background:#101a18;border:1px solid #789288}
+#life-meter .ha-stones .lit{background:linear-gradient(#ffe89c,#d68725);border-color:#ffc65f}
+#arena[data-heart] #ha-retry:not([hidden]){
+ box-sizing:border-box;position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:min(690px,89vw);
+ z-index:41;max-height:46%;overflow:auto;text-align:center;color:#fffbdf;
+ font:500 16px/1.45 system-ui;box-shadow:0 8px 40px #0009,inset 0 0 0 3px #172b23;
+ background:linear-gradient(130deg,#163735,#0c2226);border:1px solid #d0ad5c;border-radius:14px;padding:15px 21px
+}
+#ha-retry strong{color:#ffda8c;font-size:15px;margin-right:12px}
+#ha-retry span{color:#b0ead7;font-size:14px}
+#ha-retry p{margin:10px 0;white-space:pre-line;overflow-wrap:anywhere}
+#ha-retry .ha-options{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#ha-retry button{background:#254c46;color:#fff8df;border:1px solid #99beac;min-height:39px;padding:6px 16px;white-space:normal;overflow-wrap:anywhere;border-radius:7px;font-size:15px}
+#ha-retry button:hover{border-color:#ffd478}
+#ha-retry button:disabled{opacity:.46}
+#arena[data-heart] :is(#ha-retry,#combat-arts) button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#arena[data-heart] #defense-clock .dc-beat{white-space:nowrap;font-size:12px}
+#arena[data-heart] #defense-clock[data-phase^="Impact"] .dc-beat{color:#ffe088}
+#arena[data-heart] #defense-clock[data-phase="Release"] .dc-beat{color:#9bfaff}
+#arena[data-heart] .enemy-label.battle-enemy-status{
+ box-sizing:border-box!important;padding:6px 10px!important;border:1px solid #9b936d!important;
+ border-radius:10px!important;background:linear-gradient(105deg,#132e27f4,#0a2424f0)!important;box-shadow:0 2px 7px #08191c40
+}
+#arena[data-heart] #boss-phase-announcement:empty{display:none!important}
+#game #arena[data-heart] #heroes .hero[data-boss-target=true]::after{content:none!important}
+#game #arena[data-heart][data-shot] #heroes .hero[data-turn=true]::after{content:none!important}
+/* The forest quest marks the *next* target. During a rehearsal that can be a different hero. */
+#game #arena[data-heart] #party .party-card[data-forest-target=true]:not([data-threat]) strong::after{content:none!important}
+#game #arena[data-heart][data-drill] .defense-feedback:not([hidden]){visibility:hidden!important}
+#game #arena[data-heart] #party .party-card[data-threat]{outline:1px solid #ffb168!important;background:#3a241fef!important}
+#game #arena[data-heart] #party .party-card[data-threat] strong::after{
+ content:" TARGET";color:#ffcf8c;font:800 9px/1.1 system-ui;white-space:nowrap;margin-left:3px
+}
+#ha-retry .math-model{background:#f8fbf1;padding:5px;border-radius:6px;max-width:380px;margin:5px auto}
+#ha-retry .math-model svg{max-height:18vh;margin:auto}
+@media(min-width:960px){
+ #arena[data-heart] #combat-arts[data-high=true]:not([hidden]){
+  top:clamp(120px,18vh,146px);left:3%;transform:none;grid-template-columns:89px repeat(3,minmax(0,1fr));
+  width:min(58.5%,800px);min-height:51px;padding:4px 7px
+ }
+ #arena[data-heart] #combat-arts[data-high=true] #ha-hint{display:none}
+ #arena[data-heart] #combat-arts[data-high=true] button{gap:3px}
+ #arena[data-heart]:has(#combat-arts[data-high=true]:not([hidden])) #boss-status{left:32%!important;top:58px!important;width:29%!important}
+ #arena[data-heart]:has(#combat-arts[data-high=true]:not([hidden])) #battle-insight{left:15%!important;width:16%!important}
+ #arena[data-heart]:has(#combat-arts[data-high=true]:not([hidden])) #battle-insight[open]{width:35%!important}
+ html #game:has(#arena[data-heart]) #battle-dock #question-panel:has(#question-math-model):not([hidden]){
+  display:grid!important;grid-template-columns:31% minmax(0,1fr);align-items:center;gap:4px 14px;
+  width:min(1140px,95vw)!important;max-width:95vw!important;max-height:44dvh!important;padding:9px 16px!important;
+  overflow:auto!important
+ }
+ html #game:has(#arena[data-heart]) #battle-dock #question-panel:has(#question-math-model){
+  & .question-top{grid-column:1/-1}
+  & #question-math-model{grid-column:1;grid-row:2/4;align-self:center;margin:0 auto;padding:3px;width:100%;max-width:100%;background:#f5f9f1;border-radius:8px}
+  & #question-math-model svg{width:100%;max-height:min(23vh,178px);display:block}
+  & #question-math-model :is(td,th){padding:2px 5px;font-size:14px}
+  & #question{grid-column:2;grid-row:2;margin:0!important;font-size:clamp(16px,1.3vw,19px)!important;line-height:1.22}
+  & #answers{grid-column:2;grid-row:3;margin:0!important;gap:6px 8px!important}
+  & #answers button{min-height:39px!important;padding:5px 9px!important}
+  & #feedback{grid-column:1/-1}
+  & #feedback:empty{display:none!important}
+ }
+ #arena[data-heart] #battle-insight,#arena[data-heart] #boss-status{
+  right:auto!important;left:30%!important;top:58px!important;width:min(32%,370px)!important;max-width:none!important;
+  box-sizing:border-box;padding:6px 10px!important;border:1px solid #98936d;border-radius:9px!important;background:#11292bf5!important
+ }
+ #arena[data-heart] #battle-insight summary{font-size:14px!important}
+ #arena[data-heart] #battle-insight[open]{max-height:45vh;overflow:auto;z-index:44}
+ #arena[data-heart] #boss-status{top:102px!important;padding:5px 8px!important}
+}
+@media(min-width:960px) and (max-width:1200px){
+ #arena[data-heart] #combat-arts[data-high=true] .ha-symbol{display:none}
+ #arena[data-heart] #combat-arts[data-high=true] button b{font-size:12px}
+}
+@media(max-width:1000px){
+ #arena[data-heart] #combat-arts:not([hidden]){grid-template-columns:84px repeat(3,minmax(0,1fr));gap:4px}
+ #ha-hint{display:none}#arena[data-heart] #combat-arts button{gap:3px}
+ #arena[data-heart] #combat-arts button b{font-size:13px}
+}
+@media(max-width:720px){
+ #arena[data-heart] #combat-arts:not([hidden]){grid-template-columns:62px repeat(3,minmax(0,1fr));min-height:40px;gap:3px;padding:5px}
+ #combat-arts .ha-symbol,#combat-arts .ha-power i{display:none}
+ #arena[data-heart] #combat-arts button{font-size:11px;min-height:37px;overflow-wrap:anywhere;display:block;text-align:center}
+ #arena[data-heart] #combat-arts button b,#combat-arts .ha-power b{font-size:11px}
+ #arena[data-heart] #combat-arts button small{font-size:10px}
+ #combat-arts .ha-power{padding:0 2px}
+}
+/* The move, hit count and target live inside the existing enemy health panel.
+   Keep a single line when the tall question layout needs the upper deck. */
+#game #arena[data-heart] #ha-intent:not([hidden]){
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline;
+ margin-top:4px;border-top:1px solid #92bbac57;padding:4px 2px 0;
+ font:650 13px/1.2 system-ui,sans-serif;text-align:left;color:#fff5d5
+}
+#game #ha-intent[hidden]{display:none!important}
+#game #ha-intent b{color:#aee5e3;letter-spacing:.08px;font:inherit;font-weight:760}
+#game #ha-intent[data-kind=heavy] b{color:#ffbd87}
+#game #ha-intent[data-kind=soft] b{color:#a6f9c8}
+#game #ha-intent span{white-space:nowrap;text-align:right}
+#game #ha-intent small{grid-column:1/-1;text-align:left;color:#c9dbd0;font:500 12px/1.25 system-ui,sans-serif}
+#game #ha-intent small:empty,#game #arena:has(#combat-arts[data-high=true]:not([hidden])) #ha-intent small{display:none}
+@media(max-width:1080px),(max-height:610px){
+ #game #arena[data-heart] #ha-intent:not([hidden]){font-size:12px}
+ #game #ha-intent small{display:none}
+}
+@media(max-width:760px){
+ #game #ha-intent b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+}
+@media(min-width:960px){
+ #game #arena[data-heart] .enemy-label.battle-enemy-status:has(#ha-intent:not([hidden])){
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  column-gap:6px;row-gap:3px;top:48px!important
+ }
+ #game #arena[data-heart] .battle-enemy-status:has(#ha-intent:not([hidden])) #enemy-name{
+  font-size:15px!important;text-align:left;line-height:1.25
+ }
+ #game #arena[data-heart] .battle-enemy-status:has(#ha-intent:not([hidden])) #enemy-hp{
+  grid-column:2;grid-row:1;white-space:nowrap;text-align:right;margin:0
+ }
+ #game #arena[data-heart] .battle-enemy-status:has(#ha-intent:not([hidden])) :is(.bar,#life-meter,#ha-intent){
+  grid-column:1/-1;width:100%;box-sizing:border-box;margin-top:1px;margin-bottom:0
+ }
+}
+#game #arena[data-sign] #boss-status[data-danger=yes]{
+ box-shadow:inset 3px 0 #ffb653!important;color:#ffdb9c!important;
+}
+#game #arena[data-sign] #ha-intent button,
+#game #arena[data-sign][data-question=visible] #ha-intent:has(button:not([hidden])) small{display:none}
+#game #arena[data-sign][data-question=visible] #ha-intent button:not([hidden]){
+ display:block;grid-column:1/-1;justify-self:stretch;text-align:left;position:relative;z-index:2;
+ margin:2px 0 0;padding:4px 8px;min-height:24px;pointer-events:auto!important;cursor:pointer;
+ font:bold 12px/1.2 system-ui;color:#152725;background:#f3d388;border:1px solid #f7e5b3;border-radius:5px
+}
+#game #arena[data-sign] #ha-intent button::after{content:' →';float:right}
+#game #arena[data-sign] #ha-intent button:hover{filter:brightness(1.12)}
+#game #arena[data-sign] #ha-intent button:focus-visible{outline:2px solid white;outline-offset:3px}
+#game #arena[data-sign] #boss-phase-announcement{pointer-events:none}
+/* Dialogue belongs above the party, even while an attack zooms the floor.
+   Reuse the tactics column so the question and names stay put. */
+@media(min-width:960px){
+ #game #arena[data-heart] :is(#forest-payoff-event,#boss-phase-announcement){
+  left:29.6%!important;right:auto!important;top:53px!important;transform:none!important;
+  box-sizing:border-box;width:32%!important;max-width:32%!important;max-height:113px;
+  font:600 13px/1.36 system-ui;color:#fff0c4;text-align:center;
+  background:#0d292af7;border:1px solid #d1ad69;border-radius:10px;padding:9px 12px;
+  box-shadow:0 3px 12px #04191144;z-index:43;pointer-events:none
+ }
+ #game #arena[data-heart]:has(#forest-payoff-event:not([hidden])) :is(#battle-insight:not([open]),#boss-status),
+ #game #arena[data-heart][data-turning] :is(#battle-insight:not([open]),#boss-status){visibility:hidden;opacity:0}
+ #game #arena[data-heart]:has(#battle-insight[open]) :is(#forest-payoff-event,#boss-phase-announcement){visibility:hidden}
+ #game #arena[data-heart][data-sign=leaf]:not([data-curtain],[data-turning],[data-shot=guard],[data-strike]):not(:has(#combat-arts[data-high=true]:not([hidden]),#battle-insight[open])) #boss-status:not([hidden]){
+  display:block!important;top:122px!important;left:32%!important;max-width:29%!important;
+  width:fit-content!important;font:650 12px/1.25 system-ui
+ }
+ #game #arena[data-heart][data-sign=leaf]:has(#forest-payoff-event:not([hidden])) #boss-phase-announcement{display:none!important}
+}
+#game #arena[data-heart][data-curtain] :is(#battle-insight,#boss-status,#boss-phase-announcement,#forest-payoff-event,.battle-enemy-status,#practice-defense,#forest-battle-read,#enemy-read,#enemy-warning){
+ display:none!important
+}
+#game #arena[data-heart][data-curtain] #heroes .hero[data-heart-plate]::before,
+#game #arena[data-heart][data-curtain] #heroes .hero[data-heart-plate]::after{content:none!important}
+#game #arena[data-heart][data-curtain] #victory-celebration{
+ top:clamp(44px,8vh,70px)!important;width:min(35rem,76%)!important;padding:10px 17px;
+ border:1px solid #d3ac67;border-radius:12px;
+ background:linear-gradient(125deg,#112d2ae8,#061f20f7);box-shadow:0 4px 19px #07161264
+}
+#game #arena[data-heart][data-curtain] #victory-celebration strong{
+ font:700 clamp(22px,min(3.1vw,5.5vh),44px)/1.14 Georgia,serif!important;letter-spacing:.047em!important;color:#ffebba
+}
+#game #arena[data-heart][data-curtain] #victory-celebration span{
+ display:block!important;color:#e3efda;font:600 13px/1.3 system-ui!important;margin-top:5px!important
+}
+/* While a strike is in progress keep the attack, target and counter advice in
+   view. Free up the raised weapon's silhouette and the four feedback lanes. */
+@media(min-width:960px){
+ #game #arena[data-heart]:is([data-shot=guard],:has(.defense-feedback[data-duel=true]:not([hidden]))) #boss-status:not([hidden]){
+  left:1.7%!important;top:58px!important;width:26.7%!important;line-height:1.23
+ }
+ #game #arena[data-heart] .defense-feedback[data-duel=true]:not([hidden]){
+  display:flex!important;flex-wrap:wrap;align-items:center;justify-content:center;
+  max-width:11.45%;gap:2px 6px;padding:5px 3px!important;box-sizing:border-box;font:650 13px/1.15 system-ui,sans-serif
+ }
+ #game #arena[data-heart] .defense-feedback[data-duel=true] :is(span,strong,small){
+  margin:0!important;line-height:1.15!important;font-size:13px!important
+ }
+ #game #arena[data-heart] .defense-feedback[data-duel=true] small{
+  flex:1 1 100%;font-size:12px!important
+ }
+ #game #arena[data-heart][data-shot=guard] .enemy-label.battle-enemy-status:has(#ha-intent:not([hidden])){
+  top:44px!important;padding:3px 10px 4px!important;row-gap:1px
+ }
+ #game #arena[data-heart][data-shot=guard] .battle-enemy-status:has(#ha-intent:not([hidden])) :is(#life-meter,.bar){
+  display:none!important
+ }
+ #game #arena[data-heart][data-shot=guard] .battle-enemy-status #ha-intent:not([hidden]){
+  row-gap:1px;border:0;padding:0;margin:0
+ }
+}
+
+/* Make room for the weapon arc before the hands rise. The party keeps a
+   single baseline through each shot, even with a camera push. Keep the
+   phase hint in the free column to the left of Tactics while casting. */
+@media(min-width:1000px){
+ #game #arena[data-heart] #party .party-card{
+  transition:translate .12s ease-out
+ }
+ #game #arena[data-heart][data-shot=guard] #party .party-card{
+  translate:0 max(-32px,-4vh)
+ }
+ /* An incoming melee target has its own line during the handoff. */
+ #game #arena[data-heart][data-shot=guard] #party[data-guard-slot] .party-card{
+  translate:0 max(-72px,-8.8vh)
+ }
+ #game #arena[data-heart][data-shot=guard] #party[data-guard-slot] .party-card[data-hero="0"],
+ #game #arena[data-heart][data-shot=guard] #party:is([data-guard-slot="2"],[data-guard-slot="3"]) .party-card[data-hero="1"],
+ #game #arena[data-heart][data-shot=guard] #party[data-guard-slot="3"] .party-card[data-hero="2"]{
+  margin-left:var(--guard-slide,0px)
+ }
+ #game #arena[data-heart][data-shot=guard] #party[data-guard-slot="1"] .party-card[data-hero="1"],
+ #game #arena[data-heart][data-shot=guard] #party[data-guard-slot="2"] .party-card[data-hero="2"],
+ #game #arena[data-heart][data-shot=guard] #party[data-guard-slot="3"] .party-card[data-hero="3"]{
+  translate:0 -1.15vh;margin-left:var(--guard-lead,0px)
+ }
+ #game #arena[data-heart]:is([data-strike="2"],[data-strike="3"],[data-shot=combo],[data-shot=counter]) #party .party-card{
+  translate:0 max(-72px,-8.8vh)
+ }
+ #game #arena[data-heart][data-sign]:is([data-strike],[data-shot=guard]):not(:has(#battle-insight[open])) #boss-status:not([hidden]){
+  left:1.7%!important;top:54px!important;width:26.7%!important;
+  max-width:26.7%!important;line-height:1.2
+ }
+ #game #arena[data-heart][data-sign=leaf]:is([data-strike],[data-shot=guard]):not([data-curtain],[data-turning]):not(:has(#battle-insight[open])) #boss-status:not([hidden]){
+  display:block!important;font:650 12px/1.23 system-ui
+ }
+ #game #arena[data-heart][data-strike] #battle-insight:not([open]){
+  top:41px!important
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #game #arena[data-heart] #party .party-card{transition:none}
+}
+
+/* Practice uses the same three overlapping windows as the defense clock. */
+#arena[data-heart][data-drill=ready] #vault-drill[data-practice]{
+ width:min(95%,815px)!important;gap:6px 12px;padding:12px 16px;grid-template-columns:1fr auto;
+ grid-template-areas:"heading options" "tip tip" "recap recap" "moves exit";border-color:#bc9b55;
+ box-shadow:inset 0 0 0 3px #081d20,0 6px 24px #00131677;background:linear-gradient(140deg,#123739fa,#0e2327fa)}
+#arena[data-heart] #vault-drill[data-practice]>strong{grid-area:heading;justify-self:start;font-size:19px}
+#arena[data-heart] #vault-drill[data-practice]>span{grid-area:tip;text-align:left;justify-self:start;line-height:1.3}
+#arena[data-heart] #vault-drill[data-practice] .hd-tools{grid-area:options;justify-self:end;display:flex;align-items:center;gap:12px}
+#arena[data-heart] #vault-drill[data-practice] nav{grid-area:moves;justify-self:start}
+#arena[data-heart] #vault-drill[data-practice]>button{grid-area:exit;justify-self:end}
+#arena[data-heart] #vault-drill[data-practice] button{font:700 14px system-ui,sans-serif!important;min-height:38px;padding-inline:12px!important;border-radius:6px}
+#arena[data-heart] #vault-drill[data-practice] :is(.hd-real,.hd-speed[aria-pressed=true]){background:#ecc978!important;color:#0c2828!important;border-color:#ffe59e!important}
+#arena[data-heart] #vault-drill[data-practice] .hd-speed[aria-pressed=true]::before{content:'✓ '}
+#arena[data-heart] #vault-drill[data-practice] button:hover{filter:brightness(1.15)}
+#arena[data-heart] #vault-drill[data-practice] button:focus-visible{outline:2px solid white;outline-offset:2px}
+/* Leave the whole foot line clear while a practice strike is in motion. */
+#game #arena[data-heart][data-drill=playing] #vault-drill[data-practice]:not([hidden]){
+ display:block;top:55px!important;left:3%!important;transform:none!important;
+ bottom:auto!important;right:auto!important;width:auto!important;height:fit-content;
+ max-width:25%;border:0;padding:0!important;background:none;box-shadow:none
+}
+#game #arena[data-heart][data-drill=playing]:has(#vault-drill[data-practice]) :is(#battle-insight,#boss-status){visibility:hidden!important}
+@media(max-width:800px){
+ #game #arena[data-heart][data-drill=playing] #vault-drill[data-practice]:not([hidden]){left:8px!important}
+ #game #arena[data-heart][data-drill=playing] #vault-drill[data-practice]>button{padding-inline:6px!important;font-size:12px!important}
+}
+#arena[data-heart][data-drill=playing] #vault-drill[data-practice]>:not(button){display:none!important}
+#arena[data-heart] #vault-drill .hd-recap:not([hidden]){
+ grid-area:recap;display:flex;gap:18px;margin:0;padding:7px 10px 11px;list-style:none;
+ width:100%;box-sizing:border-box;background:#071d20;border-radius:5px}
+#vault-drill .hd-recap li{flex:1;min-width:0;font:600 13px system-ui,sans-serif;color:#bef3dc}
+#vault-drill .hd-recap li[data-grade=miss]{color:#ffb78d}
+#vault-drill .hd-rail{
+ margin:7px 2px 0 43px;height:34px;position:relative;display:grid;grid-template-rows:repeat(3,10px);gap:2px
+}
+#vault-drill .hd-rail span{
+ position:relative;display:block;width:100%;background:#263f46;border-radius:3px;
+ font:700 11px/10px system-ui;color:var(--hd-color)
+}
+#vault-drill .hd-rail span[data-key=block]{--hd-color:#f1c978}
+#vault-drill .hd-rail span[data-key=dodge]{--hd-color:#84dcee}
+#vault-drill .hd-rail span[data-key=parry]{--hd-color:#85efb6}
+#vault-drill .hd-rail span::before{
+ content:attr(data-name);position:absolute;top:0;right:calc(100% + 6px);text-align:left;width:37px;
+ font:700 11px/10px system-ui;color:var(--hd-color)
+}
+#vault-drill .hd-rail span::after{
+ content:'';position:absolute;inset:0 0 0 var(--hd-from);background:var(--hd-color);border-radius:3px
+}
+#vault-drill .hd-rail i{
+ --hd-mark:#fff;position:absolute;display:block;top:-1px;height:36px;width:2px;transform:translateX(-50%);
+ background:var(--hd-mark);box-shadow:0 0 0 1px #07191eaa;z-index:2
+}
+#vault-drill .hd-rail i::after{
+ content:'';position:absolute;top:calc(2px + 12px * var(--hd-row));left:-3px;width:8px;height:8px;
+ border-radius:50%;background:var(--hd-mark);box-shadow:0 0 0 2px #07191e,0 0 0 3px var(--hd-mark)
+}
+#vault-drill .hd-rail .hd-retry,#vault-drill [data-grade=miss] .hd-rail i{--hd-mark:#ff9e72}
+#vault-drill .hd-rail .hd-retry{height:0;z-index:3}
+#vault-drill .hd-rail .hd-retry::after{border-radius:2px;transform:rotate(45deg);width:6px;height:6px;left:-2px;top:calc(3px + 12px * var(--hd-row))}
+@media(max-width:600px){
+ #vault-drill .hd-rail{margin-left:3px}
+ #vault-drill .hd-rail span::before{display:none}
+}
+@media(min-width:661px){
+ #arena[data-heart] #vault-drill[data-practice] nav{grid-column:1 / -1;max-width:calc(100% - 175px)}
+}
+@media(max-width:900px){
+ #arena[data-heart][data-drill=ready] #vault-drill[data-practice]{width:min(97%,800px)!important;padding:8px;gap:5px}
+ #arena[data-heart] #vault-drill[data-practice] button{padding:4px 8px!important;font-size:13px!important}
+ #arena[data-heart] #vault-drill[data-practice]>strong{font-size:15px}
+}
+@media(max-width:660px){
+ #arena[data-heart][data-drill=ready] #vault-drill[data-practice]{grid-template-areas:"heading exit" "options options" "tip tip" "recap recap" "moves moves";max-height:85%;overflow:auto}
+ #arena[data-heart] #vault-drill[data-practice] .hd-tools{gap:5px}
+ #arena[data-heart] #vault-drill[data-practice] .hd-recap li{font-size:11px}
+}
+
+/* On Mill Road the seal is the background. The shared camera must move
+   its painted paving, shadows and poses as a unit. */
+#game #arena.sun-vault[data-heart] canvas[data-stage]{
+ transform-origin:50% 51%;transform:translate(var(--heart-pan,0px),var(--heart-rise,0px)) scale(var(--heart-zoom,1));
+ filter:brightness(.81) saturate(.89)
+}
+@media (min-width:900px){
+ /* Side quests without a goal still need a separate place for Tactics. */
+ html[data-studio-rpg] #game #battle #arena[data-heart]:is(.sun-vault,:has(#forest-battle-goal[hidden])) #forest-battle-read{
+  left:32%!important;top:58px!important;max-width:25%!important
+ }
+ html[data-studio-rpg] #game #battle #arena[data-heart] #forest-battle-read[open]{
+  max-width:42%!important;z-index:46!important;overflow-y:auto
+ }
+}
+
+/* A crossfade of this whole screen shows the default forest behind the
+   seal. Leave its map opaque while the result copy appears above it. */
+#game #result.vault-loot{animation:none!important}
+
+/* Reward labels move up 75–100 px. Keep their whole animation below
+   the returning party, even if the camera has already settled. */
+#arena[data-heart] #effects .equipment-proc[data-heart-bonus] {
+ top:calc(91% + 75px)!important;
+ max-width:min(300px,85vw);line-height:1.18;
+}
+/* Put damage where it cannot hide the responding face or the striking hand. */
+#arena[data-heart] #heart-damage {
+ position:absolute;top:64.3%;left:var(--heart-foe,83.5%);transform:translateX(-50%);z-index:17;
+ pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:.42em;
+ padding:3px 22px 5px;line-height:1.03;color:#fff0c4;
+ background:linear-gradient(90deg,transparent,#201923e8 12%,#191a22f5 50%,#231b21ed 88%,transparent);
+ font:800 clamp(19px,3.55vh,30px)/1.08 system-ui,sans-serif;letter-spacing:-.018em;
+ text-shadow:0 2px 2px #140c0c,0 0 8px #ba622285;font-variant-numeric:tabular-nums;
+}
+#arena[data-heart] #heart-damage::before,#arena[data-heart] #heart-damage::after {
+ content:'';position:absolute;height:1px;left:9%;right:9%;top:0;
+ background:linear-gradient(90deg,transparent,#ffcd6e 38%,#ffedbe 53%,#e6bc66 65%,transparent);
+}
+#arena[data-heart] #heart-damage::after {top:auto;bottom:0;opacity:.7}
+#arena[data-heart] #heart-damage small {
+ font-size:max(12px,.55em);letter-spacing:.055em;color:#ffe08b;
+}
+@media(max-width:860px){
+ #arena[data-heart] #heart-damage{left:81%;flex-direction:column;gap:1px;padding:3px 13px}
+}
+
+/* The impact clock and combo history keep their own space on either side of the live cue. */
+#defense-clock .dc-end{display:flex;align-items:center;justify-content:end;gap:8px}
+#defense-clock .dc-history:not([hidden]){display:flex;gap:4px;align-items:center}
+#defense-clock .dc-history b{display:grid;place-items:center;box-sizing:border-box;width:16px;height:16px;border:1px solid #8ca8a3;border-radius:100%}
+#defense-clock .dc-history b[data-result=next]{border:2px solid #ffe6aa;background:#ffce70;box-shadow:inset 0 0 0 2px #123336}
+#defense-clock .dc-history b[data-result=safe]{background:#86efbf;border-color:#b4fcdc}
+#defense-clock .dc-history b[data-result=safe]::after{content:'';width:4px;height:8px;border:solid #073d35;border-width:0 2px 2px 0;transform:rotate(42deg);margin-top:-2px}
+#defense-clock .dc-history b[data-result=miss]{color:#3f170d;background:#ffab85;border-color:#ffd0a8}
+#defense-clock .dc-history b[data-result=miss]::after{content:'×';font:850 16px/12px system-ui}
+/* Leave a clear gap between the pointers where the move name crosses the cursor. */
+#defense-clock .dc-track i{width:2px;margin-left:-1px;background:linear-gradient(white 27%,transparent 27% 73%,white 73%)}
+#defense-clock .dc-track i::before,#defense-clock .dc-track i::after{left:-7px}
+#arena #vault-choices button small{font-variant-numeric:tabular-nums}
+#arena #vault-choices button{touch-action:none}
+#arena #vault-choices kbd{position:relative;min-width:31px;text-align:center}
+#arena #vault-choices button[data-bonus=true]:enabled kbd::after{
+ content:'';position:absolute;width:9px;height:9px;right:-4px;top:-4px;
+ background:linear-gradient(135deg,#fff7ae 50%,#edac3f 50%);border:1px solid #442c0d;
+ transform:rotate(45deg);box-shadow:0 0 0 1px #ffda7a
+}
+@media(max-width:740px){
+ #defense-clock .dc-history:not([hidden]){display:none}
+ #defense-clock .dc-end{gap:0}
+}
+#game #ha-intent[data-bonus=true] small::before{
+ content:'';display:inline-block;width:7px;height:7px;vertical-align:2px;
+ margin:0 6px 0 2px;transform:rotate(45deg);border:1px solid #ffe597;
+ background:linear-gradient(135deg,#fff7ae 50%,#edac3f 50%)
+}
+#game #ha-intent[data-bonus=true] small{color:#f5e2b6}
+
+/* The waiting point belongs to the optional lesson, never the live battle. */
+#arena[data-heart] #vault-drill[data-practice] .hd-coach[aria-pressed=true]{
+ background:#b9efda!important;color:#0b2e28!important;border-color:#79d4b3!important
+}
+#arena[data-heart] .hd-coach[aria-pressed=true]::before{content:'✓ '}
+#arena[data-heart] #vault-drill[data-practice] .hd-tools{gap:7px}
+#arena[data-heart] #vault-drill[data-practice] .hd-tools button{white-space:nowrap;padding-inline:9px!important}
+#arena[data-heart] #defense-clock[data-coach=paused]{border-color:#8ff3d0;box-shadow:inset 0 0 0 1px #88f1b834,0 3px 17px #0006}
+#defense-clock[data-coach] .dc-count{white-space:nowrap;min-width:53px}
+#defense-clock[data-coach=paused] .dc-count{color:#a9ffcf}
+@media(min-width:741px){
+ #defense-clock[data-coach] .dc-top{grid-template-columns:minmax(126px,1fr) minmax(0,3.2fr) minmax(126px,1fr)}
+}
+#arena[data-heart] #defense-clock[data-coach=paused] strong{color:#ecffef!important}
+@media(max-width:810px){
+ #arena[data-heart][data-drill=ready] #vault-drill[data-practice]{grid-template-areas:"heading exit" "options options" "tip tip" "recap recap" "moves moves";grid-template-columns:1fr auto}
+ #arena[data-heart] #vault-drill[data-practice] .hd-tools{justify-self:start;flex-wrap:wrap;gap:4px}
+}
+
+/* The weapon hand is on the right. Put the axe and hammer on the
+   enemy side of the formation, keeping turn IDs and hotkeys unchanged.
+   The same grid anchors the portraits, targeting, cards and stage. */
+@media(min-width:1000px){
+ #game #battle #arena[data-heart] #heroes,
+ #game #battle #arena[data-heart][data-question=visible] #heroes {
+  left:15%;width:43%;gap:1.6%
+ }
+ #game #battle #arena[data-heart] #heroes #hero-3{order:-3}
+ #game #battle #arena[data-heart] #heroes #hero-2{order:-2}
+ #game #battle #arena[data-heart] #heroes #hero-1{order:-1}
+ #game #battle #arena[data-heart] #enemy,
+ #game #battle #arena[data-heart][data-question=visible] #enemy {
+  left:calc(var(--heart-foe,73%) - 12.5%);right:auto;width:25%;max-width:none
+ }
+}
+/* Keep the timeline, the fighters and all three hit targets stationary
+   across a focus change. Only the clock slot becomes an interactive button. */
+#arena #defense-clock[data-away]{
+ border-color:#ffe293;box-shadow:inset 0 0 0 1px #ffe89830,0 3px 16px #0008
+}
+#arena #defense-clock[data-away] strong{color:#fff2cd}
+#defense-clock[data-away] .dc-end{position:relative}
+#defense-clock[data-away] .dc-end>span{visibility:hidden}
+#arena #defense-clock .dc-resume[hidden]{display:none!important}
+#arena #defense-clock .dc-resume{
+ position:absolute;right:-5px;top:calc(50% - 2px);transform:translateY(-50%);z-index:2;
+ display:flex;align-items:center;justify-content:center;gap:5px;
+ box-sizing:border-box;width:116px;height:32px;padding:0 5px;
+ border-radius:8px;border:1px solid #fff0bd;background:#f5d085;color:#13272a;
+ font:750 14px/1.1 system-ui;pointer-events:auto;touch-action:manipulation;cursor:pointer
+}
+#arena #defense-clock .dc-resume:is(:focus-visible,:hover){background:#fff1c6;outline:2px solid #fff;outline-offset:1px}
+#arena #defense-clock .dc-resume kbd{background:#163134;color:#fff1bd;padding:3px 4px;border-radius:4px;font:700 11px system-ui}
+@media(max-width:740px){
+ #arena #defense-clock .dc-resume{width:85px;height:30px;right:-2px}
+ #arena #defense-clock .dc-resume kbd{display:none}
+}
+
+/* Each action owns its real interval. The three bands share the impact
+   edge and the white clock. The result stays on the selected line. */
+#arena #defense-clock:not([data-auto=true]){padding:6px 14px 9px;bottom:calc(3% + 62px)}
+#arena #defense-clock:not([data-auto=true]) .dc-top{margin:0 0 7px}
+#arena #defense-clock .dc-lanes{
+ --legend:100px;margin-left:var(--legend);
+ height:52px;grid-template-rows:repeat(3,1fr);gap:2px;
+ background:repeating-linear-gradient(180deg,#233d44 0 calc(33.333% - 1px),#071e23 calc(33.333% - 1px) calc(33.333% + 1px));
+ border-radius:5px;box-shadow:0 0 0 1px #e4d3a130
+}
+#arena #defense-clock .dc-track.dc-lanes span{
+ box-sizing:border-box;justify-self:end;border:none;border-radius:4px;line-height:1;
+ font-weight:770;font-size:13px;letter-spacing:.01em;color:#092125;background:var(--dc-ink);
+ box-shadow:inset 0 0 0 1px #e5fcff33
+}
+#arena #defense-clock .dc-lanes span:nth-child(1){--dc-ink:#f1c978;width:100%}
+#arena #defense-clock .dc-lanes span:nth-child(2){--dc-ink:#84dcee;width:var(--dc-dodge)}
+#arena #defense-clock .dc-lanes span:nth-child(3){--dc-ink:#85efb6;width:var(--dc-parry)}
+#arena #defense-clock .dc-lanes span b{
+ position:absolute;left:calc(-1 * var(--legend));justify-self:start;align-self:center;
+ display:block;width:calc(var(--legend) - 10px);white-space:nowrap;text-align:left;
+ font:740 13px/1 system-ui;color:var(--dc-ink)
+}
+#arena #defense-clock .dc-lanes span em{float:right;font:650 12px/1 system-ui;color:#ecede4}
+#arena #defense-clock .dc-lanes span[data-lit=wait]{
+ color:var(--dc-ink);background:repeating-linear-gradient(125deg,#0000 0 5px,#ffffff20 5px 7px),color-mix(in srgb,var(--dc-ink) 13%,#0c242c);
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dc-ink) 74%,#0f2b34)
+}
+#arena #defense-clock .dc-lanes span[data-lit=dim]{color:#bfd3d3;background:#355056}
+#arena #defense-clock .dc-lanes span[data-lit=dim] b{color:#acbaba}
+#arena #defense-clock .dc-lanes span[data-lit=used] b{color:#a9facd}
+#arena #defense-clock .dc-lanes span[data-lit=miss] b{color:#ffb596}
+#arena #defense-clock .dc-lanes span[data-lit=miss]{color:#221f1a;background:#ffb596}
+#arena #defense-clock .dc-lanes span[data-lit=used]{color:#092711;background:#a9facd}
+#arena #defense-clock .dc-lanes i{
+ top:-5px;bottom:-5px;margin-left:-1px;background:linear-gradient(white,#ffffffb8 15% 85%,white);
+ box-shadow:0 0 0 1px #071e2461;filter:drop-shadow(0 1px 1px #00141a)
+}
+#arena #defense-clock .dc-lanes i:before{border-top-width:8px}
+#arena #defense-clock .dc-lanes i:after{border-bottom-width:8px}
+#arena #defense-clock[data-away] .dc-top .dc-end{min-height:24px}
+@media(max-height:690px){
+ #arena #defense-clock .dc-lanes{height:46px;gap:1px}
+ #arena #defense-clock .dc-lanes span{font-size:12.5px}
+}
+@media(max-width:740px){
+ #arena #defense-clock:not([data-auto=true]){padding:5px 8px 7px;bottom:calc(3% + 70px)}
+ #arena #defense-clock .dc-lanes{--legend:85px}
+ #arena #defense-clock .dc-lanes span b,#arena #defense-clock .dc-lanes span em{font-size:11px}
+}
+@media(max-width:550px),(max-height:560px){
+ #arena #defense-clock .dc-lanes{height:26px;gap:1px}
+ #arena #defense-clock .dc-lanes{--legend:36px;height:32px}
+ #arena #defense-clock .dc-lanes span b{font-size:9px}
+ #arena #defense-clock .dc-lanes span em{display:none}
+}
+
+
+
+
+
+
+/* Long questions use the free space between the heading and sound controls.
+   Neither the enemy panel nor the health labels need to move over the art. */
+@media(min-width:960px){
+ #game #arena[data-heart] #combat-arts[data-high=true]:not([hidden]){
+  top:3px;left:max(116px,11%);width:min(51%,790px);min-height:48px;
+  grid-template-columns:78px repeat(3,minmax(0,1fr));padding:4px 6px;gap:4px;transform:none;
+ }
+ #game #arena[data-heart] #combat-arts[data-high=true] button{
+  min-height:40px;padding:3px 5px;gap:4px;
+ }
+ #game #arena[data-heart] #combat-arts[data-high=true] button b{font-size:13px}
+ #game #arena[data-heart] #combat-arts[data-high=true] button small{font-size:11px;margin-top:1px}
+ #game #arena[data-heart] #combat-arts[data-high=true] .ha-power{padding:0 3px}
+ #game #arena[data-heart] #combat-arts[data-high=true] .ha-power span{gap:4px}
+ #game #arena[data-heart] #combat-arts[data-high=true] .ha-symbol{min-width:20px}
+}
+@media(min-width:960px) and (max-width:1140px){
+ #game #arena[data-heart] #combat-arts[data-high=true] button b{font-size:12px}
+ #game #arena[data-heart] #combat-arts[data-high=true] button small{font-size:10px}
+}
+@media(min-width:960px){
+ #game:has(#combat-arts[data-high=true]:not([hidden])) > header{
+  background:linear-gradient(to right,#031410d9,transparent 11%,transparent 63%,#031410bb 80%)!important;
+  pointer-events:none
+ }
+ #game:has(#combat-arts[data-high=true]:not([hidden])) > header :is(#home,.audio-controls){pointer-events:auto}
+}
