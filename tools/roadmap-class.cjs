@@ -13,6 +13,8 @@ run(async({page,origin,assert,main,body,shot,download,upload})=>{
  for(const w of [1280,1366]){
   const p=await page(w);
   await p.goto(origin+'/index.html');await p.click('#load-lesson');await p.waitForURL('**/classroom/student.html');
+  await p.waitForSelector('#class-home');
+  await p.waitForFunction(()=>typeof document.querySelector('#student-file')?.onchange==='function');
   await upload(p,'#student-file',{...lesson,route:'campaign'});
   await p.waitForURL('**/adventure.html?**');await p.waitForSelector('#begin-chapter');
   const slot=await p.evaluate(()=>GameProgress.activeSlot());
