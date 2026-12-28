@@ -20,7 +20,7 @@ run(async({page,origin,assert,main,body,shot,download,upload,fs,path})=>{
   }
  });
  const state=async()=>p.waitForFunction(()=>[
-  '#lesson-summary[open]','#studio-trails[open] section:not([hidden]) button:enabled',
+  '#riverlight[open]','#lesson-summary[open]','#studio-trails[open] section:not([hidden]) button:enabled',
   'body:not(:has(#studio-trails[open])) #trail-cross:not([hidden])',
   '#advance:enabled','#answers button:enabled','#hero-command-menu','#begin-encounter:enabled',
   '#trail-walk:not([data-moving=true]):enabled'
@@ -29,6 +29,11 @@ run(async({page,origin,assert,main,body,shot,download,upload,fs,path})=>{
  for(let i=0;i<110;i++){
   await p.waitForTimeout(400);
   const sel=await state(),s=await remember(),c=s.campaign,r=c.forestQuest?.road;
+  if(sel==='#riverlight[open]'){
+   // An optional discovery can be under an intermediate pointer step.
+   // Leave normally, then find the main route from the new position.
+   await p.keyboard.press('Escape');await p.waitForSelector('#riverlight',{state:'hidden'});continue
+  }
   if(/trail-cross|trail-walk/.test(sel)&&s.phase!=='world')continue;
   if(sel.includes('trail-cross')){
    await p.waitForTimeout(420);if(!await p.isVisible(sel))continue;

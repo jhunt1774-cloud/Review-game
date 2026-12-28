@@ -52,7 +52,10 @@ function pick(request){
    if(aimable(a)&&window.WorldDoors?.hover(q,{size})?.id===id)point=a
   };
   for(const dy of [-26,-10,0,-46,-66,12,-88])for(const dx of [0,-22,22,42,-42,63,-63,85,-85,-112,112,-136,136])if(!point)check(dx,dy);
-  if(!point&&aimable(screen(goal)))point=screen(goal);
+  if(!point&&aimable(screen(goal))){
+   const actor=window.WorldDoors?.hover(goal,{size});
+   if(!actor||actor.id===id)point=screen(goal)
+  }
   route=()=>MouseNavigation.route(c.viewChapter,from,goal,!RegionGates.open(c.viewChapter,c.completed))
  }
  const meta={area,id,x0:from.x,y0:from.y};
@@ -64,7 +67,12 @@ function pick(request){
   const length=Math.ceil(dist(a,b));
   for(let j=1;j<=length;j++){
    const mid=seek(a.x+(b.x-a.x)*j/length,a.y+(b.y-a.y)*j/length),q=screen(mid);
-   if(q.x>22&&q.x<innerWidth-22&&q.y>68&&q.y<innerHeight-18&&dist(mid,from)>1&&aimable(q))last=q
+   if(q.x>22&&q.x<innerWidth-22&&q.y>68&&q.y<innerHeight-18&&dist(mid,from)>1&&aimable(q)){
+    // Intermediate clicks are footsteps. Avoid starting an optional visit
+    // when a lantern or other painted hit box sits along the main road.
+    const hit=!road&&window.WorldDoors?.hover(mid,{size:{width:box.width,height:box.height}});
+    if(!hit)last=q
+   }
   }
   a=b
  }
