@@ -15,7 +15,7 @@ run(async({page,origin,assert,main,shot,download,upload,fs,path})=>{
  assert(failedArt>=2);await shot(p,'fallback-travel');
  assert(await p.evaluate(()=>!!window.BattleFiles&&!BattleArt.ready()));
  await p.click('#audio-settings summary');await p.check('#review-mode');await p.selectOption('#defense-mode','assisted');await p.click('#audio-settings summary');
- await p.click('#trail-walk');await p.waitForSelector('#answers button:enabled',{timeout:25000});
+ await require('./roadmap-explore.cjs')(p,'m0');await p.waitForSelector('#answers button:enabled',{timeout:25000});
  assert(misses>0);await shot(p,'no-optional-scripts');
  async function answer(){
   const [i,n,hp]=await p.evaluate(()=>{const s=ForestFastPlay.state;return [s.practice.question.correct,s.qIndex,s.enemyHp]});
@@ -30,7 +30,7 @@ run(async({page,origin,assert,main,shot,download,upload,fs,path})=>{
  await answer();await p.close();
  const q=await page(1366);
  await q.goto(require('node:url').pathToFileURL(path.resolve(process.env.SITE_ROOT,'index.html')).href);
- await q.click('#heart-journey');await q.waitForSelector('#trail-walk');await q.click('#trail-walk');await q.waitForSelector('#answers button:enabled',{timeout:25000});
+ await q.click('#heart-journey');await q.waitForSelector('#trail-walk');await require('./roadmap-explore.cjs')(q,'m0');await q.waitForSelector('#answers button:enabled',{timeout:25000});
  assert(await q.evaluate(()=>BattleArt.ready()&&!!GameProgress.exportData().data.practice));
  await shot(q,'offline-gate');console.log('Offline file entry reached first battle');
 });

@@ -55,19 +55,19 @@
     {
       pickup:'valley-apple-harvest', start:'West orchard', action:'Gather windfall apples',
       finish:'valley-cider-press', end:'Cider press', deliver:'Press the orchard apples',
-      carried:'Basket of russet apples', hint:'Take the ripe windfalls from the west orchard to the screw press.',
+      carried:'Basket of russet apples', hint:'The cider maker can use ripe fruit, even after it falls.',
       reward:'Pressed cider for camp. Your party receives two healing potions.', potions:2, runes:0, gold:10
     },
     {
       pickup:'valley-timber-yard', start:'Timber yard', action:'Collect a sluice board',
       finish:'valley-mill-sluice', end:'Tailrace sluice', deliver:'Repair the mill sluice',
-      carried:'Seasoned sluice board', hint:'The tailrace gate is missing a board. The timber yard keeps cut replacements.',
-      reward:'The millwright pays 45 gold. The water drops below the gate, exposing a muddy shelf. Follow the bank downstream and look for a stranded satchel.', potions:0, runes:0, gold:45
+      carried:'Seasoned sluice board', hint:'Water pours through a gap in the sluice. A sturdy plank should hold it.',
+      reward:'Flour is on its way to Hearthvale! The millwright pays 45 gold. The water is falling. Something glints in the fresh mud.', potions:0, runes:0, gold:45
     },
     {
       pickup:'valley-quarry-glass', start:'Old glass quarry', action:'Recover the beacon lens',
       finish:'valley-ridge-beacon', end:'Ridge beacon', deliver:'Relight the ridge beacon',
-      carried:'Faceted beacon lens', hint:'Recover the polished lens at the quarry, then carry it up the switchback.',
+      carried:'Faceted beacon lens', hint:'The beacon is missing the lens that focuses the light.',
       reward:'The signal fire is lit above the valley. You earn three forge runes.', potions:0, runes:3, gold:0
     }
   ];
@@ -123,13 +123,13 @@
       dial.setAttribute('aria-labelledby','valley-lens-title');
       const heading=document.createElement('h2'); heading.id='valley-lens-title'; heading.textContent='Aim the ridge beacon';
       const clue=document.createElement('p');
-      clue.textContent='The lens rim reads: “Let the ranger on the upstream watch see our light.” Turn the reflector toward its receiver.';
+      clue.textContent='The lens rim reads “Warn the ones who stay awake when the valley sleeps.” Who should receive the light?';
       const feedback=document.createElement('p'); feedback.setAttribute('role','status');
       dial.append(heading,clue,feedback);
       for (const [label,correct] of [['Downstream waterwheel',false],['Ranger watch',true],['Cider orchard',false]]) {
         const button=document.createElement('button');button.type='button';button.textContent=label;
         button.onclick=()=>{
-          if (!correct) {feedback.textContent='No signal returns. Check which landmark the inscription names.';return;}
+          if (!correct) {feedback.textContent='No light flashes back. Who would be keeping a lookout?';return;}
           dial.close();complete();
         };
         dial.append(button);
@@ -168,7 +168,8 @@
       }
       const complete=()=>{
         if (!DungeonRules.reward(state,node.id,45,job.gold,job.potions,job.runes,job.deliver)) return;
-        ui.save(); ui.world(); ui.reward?.(['quest-complete']); ui.notice(job.end,job.reward+(node.id==='valley-cider-press'?' The press keeper opens the cart road into Amber Hollow. Enter here to help the stranded wagon.':''));
+        if(node.id==='valley-mill-sluice')window.RoadHome?.begin(c,'flour');
+        ui.save(); ui.world(); ui.reward?.(['quest-complete']); ui.notice(job.end,job.reward+(node.id==='valley-cider-press'?' The press keeper opens the cart road into Amber Hollow. Follow the tracks to help the stranded wagon.':''));
       };
       if (job.finish==='valley-ridge-beacon') this.aimBeacon(complete);
       else complete();

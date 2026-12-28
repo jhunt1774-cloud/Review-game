@@ -18,18 +18,35 @@ const integratedReady=OpenPaintedMaps.ready;OpenPaintedMaps.ready=function(){con
 const integratedPaint=OpenPaintedMaps.paint;OpenPaintedMaps.paint=function(c,w,h){integratedPaint.call(this,c,w,h);const map=IntegratedMapArt.current();if(!map)return;for(const f of IntegratedMapArt.concealed(map)){const patch=IntegratedMapArt.patch(f,false);if(patch)c.drawImage(patch,(f.x*15.36-140)*w/1536,(f.y*10.24-160)*h/1024,280*w/1536,240*h/1024);}};
 const sceneObjects=OpenPaintedMaps.scene;OpenPaintedMaps.scene=function(c,list,toScreen,p){sceneObjects.call(this,c,list,toScreen,p);IntegratedMapArt.reveal(c,list,toScreen,p);};
 ExplorationPolish.marker=function(){};
-// All entrances share one explicit choice; declining does not mutate progress.
-const interact=DungeonRules.interact;DungeonRules.interact=function(state,node,ui){if(node.kind!=='dungeon')return interact.call(this,state,node,ui);if(!this.allowed(state.campaign,node))return;MouseNavigation.clear();MineExpansion.modal(node.name,'Travel to '+node.name+'? '+(window.StoryConnections?.[node.id]?.outward||'Your discoveries here will stay saved.'),[{label:'Travel there',act:()=>{interact.call(this,state,node,{...ui,world(){}});ui.save();return true;}}],state,ui);};
+// Action labels describe the same physical routes in the short and full games.
+const trailActions={
+ 'crypt-entrance':'Follow the riverbank trail','crypt-exit':'Take the south steps',
+ 'amber-hollow-entrance':'Follow the bees','amber-hollow-exit':'Take the sunlit stairs',
+ 'frostmine-entrance':'Explore the ice cave','frostmine-exit':'Follow the lamps outside',
+ 'clockwork-garden-entrance':'Follow the garden path','clockwork-garden-exit':'Walk back through the gate',
+ 'lantern-grotto-entrance':'Follow the shore lights','lantern-grotto-exit':'Follow the tunnel back'
+};
+DungeonRules.trailAction=function(n,c){
+ if(window.RavenValley&&n.id==='crypt-entrance')return 'Explore the cave by the spring';
+ if(window.RavenValley&&n.id==='crypt-exit')return 'Return to Wildwood Valley';
+ if(n.id==='frostmine-exit'&&c?.mineRescue==='following')return 'Lead the miners outside';
+ if(n.kind==='battle'){
+  const foe=n.enemy?.enemy||(!n.optional&&FOREST_ENCOUNTERS[n.encounter]?.enemy);
+  return foe?'Face '+foe:'Prepare for battle'
+ }
+ return trailActions[n.id]||n.task||n.name
+};
+const interact=DungeonRules.interact;DungeonRules.interact=function(state,node,ui){if(node.kind!=='dungeon')return interact.call(this,state,node,ui);if(!this.allowed(state.campaign,node))return;MouseNavigation.clear();MineExpansion.modal(node.name,window.StoryConnections?.[node.id]?.outward||node.description,[{route:true,label:DungeonRules.trailAction(node,state.campaign),act:()=>{interact.call(this,state,node,{...ui,world(){}});ui.save();return true;}}],state,ui);};
 
 })();
 // These five saved side areas are story destinations. Internal IDs remain stable for old saves.
 (()=>{'use strict';
 const destinations={
- rootbound:{name:'Rootbound Sanctuary',region:'Forest Path',story:'An ancient forest settlement survives among roots, waterfalls and ruined terraces. Recover the forgotten keepers’ names and renew their oath at the Three Lights sanctuary.',route:'Explore the western archive and root garden, or challenge the eastern sentinel for its supplies. Restore the Three Lights to reach the keeper’s sanctuary.'},
- frostmine:{name:'Lost Expedition Works',region:'Frostpeak Pass',story:'Beyond Frostpeak, a stranded expedition shelters among crystal terraces and abandoned workshops. Bring its people home and discover what still powers the old works.',route:'Follow the quarry benches and stairs. Rescue the miners on the lower western shelf, inspect the upper forge and unlock the southeastern prism vault.'},
- 'amber-hollow':{name:'Amber Hollow',region:'Forest Path',story:'A secluded woodland community once tended these apiaries and gardens. Restore its waterworks and discover why the Amberwood Keeper still guards the abandoned terraces.',route:'The lower western bridge reaches the ranger’s shelter. The eastern connector leads to the apiary sluice. Restoring it opens the northwestern altar.'},
- 'clockwork-garden':{name:'Clockwork Conservatory',region:'the archive region',story:'An abandoned botanical estate holds a living record of the old city. Restart its garden machinery and face the Glasswarden to recover the conservators’ legacy.',route:'Search the garden terraces, find the repair station and restore the dormant engine. Its mechanism opens the guardian’s enclosure.'},
- 'lantern-grotto':{name:'Lantern Haven',region:'Tideglass Coast',story:'A sheltered tidal refuge once guided travelers along the coast. Help its stranded quartermaster and restore the tide clock to uncover the haven’s lost stores.',route:'Explore the waterfront walkways and sheltered terraces. Find the quartermaster, restore the tide clock and challenge the Tidewarden beyond its gate.'}
+ rootbound:{name:'Rootbound Sanctuary',region:'Forest Path',story:'An ancient forest settlement survives among roots, waterfalls and ruined terraces. Recover the forgotten keepers’ names and renew their oath at the Three Lights sanctuary.',route:'A keeper has scratched a promise into the stone.'},
+ frostmine:{name:'Lost Expedition Works',region:'Frostpeak Pass',story:'Beyond Frostpeak, a stranded expedition shelters among crystal terraces and abandoned workshops. Bring its people home and discover what still powers the old works.',route:'The last page of a survey book is still wet.'},
+ 'amber-hollow':{name:'Amber Hollow',region:'Forest Path',story:'A secluded woodland community once tended these apiaries and gardens. Restore its waterworks and discover why the Amberwood Keeper still guards the abandoned terraces.',route:'Bees are circling the empty water channels.'},
+ 'clockwork-garden':{name:'Clockwork Conservatory',region:'the archive region',story:'An abandoned botanical estate holds a living record of the old city. Restart its garden machinery and face the Glasswarden to recover the conservators’ legacy.',route:'Every brass leaf is perfectly still.'},
+ 'lantern-grotto':{name:'Lantern Haven',region:'Tideglass Coast',story:'A sheltered tidal refuge once guided travelers along the coast. Help its stranded quartermaster and restore the tide clock to uncover the haven’s lost stores.',route:'An unmanned boat knocks against the wharf.'}
 };
 window.StoryDestinations=destinations;
 for(const [id,d]of Object.entries(destinations)){
@@ -41,9 +58,9 @@ for(const [id,d]of Object.entries(destinations)){
  for(const quest of QuestBoard.quests)if(quest.id===id+'-contract') {quest.name='Explore '+d.name;quest.story=d.story;}
 }
 const interact=DungeonRules.interact;
-DungeonRules.interact=function(s,n,ui){const entering=n.kind==='dungeon',id=entering?(n.id==='crypt-entrance'?'rootbound':n.id.replace(/-entrance$/,'')):s.campaign.dungeon?.id,d=destinations[id];if(!d)return interact.call(this,s,n,ui);return interact.call(this,s,n,{...ui,notice:(title,text)=>ui.notice(entering?d.name:title,entering?d.story+' '+d.route:n.kind==='dungeon-exit'?'The party returns to '+d.region+'. Your discoveries, collected equipment and completed encounters remain saved.':text)});};
+DungeonRules.interact=function(s,n,ui){const entering=n.kind==='dungeon',id=entering?(n.id==='crypt-entrance'?'rootbound':n.id.replace(/-entrance$/,'')):s.campaign.dungeon?.id,d=destinations[id];if(!d)return interact.call(this,s,n,ui);return interact.call(this,s,n,{...ui,notice:(title,text)=>ui.notice(entering?d.name:title,entering?d.story+' '+d.route:n.kind==='dungeon-exit'?'The party returns to '+d.region+'. Your discoveries, equipment and completed encounters are saved.':text)});};
 const decorate=DungeonRules.decorate;
-DungeonRules.decorate=function(c){decorate.call(this,c);const d=destinations[c.dungeon?.id];if(!d)return;document.getElementById('world-title').textContent=d.name+' · story destination';const geography=SideGeography.get(c.dungeon.id);document.getElementById('explore-tip').textContent='Return trail: '+geography.exitDirection+'. Arrows / WASD or click to explore · E searches nearby objects.';};
+DungeonRules.decorate=function(c){decorate.call(this,c);const d=destinations[c.dungeon?.id];if(!d)return;document.getElementById('world-title').textContent=d.name+' · story destination';document.getElementById('explore-tip').textContent='Use the arrow keys, WASD or a click to explore. Press E to investigate nearby.';};
 })();
 // Main-story milestones use existing completion flags, so earlier victories retain credit.
 (()=>{'use strict';
@@ -61,11 +78,11 @@ const decorate=DungeonRules.decorate;DungeonRules.decorate=function(c){decorate.
 // Each destination is reached along a named surface route, with a matching return connection.
 (()=>{'use strict';
 const routes={
- 'crypt-entrance':{id:'rootbound',chapter:0,landmark:'ruined sanctuary gateway',path:'the old keeper’s trail',outward:'Beyond the open stone gateway, the keeper’s trail leaves the river valley and winds among ancient roots to Rootbound Sanctuary.',arrival:'The party follows the keeper’s trail to the sanctuary’s southern terraces.',return:'Follow the keeper’s trail back to the open stone gateway in Forest Path.'},
- 'amber-hollow-entrance':{id:'amber-hollow',chapter:0,landmark:'flowering apiary gateway',path:'the amber apiary trail',outward:'The flowering timber gateway marks the amber apiary trail. Follow it beyond the old forest walls to the gardens and bridges of Amber Hollow.',arrival:'The apiary trail brings the party to Amber Hollow’s southeastern garden terraces.',return:'Follow the apiary trail back to the flowering timber gateway in Forest Path.'},
- 'frostmine-entrance':{id:'frostmine',chapter:1,landmark:'expedition checkpoint',path:'the crystal survey route',outward:'The timber checkpoint marks the crystal survey route. It continues across Frostpeak’s high ledges to the Lost Expedition Works and its stranded crew.',arrival:'The party follows the survey route to the northwestern approach of the Lost Expedition Works.',return:'Follow the survey route back to the timber checkpoint in Frostpeak Pass.'},
- 'clockwork-garden-entrance':{id:'clockwork-garden',chapter:2,landmark:'open conservatory garden gate',path:'the conservators’ garden walk',outward:'The open brass-and-stone gate leads along the conservators’ garden walk to the terraces, glasshouses and machinery of Clockwork Conservatory.',arrival:'The garden walk reaches the conservatory’s southwestern terraces.',return:'Follow the garden walk back to the brass-and-stone gate in the archive ruins.'},
- 'lantern-grotto-entrance':{id:'lantern-grotto',chapter:3,landmark:'lantern-marked coastal gateway',path:'the sheltered shore trail',outward:'The lantern-marked gateway opens onto a sheltered shore trail. Follow the water’s edge on foot to the tidal walkways and stores of Lantern Haven.',arrival:'The shore trail brings the party to Lantern Haven’s southeastern landing.',return:'Follow the shore trail back to the lantern gateway on Tideglass Coast.'}
+ 'crypt-entrance':{id:'rootbound',chapter:0,landmark:'old stone gateway',path:'the old keeper’s trail',outward:'The Keeper’s oath has faded at Rootbound Sanctuary.',arrival:'Only three pools of soot remain where the lamps once burned.',return:'The old trail returns to Forest Path.'},
+ 'amber-hollow-entrance':{id:'amber-hollow',chapter:0,landmark:'apiary trail',path:'the amber apiary trail',outward:'The gardens of Amber Hollow have run dry.',arrival:'The air smells of warm wax.',return:'The apiary trail returns to Forest Path.'},
+ 'frostmine-entrance':{id:'frostmine',chapter:1,landmark:'ice cave',path:'the crystal survey route',outward:'The expedition has stopped sending word from the mountain.',arrival:'A beam cracks. The roof needs support before the search can begin.',return:'The mine opens back onto Frostpeak Pass.'},
+ 'clockwork-garden-entrance':{id:'clockwork-garden',chapter:2,landmark:'garden path',path:'the conservators’ garden walk',outward:'The machinery at Clockwork Conservatory has fallen silent.',arrival:'A glass panel rattles in the wind.',return:'The garden path leads back to Asterfall.'},
+ 'lantern-grotto-entrance':{id:'lantern-grotto',chapter:3,landmark:'sheltered shore',path:'the sheltered shore trail',outward:'At Lantern Haven, the boats have missed two tides.',arrival:'The tide clock has stopped.',return:'The way back leads to the Sunken Coast.'}
 };
 window.StoryConnections=routes;
 for(const r of Object.values(routes)){const d=StoryDestinations[r.id];d.region=JOURNEY_CHAPTERS[r.chapter].name;const exit=FOREST_NODES.find(n=>n.id===(r.id==='rootbound'?'crypt-exit':r.id+'-exit'));if(exit){exit.name='Return to '+d.region;exit.description=r.return;}const geography=SideGeography.get(r.id);geography.description=r.arrival+' '+d.story+' '+d.route;}
@@ -73,9 +90,7 @@ for(const [id,r]of Object.entries(routes)){const n=FOREST_NODES.find(n=>n.id===i
 for(let chapter=0;chapter<4;chapter++)IntegratedMapArt.maps['region-'+chapter].asset='assets/connected-region-'+chapter+'.webp';
 const interact=DungeonRules.interact;
 DungeonRules.interact=function(s,n,ui){const r=routes[n.id]||Object.values(routes).find(r=>r.id===s.campaign.dungeon?.id);if(!r)return interact.call(this,s,n,ui);const entering=n.kind==='dungeon',leaving=n.kind==='dungeon-exit',d=StoryDestinations[r.id];return interact.call(this,s,n,{...ui,notice:(title,text)=>ui.notice(entering?d.name:leaving?JOURNEY_CHAPTERS[r.chapter].name:title,entering?r.arrival+' '+d.story+' '+d.route:leaving?r.return+' Your discoveries, equipment and completed encounters remain saved.':text)});};
-const decorate=DungeonRules.decorate;
-DungeonRules.decorate=function(c){decorate.call(this,c);if(c.dungeon){const r=Object.values(routes).find(r=>r.id===c.dungeon.id);if(r)document.getElementById('explore-tip').textContent=r.return+' Return connection: '+SideGeography.get(r.id).exitDirection+'.';}else{const missing=RequiredStory.missing(c,c.viewChapter);if(missing.length)document.getElementById('world-objective').textContent+=' Routes: '+missing.map(s=>{const r=Object.values(routes).find(r=>r.id===s.id);return StoryDestinations[s.id].name+' via the '+r.landmark;}).join(' · ')+'.';}};
-const oath=QuestBoard.quests.find(q=>q.id==='root-oath');if(oath){oath.name='The keepers’ oath';oath.story='Follow the old keeper’s trail through the open stone gateway to Rootbound Sanctuary. Renewing the oath is part of the main story; this camp contract also rewards finding the hidden memorial cache.';}
+const oath=QuestBoard.quests.find(q=>q.id==='root-oath');if(oath){oath.name='The keepers’ oath';oath.story='Renew the oath at Rootbound Sanctuary. The camp will also reward anyone who recovers the lost memorial cache.';}
 })();
 
 // Keep painted pedestrian openings consistent with approved movement and concealed finds.
@@ -176,9 +191,7 @@ d.pass={r:1.9,points:[d.a,d.b]};d.sanctuary=[[68.03385416666667,14.0625],[91.796
 ExplorationLayout.solids[id]=[];
 for(const f of IntegratedMapArt.maps[id].features){const at=anchors[f.id];if(at){f.x=at[0];f.y=at[1];}}
 const destination=StoryDestinations[id];
-destination.route='Explore the ground-floor paths around the lily pool. Visit the western repair workshop, restart the southeastern engine, then climb the northeastern stair to the Glasswarden’s court.';
 const connection=StoryConnections['clockwork-garden-entrance'];
-connection.arrival='The garden walk brings the party through the conservatory’s southwest glasshouse entrance.';
 d.description=connection.arrival+' '+destination.story+' '+destination.route;
 })();
 
@@ -194,25 +207,18 @@ for(const r of regions){
  for(const branch of r.branches){
   const f=IntegratedMapArt.maps[r.id].features.find(f=>f.id===branch.id);
   if(f){f.x=branch.gate[0];f.y=branch.gate[1];}
-  const route=StoryConnections[branch.id];
-  if(route){route.outward='Follow the side trail to '+branch.name+'.';}
-  const node=FOREST_NODES.find(n=>n.id===branch.id);
-  if(node)node.description='Enter '+branch.name+'.';
+  const n=FOREST_NODES.find(n=>n.id===branch.id);
+  if(n&&StoryConnections[n.id])n.description=StoryConnections[n.id].outward;
  }
 }
 })();
 /* Brief navigation copy keeps puzzle clues and choice consequences intact. */
 (()=>{
- const modal=MineExpansion.modal;
- MineExpansion.modal=function(title,text,choices,s,ui){
-  const isTravel=choices.some(c=>/^Travel there/.test(c.label));
-  return modal.call(this,title,isTravel?'Enter '+title+'?':text,choices,s,ui);
- };
  const decorate=DungeonRules.decorate;
  DungeonRules.decorate=function(c){
   decorate.call(this,c);
   const tip=document.getElementById('explore-tip');
-  const direction=SideGeography.get(c.dungeon?.id)?.exitDirection;if(tip)tip.textContent='WASD / arrows · E to interact'+(direction?' · Exit '+direction:'');
+  if(tip)tip.textContent='WASD / arrows · E to investigate nearby';
   if(!StoryPacing.brief())return;
   const tasks={
    rootbound:'Awaken the three-light altar. Face the Keeper.',

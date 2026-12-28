@@ -6,29 +6,29 @@ const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textConten
 const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b};
 const still=()=>document.getElementById('movement-mode')?.value==='still'||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pets=[
- ['fox','Ember','Wood fox','Clear Mossgate','#e97732','m0'],
- ['raven','Ink','Moon raven','Recover the Twin Ravens charm','#6973b0','dungeon'],
- ['bee','Nectar','Honey bee','Find the Amber Hollow keepsake','#f6b529','amber-hollow'],
- ['wolf','Flurry','Snow wolf','Find the Frostpeak journal','#adc9db','region-1'],
- ['dragon','Copper','Clockwork drake','Find the copper seed','#cf834e','clockwork-garden'],
- ['serpent','Foam','Sea serpent','Find the coastal chart','#30c3b3','region-3'],
- ['fire','Cinder','Fire dragon','Find the forgekeeper’s key','#f35a32','region-4']
+ ['fox','Ember','Wood fox','Clear Mossgate','m0'],
+ ['raven','Ink','Moon raven','Recover the Twin Ravens charm','dungeon'],
+ ['bee','Nectar','Honey bee','Find the Amber Hollow keepsake','amber-hollow'],
+ ['wolf','Flurry','Snow wolf','Find the Frostpeak journal','region-1'],
+ ['dragon','Copper','Clockwork drake','Find the copper seed','clockwork-garden'],
+ ['serpent','Foam','Sea serpent','Find the coastal chart','region-3'],
+ ['fire','Cinder','Fire dragon','Find the forgekeeper’s key','region-4']
 ];
+// The small trail poses, clue portraits and village residents share one
+// cached WebP per earned appearance. Names and bonds stay in hearthLife.
 const images=new Map();
 function portrait(p,evolved){
- const [id,,, ,color]=p,key=id+evolved;
- if(images.has(key))return images.get(key);
- const bird=id==='raven',bee=id==='bee',dragon=['fire','dragon'].includes(id),snake=id==='serpent';
- const ears=bird||bee?'':dragon?'<path fill="#ffc668" d="M25 39Q8 22 13 6L35 29M66 35L86 7Q86 27 73 42"/>':snake?'<path d="M27 42L4 24 13 54M69 43L93 24 84 54"/>':'<path d="M21 44L14 9 44 30M56 30L81 9 75 47"/><path fill="#ffc099" stroke="none" d="M22 33L20 19 34 30M64 31L76 19 73 34"/>';
- const wings=bee?'<g fill="#bcffff"><ellipse cx="23" cy="49" rx="20" ry="12" transform="rotate(40 23 49)"/><ellipse cx="73" cy="49" rx="20" ry="12" transform="rotate(-40 73 49)"/></g><path d="M39 29Q38 8 25 10M55 29Q57 8 70 10" fill="none"/>':dragon?'<path fill="#ffbe61" d="M45 74Q29 47 4 39L9 69 24 63 26 76M58 71Q66 48 92 38L87 68 76 65 71 78"/>':'';
- const tail=bee||dragon?'':bird?'<path d="M52 74L90 60 73 80 83 83 54 85Z"/>':'<path d="M55 76Q81 84 86 44Q105 91 52 87Z"/>';
- const face=bird?'<path fill="#ffbf55" d="M37 51L47 47 59 51 47 62Z"/>':bee?'<path fill="none" d="M42 52Q47 58 53 52M33 72H63M36 80H59"/>':'<path fill="#fff2d5" stroke="none" d="M19 45Q40 44 48 54Q59 43 77 45Q69 70 48 68Q23 67 19 45"/><path fill="#1e2433" d="M43 52H53L48 57Z"/>';
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="c" x2="0%" y2="100%"><stop stop-color="${color}"/><stop offset=".64" stop-color="${color}"/><stop offset="1" stop-color="#24323c"/></linearGradient></defs><g stroke="#16272d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="url(#c)">${tail+wings}<ellipse cx="48" cy="69" rx="20" ry="20"/><path fill="#ffe2a1" d="M36 85L22 88Q22 78 36 79M59 85L74 88Q74 78 60 79"/>${ears}<path d="M18 44Q18 19 47 21Q77 19 78 44Q81 66 48 67Q16 66 18 44Z"/>${face}<g fill="#142634"><ellipse cx="34" cy="43" rx="4" ry="6"/><ellipse cx="62" cy="43" rx="4" ry="6"/></g><g stroke="none" fill="white"><circle cx="35" cy="40" r="2.4"/><circle cx="63" cy="40" r="2.4"/></g>${evolved?'<path fill="#ffda74" d="M31 24L26 9 41 15 48 3 55 15 69 9 64 24Z"/><path fill="#6ffac9" d="M41 70L48 65 55 70 48 80Z"/>':''}</g></svg>`;
- const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);img.alt=p[2];images.set(key,img);return img;
+ const key=p[0]+(evolved?'-crown':'');
+ if(!images.has(key)){
+  const img=new Image();img.alt=p[2];img.decoding='async';
+  img.src='assets/painted-trail/'+key+'.webp';
+  images.set(key,img)
+ }
+ return images.get(key)
 }
 function allDone(c){return new Set([...(c.completed||[]),...(c.heartJourney?.completed||[]),...(c.returnRoute?.completed||[]),...HeartLegends.collect(c)])}
 const info=c=>c.hearthLife||{};
-const earned=(c,p)=>allDone(c).has(p[5]);
+const earned=(c,p)=>allDone(c).has(p[4]);
 function save(c,updates,status){
  const old=c.hearthLife;c.hearthLife={...info(c),...updates};
  if(!api.persist()){c.hearthLife=old;status('Finish traveling before making changes.');return false}
@@ -88,22 +88,106 @@ H.menu=(body,s,status)=>{
 };
 const painters=[];
 H.paint=(map,s)=>{for(const paint of painters)paint(map,s)};
+const friendSizes={fox:34,raven:31,bee:23,wolf:38,dragon:37,serpent:34,fire:37};
 let cache;
-H.follower=(ctx,objects,toScreen,c,time)=>{
- const id=info(c).friend;if(!id)return;
- const unit=MapWalkers.renderers[0],pos=unit?.position||(unit?.el?{x:parseFloat(unit.el.style.left),y:parseFloat(unit.el.style.top)}:null);
- if(!Number.isFinite(pos?.x)||!Number.isFinite(pos?.y))return;
- if(!pos)return;
- const token=[id,c.completed.length,c.forestQuest?.road?.finds?.length,c.forestQuest?.ranger,c.forestQuest?.road?.charm,info(c).starts?.[id]].join(':');
+function companion(c){
+ const life=info(c),id=life.friend;
+ if(!id)return null;
+ const h=c.heartJourney||c.returnRoute,q=c.forestQuest||h?.quest,r=q?.road;
+ const token=[id,c.completed.length,h?.completed?.length,r?.finds?.length,r?.valleyDone?.length,q?.ranger,r?.charm,life.starts?.[id]].join(':');
  if(cache?.c!==c||cache.token!==token){
-  const p=pets.find(x=>x[0]===id);if(!p||!earned(c,p))return;
-  const growth=bond(c,p);cache={c,token,img:portrait(p,growth===3),size:36+growth*2};
+  const p=pets.find(x=>x[0]===id);if(!p||!earned(c,p))return null;
+  const growth=bond(c,p);
+  cache={c,token,id,img:portrait(p,growth===3),size:friendSizes[id]+growth*1.45}
  }
- const img=cache.img;if(!img.naturalWidth)return;
- const at=toScreen(pos.x,pos.y),x=at.x+(unit.direction==='west'?38:-38),y=at.y+7;
- objects.push({y,draw(){ctx.save();ctx.fillStyle='#12271d88';ctx.beginPath();ctx.ellipse(x,y,14,4,0,0,7);ctx.fill();const bob=still()?0:Math.sin(performance.now()/(unit.walking?105:480))*(unit.walking?4:1.5);
- const size=cache.size;
- ctx.drawImage(img,x-size/2,y-size+bob,size,size);ctx.restore()}});
+ return cache.img.naturalWidth?cache:null
+}
+// Feet stay at the sampled point. Only the bee hovers when the party stops.
+function trailFriend(ctx,pet,x,y,left,walking,time,scale=1){
+ const size=pet.size*scale,fly=pet.id==='bee',pace=still()?0:Math.abs(Math.sin(time*9));
+ const lift=fly?(10+pace*3)*scale:walking?pace*2.3*scale:0;
+ ctx.save();ctx.translate(x,y);if(left)ctx.scale(-1,1);
+ ctx.fillStyle=fly?'#16251642':'#0d1c1670';ctx.beginPath();
+ ctx.ellipse(-size*.045,0,size*.37,size*.096,0,0,Math.PI*2);ctx.fill();
+ ctx.drawImage(pet.img,-size/2,2*scale-size-lift,size,size);
+ ctx.restore()
+}
+// Test the space between the first two sets of footprints, then the two
+// shoulders. Hold a side through small turns to keep the companion steady.
+function footing(world,x,y){
+ if(!world?.cells)return 1;
+ if(x<0||x>=100||y<0||y>=100)return 0;
+ const i=Math.floor(y*world.height/100)*world.width+Math.floor(x*world.width/100);
+ const cell=world.cells[i];
+ return cell===1||cell===3?cell:0
+}
+function companionSpot(pet,party,mid,side,scale,ground){
+ const lead=party[0],dx=(mid.x-lead.x)/scale,dy=(mid.y-lead.y)/scale;
+ if(Math.abs(dx)>21)side=Math.sign(dx);
+ else side=pet.side||side;
+ const px=Math.max(-56,Math.min(56,dx)),py=Math.max(-39,Math.min(39,dy));
+ const deck=ground(lead.x,lead.y)===3;
+ let best,cost=Infinity;
+ function trySpot(u,v,rank){
+  const x=lead.x+u*scale,y=lead.y+v*scale;
+  const floor=ground(x,y);
+  if(!floor)return;
+  let weight=rank+(deck&&floor!==3?260:0);
+  for(const p of party){
+   // Approximate the lower body and head separately from the feet.
+   const gap=Math.hypot((x-p.x)/scale,Math.max(0,(y-p.y)/scale-pet.size*.7,(p.y-y)/scale-43));
+   weight+=Math.max(0,(deck?28:37)-gap)**2
+  }
+  if(weight<cost){best={x,y};cost=weight}
+ }
+ // On narrow bridges follow the line between the party's footprints.
+ if(deck&&Math.abs(px)>20)trySpot(px,py,0);
+ if(!deck&&Math.abs(px)>27)trySpot(px,py+17,0);
+ if(cost>0)trySpot(side*39,py+(deck?0:15),6);
+ if(cost>8)trySpot(-side*39,deck?0:13,20);
+ if(cost>24)trySpot(side*29,53,37);
+ if(cost>45)trySpot(-side*29,53,47);
+ if(cost>48){
+  trySpot(dx,dy,50);trySpot(side*38,-12,55);trySpot(-side*38,-12,61);
+  trySpot(0,-48,66);trySpot(0,42,73)
+ }
+ if(!best)return null;
+ pet.side=best.x>lead.x?1:-1;
+ return best
+}
+H.follower=(ctx,objects,toScreen,c,time)=>{
+ const unit=MapWalkers.renderers[MapWalkers.leader||0],pos=unit?.position,pet=companion(c);
+ if(!pos||!pet)return;
+ const party=[toScreen(pos.x,pos.y)];
+ for(const h of MapWalkers.renderers){
+  const p=h.position;
+  if(h!==unit&&p&&h.opacity!==0)party.push(toScreen(p.x,p.y))
+ }
+ const behind=PartyTrail.history.length?PartyTrail.sample((PartyTrail.lastGap||PartyTrail.spacing)*.5):pos;
+ const frame=ForestRenderer.cameraFrame;
+ const ground=(x,y)=>{
+  if(!frame)return 1;
+  const u=(x+frame.camera.x)*100/frame.size.width,v=(y+frame.camera.y)*100/frame.size.height;
+  return footing(ForestWorld,u,toScreen.flat?WildwoodBoard.unproject(u,v).y:v)
+ };
+ const slot=companionSpot(pet,party,toScreen(behind.x,behind.y),unit.direction==='west'?1:-1,1,ground);
+ if(!slot)return;
+ const {x,y}=slot;
+ const left=x>party[0].x;
+ objects.push({y,draw(){trailFriend(ctx,pet,x,y,left,unit.walking,time)}})
+};
+// Mill Road has its own camera and trail coordinates.
+H.roadFriend=(ctx,c,slots,walking,size,world)=>{
+ const pet=companion(c),lead=slots[0];
+ if(!pet||!lead)return;
+ const scale=size/70,party=slots.filter(f=>f.alpha>.5).map(f=>({x:f.p.x*18,y:f.p.y*12}));
+ const a=party[0],b=party[1]||a;
+ if(!a)return;
+ const slot=companionSpot(pet,party,{x:(a.x+b.x)/2,y:(a.y+b.y)/2},lead.facing===3?1:-1,scale,
+  (x,y)=>footing(world,x/18,y/12));
+ if(!slot)return;
+ const {x,y}=slot;
+ trailFriend(ctx,pet,x,y,x>a.x,walking,performance.now()/1000,scale)
 };
 
 const crests=[['Pine','#106051','♠'],['Sun','#aa472f','☀'],['Moon','#474580','☽'],['Rose','#942f57','✿']];
@@ -134,13 +218,16 @@ painters.push((map,s)=>{
  for(const x of [42,57]){
   const flag=el('span',crest[2],'life-flag');flag.style.left=x+'%';flag.style.backgroundColor=crest[1];yard.append(flag)
  }
- const flowers=['#ffce52','#e8a8ff','#82fff1'][choice(a.garden,3)];
+ // Painted garden beds share the village atlas. Preserve the three
+ // flower palettes and the player's banner and light choices.
  for(let j=0;j<2;j++){
-  const plant=el('div','','life-bed');plant.style.left=(25+j*41)+'%';
-  for(let i=0;i<7;i++){
-   const flower=el('i','✿');flower.style.cssText='color:'+flowers+';left:'+i*13+'%;bottom:'+([6,28,4,39,9,28,1][i])+'%';plant.append(flower)
-  }
-  yard.append(plant)
+  const plant=el('canvas','','life-bed');plant.width=plant.height=160;
+  plant.style.left=(24+j*42)+'%';yard.append(plant);
+  TrailArt.ready('garden',()=>{
+   const g=plant.getContext('2d');
+   g.filter=['none','hue-rotate(215deg)','hue-rotate(100deg)'][choice(a.garden,3)];
+   TrailArt.sprite(g,'garden',80,159,157,147,!!j)
+  })
  }
  const friends=pets.filter(p=>earned(c,p)).sort((l,r)=>Number(r[0]===a.friend)-Number(l[0]===a.friend));
  friends.forEach((p,i)=>{
@@ -153,8 +240,7 @@ painters.push((map,s)=>{
 });
 
 
-// Small local details over the original village painting. No additional art
-// requests and no ticking canvas when the square is closed.
+// The light, smoke and spring continue to change as the village recovers.
 function square(map,c){
  map.querySelector('.hv-work')?.remove();
  const layer=el('div','','hv-work');
@@ -163,53 +249,12 @@ function square(map,c){
  const has=allDone(c),restored=i=>has.has('m'+i);
  const places=[[181,307,151,110],[926,268,140,98],[540,145,144,100],[542,310,115,94]];
  const shadows=places.map(([x,y,rx,ry],i)=>restored(i)?'':'<ellipse fill="url(#hv-dormant)" cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'"/>').join('');
- const smith=`<g class="hv-worker" stroke-linejoin="round" stroke-linecap="round" transform="translate(171 307)" stroke="#3a251c" stroke-width="1.5">
- <ellipse cx="3" cy="53" rx="28" ry="6" fill="#3f2a21" opacity=".52" stroke="none"/>
- <path fill="#442b23" d="M-12 32h11l-2 15 7 2 1 4h-20l2-6zm16 0h10l1 15 8 2 1 4H7z"/>
- <path fill="#93542d" d="M-14 39l13 1v4l-13-1zm18 1l12-2 1 5-12 2z"/>
- <path fill="#486466" d="M-16 16Q-17 3-8-1l11-3q16 0 20 11l-8 24-27 1z"/>
- <path fill="#d69b4d" d="M-12 1l5-3 1 14 16-1 3-14 4 4-3 15 6 20-33 2 4-21Z"/>
- <path fill="#803f21" d="M-7 17l19-1 5 17-27 1z"/>
- <path fill="#342721" d="M-10 19h24l1 4-25 1z"/>
- <path fill="#fcd778" d="M0 19h6v5H0z"/>
- <path fill="#dd995f" d="M13 5q9-5 10 6l-2 3 10 6-4 6-14-6-2-5z"/>
- <path fill="#78402a" d="M25 15l7 3 2 7-4 4-9-6z"/>
- <path d="M27 20l23 4" stroke="#6e472a" stroke-width="3"/>
- <path fill="#bb6731" d="M-10 8q-9-9-5-21l14-8q21 0 18 17l-7 13z"/>
- <path fill="#f1b779" d="M-4-13l19-1 2 7 5 3-4 3-1 6-15 1-7-7q-8 1-6-5t7-2z"/>
- <path fill="#b95a24" d="M-3-10l3 8 5 4q9-6 15-2l-2 4-6-1 8 5-9 6-2 5Q-3 15-6 2z"/>
- <path fill="none" d="M3 7l4 6M-9-6l3 2m8 3 2 2" stroke="#ef9b46"/>
- <path fill="#52321e" d="M-14-10q-7-10 5-11 3-11 14-3 11-4 13 8L6-13l-7 5-2-6-6 5z"/>
- <path fill="none" d="M-13-17l15-5 8 2" stroke="#be7633"/>
- <path fill="#54817e" d="M-16-12l33-6 1 4-29 6z"/>
- <path fill="none" d="M7-8l7-1m-2 2v2" stroke-width="2"/>
- <g class="hv-arm">
-  <path d="M-14 11l12 5 15-13" stroke-width="11" fill="none"/>
-  <path d="M-14 11l12 5 15-13" stroke="#edaa6d" stroke-width="8" fill="none"/>
-  <path d="M1 6l9 9 6-6-9-9Z" fill="#583625"/>
-  <g transform="rotate(24 15 2)">
-   <path fill="#c9964a" d="M13-23h4v35h-4z"/>
-   <path fill="#7c9dad" d="M4-25h20l4 4-2 8H5l-3-3z"/>
-   <path fill="#324751" d="M19-25l9 2v10l-8 1z"/>
-   <path d="M5-22h13l7 2" stroke="#f8e4a4" fill="none"/>
-  </g>
-  <path fill="#955032" d="M9 1l8-4 4 2-1 6-6 5z"/>
- </g>
-</g>
-<g class="hv-sparks" stroke="#fff5a3" stroke-width="1.9" stroke-linecap="round"><path d="M221 323l-2-4m8 4 3-7m1 12 7-3m-16-14 2-3"/></g>`;
  const smoke=[0,1,2].map(i=>'<ellipse class="hv-smoke" cx="147" cy="107" rx="12" ry="8" style="animation-delay:-'+(i*1.5)+'s" fill="#f7e5ba" opacity=".26"/>').join('');
- const shutter='<path fill="#2b6051" stroke="#3c2c1b" stroke-width="2" d="M0 0L18 5v31L0 39z"/><path stroke="#b69a56" stroke-width="2" d="M2 10l14 3M2 17l14 3M2 24l14 2M2 31h14"/>';
- const inn='<g transform="translate(891 151) scale(-1 1)">'+shutter+'</g><g transform="translate(929 150)">'+shutter+'</g>'+
-  '<path d="M777 255q83-15 110-73" fill="none" stroke="#56391e" stroke-width="2"/>'+
-  [[792,252],[819,242],[842,231],[861,216]].map(([x,y])=>'<g transform="translate('+x+' '+y+')"><circle cy="11" r="20" fill="url(#hv-taper)"/><path fill="#ffdb80" stroke="#632c16" stroke-width="2" d="M-6 5L0 0l6 5-2 13h-8z"/><rect x="-2" y="8" width="4" height="8" fill="#fffbd4"/></g>').join('');
- const guild=[-1,1].map(d=>'<g transform="translate(540 0) scale('+d+' 1)"><path d="M0 35L162 120" stroke="#5f3923" stroke-width="2"/>'+
-  Array.from({length:6},(_,j)=>'<path transform="translate('+(18+25*j)+' '+(45+j*13)+') rotate(27)" d="M-9 0H9l-1 17-8 7-8-7z" stroke="#fcd97b" stroke-width="1.5" fill="'+['#923d27','#0e6960','#314c80'][j%3]+'"/>').join('')+'</g>').join('');
  const flow=[0,1,2].map(i=>'<ellipse class="hv-pool" cx="538" cy="352" rx="'+(33+i*20)+'" ry="'+(9+i*5)+'" stroke="#c2fff8" opacity=".76" stroke-width="2" fill="none" style="animation-delay:-'+(i*.67)+'s"/>').join('')+
   '<path class="hv-flow" stroke="#c8fff6" d="M529 314q-42 3-46 40m70-40q43 3 47 40m-66-27q-26 1-28 37m48-36q16 1 18 35" stroke-width="3" stroke-linecap="round" fill="none"/>';
  layer.innerHTML='<svg viewBox="0 0 1080 607.5" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">'+
    '<defs><radialGradient id="hv-dormant"><stop stop-color="#0b1f2c" stop-opacity=".83"/><stop offset=".53" stop-color="#172b34" stop-opacity=".62"/><stop offset="1" stop-color="#172832" stop-opacity="0"/></radialGradient>'+
-   '<radialGradient id="hv-taper"><stop stop-color="#ffe690"/><stop offset="1" stop-color="#fcb536" stop-opacity="0"/></radialGradient></defs>'+
-   shadows+(restored(0)?smoke+smith:'')+(restored(1)?inn:'')+(restored(2)?guild:'')+(restored(3)?flow:'')+'</svg>';
+   '</defs>'+shadows+(restored(0)?smoke:'')+(restored(3)?flow:'')+'</svg>';
  map.querySelector('.hv-spring')?.after(layer);
 }
 painters.push((map,s)=>square(map,s.campaign));
@@ -347,23 +392,29 @@ H.strike=(s,actor,hp,damage,labels)=>{
 
 
 const trials={
- gorge:['Find the ranger','trail','Trace the ranger’s marks from the fallen oak.',['Oak','Knot','Brook','Camp']],
+ gorge:['Find the ranger','trail','Reconstruct the ranger’s route. Each mark is used once.',['Oak','Knot','Brook','Camp']],
  village:['Turn the mill','balance','Fill the millpond to the white line.',7,3,2],
  mountain:['Signal the watch','lights','Light all four signal fires.',[1,0,1,0]],
  dungeon:['Wake the ravens','pairs','Find matching feather seals.',['Dawn','Dusk','Moon']],
  ruins:['Align the orrery','order','Arrange the sky from dawn to midnight.',['Sunrise','Noon','Sunset','Midnight']],
  interior:['Bind the lost book','order','Put the torn chapters back in reading order.',['Page 2','Page 7','Page 12','Page 31']],
  valley:['Water the gardens','balance','Send just enough water down the sluice.',11,5,3],
- 'region-0':['Follow the fireflies','trail','Watch the glade and follow each light.',['Fern','Pine','Reed','Moss']],
+ 'region-0':['Follow the fireflies','trail','Reconstruct the flight through the glade. Each plant is used once.',['Fern','Pine','Reed','Moss']],
  rootbound:['Restore the mural','pairs','Match the carved leaves on the old shrine.',['Ash','Oak','Elm']],
- 'amber-hollow':['Guide the swarm','trail','Guide the bees back to the hive.',['Clover','Poppy','Sage','Hive']],
+ 'amber-hollow':['Guide the swarm','trail','Reconstruct the journey back to the hive.',['Clover','Poppy','Sage','Hive']],
  'region-1':['Mark the safe path','lights','Light all four rescue beacons.',[0,1,0,1]],
  frostmine:['Split the light','balance','Focus the survey lens to the marked strength.',13,6,5],
  'region-2':['Relight the city','lights','Connect all four lanterns.',[0,0,1,0]],
  'clockwork-garden':['Wind the flower','order','Mesh the gears from fewest teeth to most.',['6 teeth','9 teeth','14 teeth','21 teeth']],
  'region-3':['Decode the chart','pairs','Pair the marks on both halves of the chart.',['Sail','Reef','Star']],
- 'lantern-grotto':['Ring the ferry bell','trail','Echo the ferryman’s call.',['Low','High','Deep','Bright']],
+ 'lantern-grotto':['Ring the ferry bell','trail','Reconstruct the call that guides the ferry home.',['Low','High','Deep','Bright']],
  'region-4':['Temper the hearth','balance','Bring the Sunforge to the marked heat.',17,7,4]
+};
+const trailNotes={
+ gorge:'The party ended at their tents. They crossed water just before that. The rope sign came after the tree.',
+ 'region-0':'The last light settled on a soft carpet. Needles came just after fronds. The river plant was third.',
+ 'amber-hollow':'The red flower came just after the one with three leaves. The last visit before home was a fragrant herb.',
+ 'lantern-grotto':'Start low. The highest note comes before the deepest one. A bright note ends the call.'
 };
 const stamps=c=>info(c).stamps||{};
 const countStamps=c=>Object.keys(trials).filter(k=>stamps(c)[k]).length;
@@ -377,6 +428,12 @@ H.region=(side,id,healed)=>{
    dialog.querySelector('.heart-chart').after(go);
  }
  const refresh=()=>{go.textContent=(stamps(s.campaign)[id]?'✓ Replay · ':'Side quest · ')+trials[id][0]+'   ·   '+countStamps(s.campaign)+'/17 stamps'};
+ const c=s.campaign,r=(c.forestQuest||c.heartJourney?.quest||c.returnRoute?.quest)?.road;
+ const visited=healed||stamps(c)[id]||dialog.querySelector('.heart-world [aria-current]')?.dataset.place===id||
+  r?.seen?.includes(id)||(id==='valley'&&r?.valleyDone)||(id==='gorge'&&c.completed.includes('m0'))||
+  (id.startsWith('region-')&&c.rewardVisitedRegions?.includes(Number(id.slice(7))));
+ go.disabled=!visited;
+ if(!visited){go.textContent='Visit this area to unlock its challenge';go.onclick=null;return}
  refresh();go.onclick=()=>playTrial(id,s,side.firstChild.textContent,refresh);
 };
 function shuffle(arr){
@@ -407,10 +464,10 @@ function playTrial(id,s,place,refresh){
     const bar=el('progress');bar.max=values;bar.value=0;bar.setAttribute('aria-label','Current level');
     area.append(bar);
     const move=n=>{
-      if(value+n<0||value+n>values+plus){msg.textContent='Outside the safe range. Try the other control.';return}
+      if(value+n<0||value+n>values+plus){msg.textContent='Outside the safe range. Your level stays the same.';return}
       value+=n;bar.value=Math.min(value,values);
       note.textContent='Target '+values+' · Current '+value;
-      msg.textContent=value>values?'Too high. Bring it down.':'You can go past the target and come back.';
+      msg.textContent='You can go past the target and come back.';
       if(value===values)finish();
     };
     move(0);add('+'+plus,()=>move(plus));add('−'+minus,()=>move(-minus));
@@ -441,22 +498,22 @@ function playTrial(id,s,place,refresh){
       b.dataset.back=b.textContent;b.dataset.name=name;
     });
   }else{
-    const seq=type==='trail'?(id==='gorge'||id==='amber-hollow'?[values[0],...shuffle(values.slice(1,-1)),values[3]]:shuffle(values)):values;
-    let i=0;
-    const clue=()=>{note.textContent=seq.join(' → ')};
-    const run=()=>{
-     area.replaceChildren();note.textContent='';
-     const choices=shuffle(values);if(choices.every((v,j)=>v===seq[j]))choices.reverse();
-     for(const v of choices){
-       const b=add(v,()=>{
-        if(seq[i]!==v){msg.textContent='Try another. Your earlier steps are safe.';return}
-        b.disabled=true;msg.textContent=seq.slice(0,++i).join(' → ');
-        if(i===seq.length)finish();
-       });
-     }
-     if(type==='trail')add('Show clue',clue);
-    };
-    if(type==='trail'){clue();add('Ready',run)}else run();
+    // Keep the evidence available for readers who need more time.
+    // Only the party’s own choices are displayed in order.
+    if(type==='trail')note.textContent=trailNotes[id];
+    const picks=[],choices=shuffle(values);
+    if(choices.every((v,j)=>v===values[j]))choices.reverse();
+    for(const v of choices){
+     const b=add(v,()=>{
+      b.disabled=true;picks.push(v);
+      msg.textContent=picks.join('  ·  ');
+      if(picks.length<values.length)return;
+      if(picks.every((val,i)=>val===values[i])){finish();return}
+      msg.textContent+='  —  That order didn’t work. Try another.';
+      picks.length=0;
+      for(const item of area.querySelectorAll('button'))item.disabled=false
+     })
+    }
   }
  }
  start();d.showModal();

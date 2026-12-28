@@ -31,7 +31,7 @@
    TrailStudy.notify('Your trophy is safe. Choose it at the Heart spring in Hearthvale.');return
   }
   $('hv-news').textContent=FOREST_ENCOUNTERS[i].enemy+' statue placed by the spring';
-  $('hv-next').textContent='Visit the Heart spring to change your statue any time.';
+  $('hv-next').textContent=window.RoadHome?.news[i]||'Visit the Heart spring to change your statue any time.';
   $('hv-exit').focus()
  });
  place.id='place-trophy';place.setAttribute('aria-haspopup','dialog');place.hidden=true;
@@ -40,10 +40,14 @@
   const i=earned(s);
   place.hidden=i<0;
   if(i>=0)$('advance').after(place);
+  window.RoadHome?.victory(s);
+  window.GuildRoads?.victory(s);
   if(i<0)return;
   place.title='Display the '+FOREST_ENCOUNTERS[i].enemy+' statue beside the spring';
   place.setAttribute('aria-label',place.textContent+' · '+FOREST_ENCOUNTERS[i].enemy+' statue');
-  if(s.phase==='victory')$('result-copy').textContent=restored[i]
+  if(s.phase==='victory')$('result-copy').textContent=i===2&&window.RoadHome?
+   window.GuildRecruits?'“My strap snapped!” The courier holds up a frayed buckle. “Can you find my mailbag? There’s an urgent letter for the mill.”':
+   'The courier waves. “Thank you! I can get these letters home to Hearthvale. Follow Mill Road. The miller has the key to the pass.”':window.RoadHome?.news[i]||restored[i]
  }
  const previous=ForestAdventure.result;
  ForestAdventure.result=function(s,...args){
@@ -75,10 +79,10 @@
   clue.hidden=!friend||!site;if(clue.hidden){lead=null;return}
   const found=HeartLegends.collect(c).includes(id);
   lead={id,site,found,friend};
-  const name=el('strong',friend.name+(found?' · Found':' · Clue'));
+  const name=el('strong',friend.name+(found?' · Found':' · Optional clue'));
   const text=el('span',site[0]);clue.replaceChildren(friend.image,el('div'));
   clue.lastChild.append(name,text);
-  clue.dataset.found=String(found);clue.title=found?site[2]:site[1]
+  clue.dataset.found=String(found);clue.title=found?site[2]:'Ask '+friend.name+' for a clue'
  }
  function inspect(){
   const s=current();sync(s);
@@ -93,13 +97,7 @@
   const progress=el('div',count+' of '+Object.keys(HeartLegends.sites).length+' keepsakes found');
   progress.className='find-progress';
   if(id==='gorge'&&!found&&ForestAdventure.available(c,FOREST_NODES.find(n=>n.id==='forest-ranger'))){
-   const help=el('p','Follow the lower path. Rescuing Rowan gives you two focus for the Guardian.');
-   details.append(help);
-   const track=button('Lead me to Rowan',()=>{
-    book.close();
-    if(current()===s&&!ForestAdventure.walkTo('forest-ranger'))TrailStudy.notify('The way is blocked. Try again from the main trail.')
-   });
-   track.id='trail-track';actions.append(track)
+   details.append(el('p','A missing ranger named Rowan can help the party prepare for the Guardian.'))
   }
   actions.append(back);
   book.replaceChildren(friend.image.cloneNode(),label,title,details,progress,actions);
@@ -121,25 +119,10 @@
   brush.addColorStop(0,'rgba('+rgb+','+k+')');brush.addColorStop(.37,'rgba('+rgb+','+k*.45+')');brush.addColorStop(1,'rgba('+rgb+',0)');
   g.fillStyle=brush;g.fillRect(x-r,y-r,2*r,2*r)
  }
- function lantern(g,x,y,t){
-  g.save();g.translate(x,y);g.rotate(.05*Math.sin(t*1.5));light(g,0,10,46,'254,173,48',.59);
-  g.strokeStyle='#473016';g.lineWidth=2;
-  g.beginPath();g.moveTo(0,-8);g.lineTo(0,3);g.stroke();
-  g.fillStyle='#81501e';g.beginPath();g.moveTo(-9,4);g.lineTo(0,-1);g.lineTo(9,4);g.lineTo(5,19);g.lineTo(-5,19);g.closePath();g.fill();g.stroke();
-  g.fillStyle='#ffe581';g.fillRect(-5,5,10,11);g.fillStyle='#ffffdf';g.fillRect(-3,8,5,8);
-  g.strokeStyle='#94450d';g.lineWidth=1;g.strokeRect(-5,5,10,11);g.restore()
- }
- function pennants(g,x,y,length,sag,t,count){
-  g.save();g.translate(x,y);
-  g.strokeStyle='#4d3821';g.lineWidth=1.8;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(length/2,sag*2,length,0);g.stroke();
-  for(let j=1;j<=count;j++){
-   const u=j/(count+1);
-   g.save();g.translate(length*u,4*u*(1-u)*sag);g.rotate(.115*Math.sin(3*t+u*4));
-   g.beginPath();g.moveTo(-8,-1);g.lineTo(8,0);g.lineTo(5,15);g.lineTo(0,21);g.lineTo(-6,14);g.closePath();
-   g.fillStyle=['#166454','#872f25','#23616b'][j%3];g.fill();g.lineWidth=1.65;g.strokeStyle='#f2c96a';g.stroke();
-   g.fillStyle='#ffe7a8';g.beginPath();g.moveTo(0,3);g.lineTo(3,8);g.lineTo(0,13);g.lineTo(-3,8);g.fill();g.restore()
-  }
-  g.restore()
+ function garland(g,x,y,width,height){
+  if(!window.TrailArt)return;
+  TrailArt.sprite(g,'garland',x,y,width,height);
+  for(const side of [-1,1])light(g,x+side*width*.448,y-height*.18,25,'255,178,62',.49)
  }
  function moth(g,x,y,t,i){
   g.save();g.translate(x+Math.cos(t*.68+2.1*i)*17,y+Math.sin(t*.97+i*3)*7);
@@ -162,15 +145,13 @@
    if(at.x< -340*z||at.y< -80*z||at.x>view.width+200*z||at.y>view.height+280*z)continue;
    g.save();g.translate(at.x,at.y);g.scale(z,z);
    if(i===0){
-    pennants(g,-72,-164,193,32,t,7);
-    lantern(g,-72,-148,t);lantern(g,122,-127,t+.8);
+    if(!window.Riverlight?.garland(g,c,1,-86,-167,210,49))garland(g,19,-112,211,60);
     light(g,10,-189,49,'98,255,196',.55)
    }else if(i===1){
     light(g,-77,-129,76,'46,238,209',.49);
     for(let j=0;j<5;j++)moth(g,-155+41*j,-158+19*Math.sin(2*j),t,j+1)
    }else if(i===2){
-    pennants(g,39,-99,242,21,t,9);
-    lantern(g,40,-85,t);lantern(g,282,-85,t+1)
+    garland(g,161,-49,262,56)
    }else{
     light(g,-90,-134,112,'115,255,164',.58);
     for(let j=0;j<28;j++){

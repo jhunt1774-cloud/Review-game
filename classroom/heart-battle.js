@@ -46,6 +46,7 @@
   meter.setAttribute('role','status');
   meter.title='Heavy strikes and weaknesses add extra stagger. A perfect parry adds one. Fill all three to set up a team attack.';
   reviewBox=document.createElement('div');reviewBox.id='ha-retry';reviewBox.hidden=true;
+  reviewBox.setAttribute('role','group');reviewBox.setAttribute('aria-label','Optional practice after a missed question');
   for(const box of [bar,reviewBox])box.addEventListener('keydown',e=>{
    if(e.code==='Enter'||e.code==='Space'||e.code==='NumpadEnter')e.stopPropagation();
    if(box===reviewBox&&/^[1-4]$/.test(e.key)){
@@ -204,8 +205,12 @@
  }
  function pending(s,next){
   if(!enabled(s))return next;
-  if(fight(s).stagger!==3||!previous?.good||!previous?.staggered)return next;
-  const stopped={...next,name:'Staggered',damage:0,charging:false};
+  // Forecast uses health before the hit. A blow that breaks the shell
+  // cancels its windup instead of silently charging the next phase's move.
+  const changed=next.charging&&next.signature&&s.enemyHp>0&&
+    next.phase!==BossRules.phase(s.enemyHp,maxHealth);
+  if(!changed&&(fight(s).stagger!==3||!previous?.good||!previous?.staggered))return next;
+  const stopped={...next,name:changed?'Interrupted · phase change':'Staggered',damage:0,charging:false};
   if(next.signature)Object.assign(stopped,{kind:'interrupted',signature:{...next.signature,strokes:''}});
   return stopped
  }
@@ -250,17 +255,24 @@
   if(s.pendingEnemy.correct){
    const title=previous?.combo?'Team attack':previous?.custom?previous.name:'';
    if(title&&$('feedback').textContent==='Correct!')$('feedback').textContent='Correct! · '+title+(f.stagger===3?' · Enemy staggered':'');
+   if(s.pendingEnemy.name==='Interrupted · phase change'){
+    $('feedback').textContent='Correct! The new phase stopped the charge.'
+   }
    return false
   }
   const label=$('next-question');
   label.textContent=s.pendingEnemy.damage?'Continue to defense':'Next turn';
   const correct=q.answers[q.correct];
+  // Leave a single next step while practice is open. Skipping preserves the original result.
+  label.hidden=true;
+  const resume=()=>{label.hidden=false;reviewBox.hidden=true;label.focus()};
   const reason=q.explanation||'Look for the answer above when you try again.';
   const show=(el,t)=>{el.textContent=t;return el};
   const btn=(txt,click)=>{const b=show(document.createElement('button'),txt);b.type='button';b.onclick=click;return b};
   reviewBox.replaceChildren();reviewBox.hidden=false;
   const title=show(document.createElement('strong'),'Practice · no grade');
-  const extra=show(document.createElement('span'),'Your energy is safe.');
+  const extra=show(document.createElement('span'),s.lesson?'Only your first answer counts.':'Your energy is safe.');
+  extra.setAttribute('role','status');
   const body=document.createElement('div');
   const choose=()=>{
    body.replaceChildren(show(document.createElement('p'),q.text));
@@ -268,14 +280,18 @@
     const model=window.MathModels?.render(q);
     if(model)body.append(model);
    q.answers.forEach((a,i)=>opts.append(btn(a,()=>{
-    if(i===q.correct){corrected?.();show(extra,'You got it!');show(body,q.explanation||correct);label.focus()}
+    if(i===q.correct){corrected?.();show(extra,'You got it!');show(body,q.explanation||correct);$('feedback').textContent='Practice complete · '+correct;resume()}
     else{show(extra,'Try another choice.');opts.children[i].disabled=true;opts.querySelector('button:enabled')?.focus()}
-   })));body.append(opts);
+   })));
+   [...opts.children].forEach((b,i)=>{
+    if(i<4){b.setAttribute('aria-keyshortcuts',String(i+1));b.dataset.choice=i+1}
+   });
+   body.append(opts);
    $('feedback').textContent='Practice only · continue whenever you are ready.';
    opts.firstChild.focus()
   };
-  reviewBox.append(title,extra,body);
-  body.append(show(document.createElement('p'),reason),btn('Try again',choose));
+  reviewBox.append(title,extra,body,btn('Skip retry',resume));
+  body.append(show(document.createElement('p'),reason),btn('Try again',choose));body.querySelector('button').focus();
   $('feedback').textContent='Correct answer · '+correct;
   return true
  }

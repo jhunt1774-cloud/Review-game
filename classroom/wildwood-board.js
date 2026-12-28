@@ -340,6 +340,7 @@ const P=window.WildwoodBoard={
   if(valley)valley.foreground(c,list,toScreen);
   for(const o of this.objects){const at=toScreen(o.x,o.y),measure=toScreen.flat||toScreen,base=measure(o.x,o.y),a=measure(o.x+o.width,o.y),height=measure(o.x,o.y+o.height).y-base.y,width=a.x-base.x;
    if(at.x<-width||at.x>c.canvas.width+width||at.y<-30||at.y>c.canvas.height+height)continue;
+   if(o.art==='snaggedRanger'&&window.WorldDoors&&window.TrailArt)continue;
    if(valley&&(o.cache||o.art==='snaggedRanger'||o.art==='orchardCaravan')){
     list.push({y:at.y-2,draw:()=>{
      ForestRenderer.ellipse(c,at.x+width*.05,at.y-1,width*.40,height*.075,'#35291830');
@@ -376,7 +377,7 @@ const mini=ForestFastPlay.map;ForestFastPlay.map=function(c,p){if(P.active()&&Fo
  const background='url("'+P.minimap.image+'")';if(document.getElementById('world-overview').style.backgroundImage!==background)document.getElementById('world-overview').style.backgroundImage=background;
 }const result=mini.call(this,c,p);
  const ground=document.getElementById('forest-mini-ground');
- if(P.active()&&ground){
+ if(P.active()&&ground&&!window.TrailStudy){
   const n=L.caches.find(cache=>cache.id==='wildwood-overlook-cache');
   let link=ground.querySelector('[data-place="wildwood-overlook-cache"]');
   if(!link){
@@ -399,7 +400,7 @@ for(const method of ['prologue','arrival','world','result']){const old=ForestAdv
  if(method==='arrival'&&s.phase==='arrival')document.getElementById('arrival-narration').textContent=['A briar imp patrols Mossgate. Clear the road into the forest.','A root-bound wolf prowls where the trail curves between the western hills. Defeat it to secure the descent to the river.','The sentinel guards the bridge. Break its armor to cross the river.','From the river, the eastern trail climbs through wooded slopes to the Guardian’s grove.'][s.encounter];
  if(method==='world'){document.getElementById('forest-canopy').textContent='Take the cleared bridge trail';document.getElementById('forest-canopy').onclick=()=>{const dialog=document.getElementById('map-dialog');if(dialog.open)document.getElementById('close-map-dialog').click();ForestAdventure.walkTo('m3');};const note=document.getElementById('forest-boss-readiness');if(note)note.textContent='Guardian ahead · cross the bridge and follow the eastern trail north.';}
  if(method==='result'&&s.phase==='victory')document.getElementById('result-copy').textContent=['Mossgate is clear. Choose supplies or a spirit shield, then find the hollow.','The hollow is safe. Find the ranger and head east to the bridge.',valley?'The bridge is open. Follow the bank down to the mill or climb to the Guardian’s grove.':'Both crossings are open. Explore the eastern ruins or follow the river north to the Guardian.'][s.encounter]||'The path is clear.';
-}if(method==='result')valley?.offerBridgeRoutes(s);return result;};}
+}if(method==='result'&&!window.TrailStudy)valley?.offerBridgeRoutes(s);return result;};}
 // Discoveries use ordinary completed-node flags, so rewards and progress survive reload.
 for(const n of L.caches)FOREST_NODES.push({...n,chapter:0,stage:0,kind:'forest-find',forestFind:true,autoLoot:true,wildwood:true,hidden:true,optional:true});
 // Once inside the real side dungeon, its existing campaign rules own exploration.
@@ -453,7 +454,7 @@ ForestAdventure.result=function(s,...args){
   copy.textContent='Patrol cleared. Its territory stays safe for this adventure. Explore for supplies or return to your next quest encounter.';
   advance.textContent='Return to Wildwood →';
  }
- if(!valley)return result;
+ if(!valley||window.TrailStudy)return result;
 
  const next=FOREST_NODES.find(node=>node.id===this.next(s.campaign));
  if(!next||!this.available(s.campaign,next))return result;
@@ -488,10 +489,10 @@ ForestPatrols.bind=function(c){const next=ForestAdventure.next(c),key='wildwood-
  const n=FOREST_NODES.find(n=>n.id===plan.questNode);if(plan.slot>=2)Object.assign(n,{x:home.x,y:home.y});
  }
 };
-const refresh=ForestAdventure.refreshTitle;ForestAdventure.refreshTitle=function(...args){const result=refresh.apply(this,args),start=document.getElementById('forest-quest-start'),resume=document.getElementById('forest-quest-continue');if(start&&!start.dataset.confirm)start.textContent=valley?'Enter the river valley →':'Enter Wildwood →';if(resume)resume.textContent='Continue Wildwood';return result;};
+const refresh=ForestAdventure.refreshTitle;ForestAdventure.refreshTitle=function(...args){const result=refresh.apply(this,args),start=document.getElementById('forest-quest-start'),resume=document.getElementById('forest-quest-continue');if(start&&!start.dataset.confirm)start.textContent=valley?'Follow the river path →':'Take the woodland trail →';if(resume)resume.textContent='Continue Wildwood';return result;};
 const attach=ForestAdventure.attach;ForestAdventure.attach=function(...args){const result=attach.apply(this,args);window.addEventListener('load',()=>{const button=document.getElementById('teacher-forest-quest');if(button)button.textContent='Play Wildwood with this set';});const card=document.getElementById('forest-quest-start').closest('section');if(card){card.querySelector('h2').textContent='Explore Wildwood';const copy=card.querySelector('p');if(copy)copy.textContent=valley?'Follow the trail from Mossgate to the Guardian. Follow the orchard cart road, repair the mill sluice or relight the ridge beacon. Hidden caches and Rootbound Sanctuary lie along the way. Your valley journey saves separately.':'A large open forest board. Follow four quest encounters, or roam for caches, ruins and optional patrols. Saved separately from your other games.';}return result;};
 const sync=ForestFastPlay.sync;ForestFastPlay.sync=function(s){const result=sync.call(this,s);if(P.active()){
- if(valley)valley.updatePlaces(s.campaign);
+ if(valley&&!window.TrailStudy)valley.updatePlaces(s.campaign);
  let stats=document.getElementById('wildwood-discoveries');if(!stats){stats=document.createElement('small');stats.id='wildwood-discoveries';document.getElementById('forest-mini-body').append(stats);}stats.textContent='Caches '+L.caches.filter(n=>s.campaign.completed.includes(n.id)).length+'/'+L.caches.length+' · click map ground to walk';
  const mini=document.getElementById('forest-mini-ground');if(!mini._wildwoodClick){mini._wildwoodClick=true;mini.addEventListener('click',event=>{if(event.target.closest('button')||ForestFastPlay.state?.phase!=='world'||document.getElementById('map-dialog').open)return;event.stopPropagation();const rect=mini.getBoundingClientRect(),goal={x:(event.clientX-rect.left)/rect.width*100,y:(event.clientY-rect.top)/rect.height*100};P.navigate(P.unproject(goal.x,goal.y));});}
  }return result;};

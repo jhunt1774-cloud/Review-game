@@ -18,7 +18,7 @@ run(async({page,origin,assert,shot,fs,path})=>{
  assert(!entries.some(([file])=>/party-travel\/|battle-[a-f0-9]{16}\.js/.test(file)),'Duplicate travel or early battle download');
  if(w===1280)console.log(entries.filter(r=>r[1]>100).slice(0,40).map(([file,kb])=>file+' '+kb).join('\n'));
  if(process.env.GAME_EVIDENCE)fs.writeFileSync(path.join(process.env.GAME_EVIDENCE,'resources-'+w+'.json'),JSON.stringify(entries.map(r=>[...r,initiators[r[0]]]),null,1));
- await p.click('#trail-walk');await p.waitForSelector('#answers button:enabled');await p.waitForTimeout(550);await shot(p,'battle-ready');
+ await require('./roadmap-explore.cjs')(p,'m0');await p.waitForSelector('#answers button:enabled');await p.waitForTimeout(550);await shot(p,'battle-ready');
  assert(await p.evaluate(()=>BattleArt.ready()&&!!GameProgress.exportData().data.practice));
  console.log('battle',w,await p.evaluate(()=>[!!window.HeartStage,!!window.PartyMotion,!!window.HeartMotion,!!window.ActorClips,!!window.EquipmentMotion,typeof window.HeartStage?.active]));
  await p.close()

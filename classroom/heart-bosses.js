@@ -194,7 +194,7 @@
     }
    }
   }
-  if(stopped)status='Attack interrupted · No damage';
+  if(stopped)status=p.name==='Interrupted · phase change'?'Phase changed · Charge canceled':'Attack interrupted · No damage';
   if(!n&&!prime&&!stopped)status=p.actualLoss?p.actualLoss+' HP lost':'No damage taken';
   if(ended)status=s.campaign.potions?'Select a fallen hero to use a potion':'No more hits this turn';
   const hint=style+'. '+(stopped||ended||!n?status:prime?'No defense needed this turn. '+status:

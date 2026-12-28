@@ -91,7 +91,8 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden)V.clear();});
  const mapMarker=ExplorationPolish.marker;
  ExplorationPolish.marker=function(c,n,at,done){
-   const info=V.mapBadge(n,DungeonRules.campaign,done);if(window.HeartTracks?.sign(c,info,at))return;const result=mapMarker.call(this,c,n,at,done);
+  if(window.WorldDoors?.hasCaption(n))return;
+  const info=V.mapBadge(n,DungeonRules.campaign,done);if(window.WorldDoors?.encounterMark(c,info,at,n))return;const result=mapMarker.call(this,c,n,at,done);
   if(info){c.save();c.globalAlpha=info.state==='locked'?.75:1;c.drawImage(V.badgeArt(info),at.x-(Q.steps.includes(n.id)?53:20),at.y-48,40,44);c.restore();}
   return result;
  };

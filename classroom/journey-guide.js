@@ -5,7 +5,7 @@ const arc=[
  {name:'The living forest',purpose:'Carry the Emerald Heart toward Asterfall.',link:'The Emerald Heart lights the climb to Frostpeak.',steps:['m0','m1','rootbound','m2','amber-hollow','m3']},
  {name:'The mountain key',purpose:'Win the Storm Key to open Asterfall.',link:'The Storm Key opens the road into Asterfall.',steps:['m4','m5','frostmine','m6','m7']},
  {name:'The First Flame',purpose:'Restore the city machinery and relight the Beacon.',link:'The restored Beacon reveals the road to the coast.',steps:['m8','m9','clockwork-garden','m10','m11']},
- {name:'The lantern road',purpose:'Restore the coastal lantern and clear the highland road.',link:'The lantern guides the supply road to the Sunforge.',steps:['m12','m13','lantern-grotto','m14','m15']},
+ {name:'The lantern road',purpose:'Restore the coastal lantern to call the highland ferry.',link:'The ferry follows the lantern beam to the Ashen Highlands.',steps:['m12','m13','lantern-grotto','m14','m15']},
  {name:'The rebuilding fire',purpose:'Awaken the Sunforge to rebuild the scattered villages.',link:'The Sunforge burns. The rebuilding can begin.',steps:['m16','m17','m18','m19']}
 ];
 const purposes={
@@ -20,7 +20,7 @@ const positions=[
  {id:'rootbound',name:'Rootbound Sanctuary',chapter:0,x:13,y:42,bounds:[5,32,17,21]},
  {id:'amber-hollow',name:'Amber Hollow',chapter:0,x:33,y:69,bounds:[24,61,18,17]},
  {id:'region-1',name:'Frostpeak Pass',chapter:1,x:43,y:23,bounds:[28,3,25,30]},
- {id:'frostmine',name:'Expedition Works',chapter:1,x:23,y:18,bounds:[12,10,18,18]},
+ {id:'frostmine',name:'Lost Expedition Works',chapter:1,x:23,y:18,bounds:[12,10,18,18]},
  {id:'region-2',name:'Asterfall Beacon',chapter:2,x:57,y:39,bounds:[46,29,22,18]},
  {id:'clockwork-garden',name:'Clockwork Conservatory',chapter:2,x:47,y:51,bounds:[39,44,18,16]},
  {id:'region-3',name:'Sunken Coast',chapter:3,x:70,y:68,bounds:[62,49,24,31]},
@@ -41,7 +41,7 @@ const roads=[
 function stopDone(c,id){const stop=RequiredStory.stops.find(s=>s.id===id);return stop?stop.goals.every(g=>done(c,g)):done(c,id);}
 function entrance(id){return node(id==='rootbound'?'crypt-entrance':id+'-entrance');}
 function exit(id){return node(id==='rootbound'?'crypt-exit':id+'-exit');}
-function task(c,id){const n=node(id);return n?{...n,task:n.name,purpose:arc[c.viewChapter].purpose}:null;}
+function task(c,id){const n=node(id);return n?{...n,task:window.SequenceLock?.title?.(id)||n.name,purpose:arc[c.viewChapter].purpose}:null;}
 const Guide=window.JourneyGuide={
  arc,positions,roads,purposes,traveling:false,routeCache:null,state:null,
  step(c){return arc[c.viewChapter]?.steps.find(id=>!stopDone(c,id))||null;},
@@ -61,6 +61,12 @@ const Guide=window.JourneyGuide={
   if(id){const n=RequiredStory.stops.some(s=>s.id===id)?entrance(id):node(id);return n?{...n,task:n.name,purpose:purposes[id]||arc[c.viewChapter].purpose}:null;}
   if(c.viewChapter<arc.length-1&&RequiredStory.canVisit(c,c.viewChapter+1)){
    const at=node('m'+(c.viewChapter*4+3));
+   const dest=JOURNEY_CHAPTERS[c.viewChapter+1].name;
+   if(window.TrailStudy){
+    const [x,y]=[[17,11],[52,12],[78.5,20.5],[10.75,68.75]][c.viewChapter];
+    const task=(c.viewChapter===3?'Ferry to ':'Road to ')+dest;
+    return {x,y,id:'story-road-'+c.viewChapter,kind:'region-link',name:task,task,to:c.viewChapter+1,purpose:arc[c.viewChapter].link}
+   }
    return {...at,id:'story-road-'+c.viewChapter,kind:'region-link',to:c.viewChapter+1,task:'Road to '+JOURNEY_CHAPTERS[c.viewChapter+1].name,purpose:arc[c.viewChapter].link};
   }
   return null;
@@ -75,7 +81,11 @@ const Guide=window.JourneyGuide={
   if(!old||old.key!==key||(best>4&&now-old.time>600)||route?.length&&!ForestWorld.stepClear(p,route[nearest],closed?[RegionGates.gate(c.viewChapter)]:[])){
    route=ForestWorld.route(p,target,closed)||null;this.routeCache={key,points:route,time:now};nearest=0;
   }
+  return this.lookAhead(c,p,route,nearest);
+ },
+ lookAhead(c,p,route,nearest=0){
   if(!route?.length)return null;
+  const closed=!RegionGates.open(c.viewChapter,c.completed);
   // Pick a point ahead on actual walkable ground, never a straight bearing through a wall.
   let aim=null;const barriers=closed?[RegionGates.gate(c.viewChapter)]:[];for(let i=nearest;i<route.length;i++){if(distance(p,route[i])<.25)continue;if(!ForestWorld.stepClear(p,route[i],barriers))break;aim=route[i];if(distance(p,aim)>=4)break;}return aim;
  },
@@ -91,8 +101,10 @@ const Guide=window.JourneyGuide={
 // Direct travel applies only after the player deliberately uses E / Enter.
 const modal=MineExpansion.modal;
 MineExpansion.modal=function(title,text,choices,s,ui){
- if(Guide.traveling&&choices.some(c=>/^Travel there/.test(c.label))){
-  const choice=choices.find(c=>/^Travel there/.test(c.label));if(choice.act()!==false)ui.world();return {panel:null,status:null};
+ const choice=Guide.traveling&&choices.find(c=>c.route);
+ if(choice){
+  if(choice.act()!==false)ui.world();
+  return {panel:null,status:null}
  }
  return modal.call(this,title,text,choices,s,ui);
 };
@@ -118,7 +130,7 @@ MineExpansion.modal=function(title,text,choices,s,ui){
   const map=make('div','atlas-map',scroll),image=make('img',null,map);image.loading='lazy';image.src='assets/asterfall-world-atlas.webp?v=20261024-1';image.alt='One connected country: forest, mountain pass, Asterfall, coast and the northeastern Sunforge.';
   const paths=make('div','atlas-roads',map);paths.setAttribute('aria-hidden','true');
   const pins=make('div','atlas-pins',map),info=make('div','atlas-selection',dialog);info.setAttribute('aria-live','polite');
-  const next=make('p','atlas-next',dialog),legend=make('p',null,dialog);legend.className='atlas-legend';legend.textContent='◆ You are here · Gold = next story stop · ✓ Restored · Dim = ahead';
+  const next=make('p','atlas-next',dialog),legend=make('p',null,dialog);legend.className='atlas-legend';legend.textContent='◆ You are here · ✓ Restored · Dim = undiscovered';
   dialog.onclose=()=>{if(this.state?.phase==='world')this.onsettled?.();};
   this.ui={button,arrow,goal,road,crossing,dialog,purpose,map,scroll,paths,pins,info,next};
  };
@@ -136,11 +148,11 @@ MineExpansion.modal=function(title,text,choices,s,ui){
   this.ensureUI();const key=this.currentArea(c)+':'+c.completed.join('|')+':'+c.mineRescue;if(key===this.atlasKey)return;this.atlasKey=key;
   this.ui.purpose.textContent=this.arc[c.viewChapter].purpose;this.ui.next.textContent=this.goalLine(c);
   this.ui.paths.innerHTML='<svg viewBox="0 0 1500 1000" preserveAspectRatio="none">'+this.roads.map(r=>{
-   const from=this.positions.find(p=>p.id===r.from),to=this.positions.find(p=>p.id===r.to),a=this.status(c,from),b=this.status(c,to),tone=b.complete?'restored':b.next||a.current?'active':'ahead';
+   const from=this.positions.find(p=>p.id===r.from),to=this.positions.find(p=>p.id===r.to),a=this.status(c,from),b=this.status(c,to),tone=b.complete?'restored':'ahead';
    return '<polyline class="'+tone+'" points="'+r.points.map(p=>(p[0]*15)+','+(p[1]*10)).join(' ')+'"/>';
   }).join('')+'</svg>';
   this.ui.pins.replaceChildren();
-  for(const zone of this.positions){const status=this.status(c,zone),pin=make('button',null,this.ui.pins);pin.className='atlas-pin';pin.style.left=zone.x+'%';pin.style.top=zone.y+'%';pin.dataset.current=String(status.current);pin.dataset.complete=String(status.complete);pin.dataset.next=String(status.next);pin.dataset.locked=String(!status.unlocked);pin.textContent=(status.current?'◆ ':status.complete?'✓ ':'')+zone.name;pin.setAttribute('aria-label',pin.textContent+(status.next?' · Next story stop':''));pin.onclick=()=>this.selectArea(c,zone);}
+  for(const zone of this.positions){const status=this.status(c,zone),pin=make('button',null,this.ui.pins);pin.className='atlas-pin';pin.style.left=zone.x+'%';pin.style.top=zone.y+'%';pin.dataset.current=String(status.current);pin.dataset.complete=String(status.complete);pin.dataset.next='false';pin.dataset.locked=String(!status.unlocked);pin.textContent=(status.current?'◆ ':status.complete?'✓ ':'')+zone.name;pin.setAttribute('aria-label',pin.textContent);pin.onclick=()=>this.selectArea(c,zone);}
   this.selectArea(c,this.positions.find(p=>p.id===this.currentArea(c)));
  };
  G.openAtlas=function(){if(!this.state||this.traveling)return;this.renderAtlas(this.state.campaign);MouseNavigation.clear();if(!this.ui.dialog.open)this.ui.dialog.showModal();const zone=this.positions.find(p=>p.id===this.currentArea(this.state.campaign));this.ui.scroll.scrollLeft=Math.max(0,(this.ui.map.clientWidth||920)*zone.x/100-(this.ui.scroll.clientWidth||920)/2);this.ui.scroll.scrollTop=Math.max(0,(this.ui.map.clientHeight||613)*zone.y/100-(this.ui.scroll.clientHeight||450)/2);};
@@ -148,19 +160,13 @@ MineExpansion.modal=function(title,text,choices,s,ui){
   this.state=s;this.ensureUI();const c=s.campaign,target=this.target(c),ui=this.ui;
   const objective=el('world-objective'),line=this.goalLine(c);if(objective.textContent!==line)objective.textContent=line;
   this.renderAtlas(c);
-  const hide=()=>{ui.arrow.hidden=true;ui.goal.hidden=true;ui.road.hidden=true;};
-  if(!target||this.traveling||ui.dialog.open){hide();return;}
-  const screen=q=>({x:q.x/100*frame.size.width-frame.camera.x,y:q.y/100*frame.size.height-frame.camera.y}),at=screen(p),goal=screen(target),distance=ExplorationLayout.distance(p,target);
-  ui.road.hidden=target.kind!=='region-link'||goal.x<40||goal.x>frame.width-40||goal.y<100||goal.y>frame.height-100;if(!ui.road.hidden){ui.road.textContent=target.task+' →';ui.road.style.left=goal.x+'px';ui.road.style.top=(goal.y-48)+'px';}
-  ui.goal.hidden=target.kind==='region-link'||goal.x<18||goal.x>frame.width-18||goal.y<100||goal.y>frame.height-120;
-  if(!ui.goal.hidden){ui.goal.style.left=goal.x+'px';ui.goal.style.top=(goal.y-32)+'px';}
-  const next=this.nextPoint(c,p,target);
-  ui.arrow.hidden=!next||distance<2.3;
-  if(next&&!ui.arrow.hidden){const q=screen(next),dx=q.x-at.x,dy=q.y-at.y,len=Math.hypot(dx,dy)||1;
-   ui.arrow.style.left=Math.max(26,Math.min(frame.width-26,at.x+dx/len*70))+'px';
-   ui.arrow.style.top=Math.max(118,Math.min(frame.height-150,at.y+dy/len*70))+'px';
-   ui.arrow.style.transform='translate(-50%,-50%) rotate('+Math.atan2(dy,dx)+'rad)';
-  }
+  ui.arrow.hidden=ui.goal.hidden=true;
+  // A chapter threshold only offers a crossing once the party reaches it.
+  ui.road.hidden=true;
+  if(!target||target.kind!=='region-link'||this.traveling||ui.dialog.open||ExplorationLayout.distance(p,target)>4)return;
+  const x=target.x/100*frame.size.width-frame.camera.x,y=target.y/100*frame.size.height-frame.camera.y;
+  if(x<30||x>frame.width-30||y<82||y>frame.height-35)return;
+  ui.road.textContent=target.task;ui.road.style.left=x+'px';ui.road.style.top=(y-45)+'px';ui.road.hidden=false;
  };
  const remaining=RegionGates.remaining;
  RegionGates.remaining=function(chapter,completed){if(DungeonRules.campaign?.dungeon)return remaining.call(this,chapter,completed);return FOREST_NODES.filter(n=>n.chapter===chapter&&/^m\d+$/.test(n.id)&&n.encounter%4!==3&&!completed.includes(n.id));};

@@ -13,7 +13,7 @@ const laterNodes=[
  {id:'mine',chapter:1,kind:'battle',optional:true,stage:6,name:'Crystal Mine',description:'Optional guardian battle: recover a crystal lens that increases party damage.',x:70,y:51,encounter:6,sprite:2,enemy:{name:'Crystal Mine',enemy:'Crystal Warden',hp:420,damage:35,xp:90,gold:55,treasure:'Frostpeak crystal lens',effect:'hammer'}},
  {id:'m6',chapter:1,kind:'battle',stage:6,name:'Broken Watchtower',description:'The stone guardian holds the high ridge. Break through its defenses.',x:60,y:23,encounter:6},
  {id:'m7',chapter:1,kind:'battle',stage:7,name:'Storm Summit',description:'The Storm Drake guards the key that can open Asterfall’s Beacon.',x:90,y:18,encounter:7},
- {id:'m8',chapter:2,kind:'battle',stage:8,name:'Asterfall Gate',description:'Break the thorn knight’s blockade and enter the abandoned city.',x:18,y:75,encounter:8},
+ {id:'m8',chapter:2,kind:'battle',stage:8,name:'Asterfall Gate',description:'Break the thorn knight’s blockade and explore the abandoned city.',x:18,y:75,encounter:8},
  {id:'cache3',chapter:2,kind:'treasure',stage:8,name:'Refugee supply wagon',description:'Recover healing supplies left behind during the evacuation.',x:43,y:88},
  {id:'m9',chapter:2,kind:'battle',stage:9,name:'The Rune Library',description:'A shadow specter guards the knowledge needed to kindle the Beacon.',x:40,y:50,encounter:9},
  {id:'spring3',chapter:2,kind:'spring',stage:9,name:'Dawn Fountain',description:'The city’s last clear water restores half of each hero’s maximum HP.',x:14,y:26},

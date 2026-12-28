@@ -6,15 +6,15 @@
   m0:{title:'Mossgate · the sealed road',speaker:2,
    arrival:'Lira finds fresh claw marks on the inside of the gate. The briar imp is not guarding a way in. It is trying to escape something deeper in the forest.',
    danger:'Fire cuts through its briar hide. A correct attack succeeds, then the surviving enemy responds. Watch the enemy prepare, then defend.',
-   victory:'The imp breaks apart into dry leaves. Beneath the gate, a strand of black root recoils from the light. Lira follows it toward the hollow: the same growth has closed every path to the river.'},
+   victory:'The imp breaks apart into dry leaves. A black root recoils from the sunlight. “That same growth has choked the river,” Lira says.'},
   m1:{title:'Whispering Hollow · a cornered hunter',speaker:1,
    arrival:'Thornfang blocks the upper trail above camp. Black roots cling to the ruined pillars. Brom keeps his hammer low. “Give it room.” The wolf lunges as they approach the stairs.',
    danger:'The wolf hunts the most injured ally. Brom’s skill draws its next attack; piercing hits disrupt its committed pounce. Healing can change whom it targets.',
-   victory:'The wolf withdraws between the broken pillars. Lira points east, toward the river bridge. A sentinel holds the crossing at the west-bank approach. The path curls down to the landing.'},
+   victory:'Thornfang retreats. A courier calls out. “The crossing guard used to protect us. Now he won’t let anyone through.”'},
   m2:{title:'Ancient Crossing · the broken oath',speaker:3,
    arrival:'The sentinel bars the west-bank approach to the timber bridge. Seren reads a stone beside the landing: “Hold the crossing. Shelter the lost.” Black roots have twisted a protective oath into a command to turn everyone away.',
    danger:'Its armor reduces non-hammer damage by 25%. A correct Guarding strike opens the armor for the next two damaging hits: +25% damage and no arrow resistance. Hammer weakness still applies.',
-   victory:'The sentinel steps aside. A green pulse travels along the planks. Follow it across the bridge to find the Guardian.'},
+   victory:'The sentinel lowers its arms. The river begins to stir, but the Heart is still bound. “The Guardian needs us,” Seren says.'},
   m3:{title:'The Emerald Heart · a protector bound',speaker:0,
    arrival:'At the far end of the gorge, the Guardian stands watch over the Heart. Black roots tighten around the Emerald Heart. “We see what you are protecting,” Thorin says. “Let us carry the weight.”',
    victory:'The last binding breaks. The Guardian lowers its branches, and the Emerald Heart settles back into the ancient tree. From the grove, the companions can trace the reopened west-bank paths down to camp and the river bridge. The forest keeps its protector.'}
@@ -71,13 +71,18 @@
  for(const method of ['prepareBattle','prologue','arrival','world','result','presentChallenge']){
   const original=Q[method];Q[method]=function(s,...args){D.state=s;const result=original.call(this,s,...args),active=this.active(s);if(!active){if($('forest-battle-read'))$('forest-battle-read').hidden=true;return result;}
    const scene=scenes[s.campaign.battleNode];
-   if(method==='prologue'){$('prologue-text').replaceChildren();for(const text of ['Black roots have strangled the Emerald Heart. Across Elderfall Gorge, its Guardian is fighting to keep the forest alive.','Clear Mossgate and follow the upper trail to Thornfang. Break the sentinel’s oath to cross the bridge and free the Guardian. Your preparations and the ranger’s scouting can help you break its bindings.']){const p=document.createElement('p');p.textContent=text;$('prologue-text').append(p);}}
+   if(method==='prologue'){$('prologue-text').replaceChildren();for(const text of ['Black roots have strangled the Emerald Heart. Its Guardian is struggling to keep the forest alive.','Free the forest from the roots and lift the curse on its Guardian. A missing ranger might know what happened.']){const p=document.createElement('p');p.textContent=text;$('prologue-text').append(p);}}
    if(method==='arrival'&&scene){$('arrival-title').textContent=scene.title;$('arrival-speaker').textContent=HEROES[scene.speaker].name;$('arrival-narration').textContent=RosterSystem.story(scene.arrival);if(scene.danger)$('arrival-danger').textContent=scene.danger;}
    if(method==='result'&&scene&&['victory','complete'].includes(s.phase)){
     $('result-copy').textContent=RosterSystem.story(scene.victory)+(s.phase==='complete'?(s.campaign.forestQuest.ranger?' The rescued ranger returns to mark a safe route for the villages.':' The companions mark the reopened road for those who will follow.'):'');
     $('result-copy').after($('advance'),$('menu'));
    }
-   if(method==='world'){$('world').dataset.forestRecovery=String(Q.steps.filter(id=>s.campaign.completed.includes(id)).length);const recovered=['Head right through the stone arch at Mossgate.','Take the upper trail to Thornfang. The lower trail leads to camp.','Follow the bend down to the bridge. The ranger is on the lower path.','Cross the timber bridge to the right and follow the trail to the Guardian.','The Heart shines again. The crossing is safe.'];$('explore-tip').textContent=recovered[Number($('world').dataset.forestRecovery)]+(Q.complete(s.campaign)?'':' · Follow gold · E / Search to interact.');}
+   if(method==='world'){
+    const n=Q.steps.filter(id=>s.campaign.completed.includes(id)).length;
+    $('world').dataset.forestRecovery=String(n);
+    const recovered=['Defeat the sentry at Mossgate.','Free Whispering Hollow.','Reopen the crossing.','Free the Forest Guardian.','The Heart shines again. The crossing is safe.'];
+    $('explore-tip').textContent=recovered[n]+(Q.complete(s.campaign)?'':' · Use E to investigate nearby places.')
+   }
    if(method==='presentChallenge')D.present(s,args[0]);
    return result;
   };

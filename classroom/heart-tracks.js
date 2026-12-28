@@ -146,50 +146,6 @@
   const f=rest?0:moving?progress/.92:time*.57%1;
   stamp(g,image,model,{x,y},height,frames[Math.floor(f*frames.length)],false);return true
  }
- // A single nameplate replaces the two overlaid labels on a forest tile.
- // It never changes a destination, its click area or the walk mesh.
- const plaques=new Map();
- const names={m0:'Gate',m1:'Hollow',m2:'Bridge',m3:'Heart',merchant:'Camp',
-  'forest-supplies':'Supplies','forest-spirit':'Spirit','forest-ranger':'Ranger'};
- function plaque(info){
-  const key=info.id+'-'+info.state;
-  if(plaques.has(key))return plaques.get(key);
-  const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
-  const title=names[info.id],font='bold 13px "Segoe UI",sans-serif';
-  c.font=font;
-  const w=Math.max(74,Math.ceil(c.measureText(title).width)+47);
-  canvas.width=w*2;canvas.height=64;c.scale(2,2);
-  const ink={next:'#f8db91',locked:'#cccfbf',cleared:'#a8e6b9',optional:'#a6e3e8'}[info.state];
-  const path=(x,y,a,b,r)=>{c.beginPath();c.roundRect(x,y,a,b,r)};
-  const shape=(p,h)=>{c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);if(h){c.closePath();c.fill()}else c.stroke()};
-  c.lineJoin='round';c.lineCap='round';
-  c.fillStyle='#091a17c4';path(1,5,w-2,26,7);c.fill();
-  const wash=c.createLinearGradient(0,4,0,27);
-  wash.addColorStop(0,info.state==='cleared'?'#1f4131':'#153632');wash.addColorStop(1,'#071917');
-  c.lineWidth=1.2;c.strokeStyle=ink;c.fillStyle=wash;path(1,3,w-2,26,6);c.fill();c.stroke();
-  c.fillStyle=ink;shape([w/2-4,3,w/2,0,w/2+4,3],true);
-  c.save();c.translate(16,16);c.lineWidth=1.85;
-  if(info.state==='cleared')shape([-5,0,-1.2,4,5.6,-4.4]);
-  else if(info.state==='locked'){
-   path(-5,-1,10,8,1.5);c.fill();c.beginPath();c.arc(0,-1,3.5,Math.PI,Math.PI*2);c.stroke();
-   c.fillStyle='#1d3028';c.fillRect(-.75,1.5,1.5,3)
-  }else if(info.id==='merchant'){
-   shape([-7,5,-1,-6,5,5,-7,5]);shape([-2,5,0,1,2,5],true);shape([-4,-6,7,5])
-  }else if(info.id==='forest-supplies'){
-   shape([-5,0,5,0]);shape([0,-5,0,5])
-  }else if(info.state==='optional'){
-   shape([-6,0,0,-7,6,0,0,7,-6,0]);c.beginPath();c.arc(0,0,1.5,0,Math.PI*2);c.fill()
-  }else if(info.boss){
-   shape([-6,4,-7,-4,-3,-1,0,-6,3,-1,7,-4,6,4,-6,4]);shape([-4,6,4,6])
-  }else{
-   for(const d of [1,-1]){
-    c.save();c.scale(d,1);shape([-6,6,5,-5]);shape([-6,1,-1,6]);shape([.8,-3.2,6.5,-6.6,3.2,-.8],true);c.restore()
-   }
-  }
-  c.restore();
-  c.fillStyle='#fff2cf';c.textBaseline='middle';c.textAlign='center';c.font=font;c.fillText(title,w/2+9,16.1);
-  plaques.set(key,canvas);return canvas
- }
  function clearness(at,hw,hh,tx,ty,radius=19){
   const view=window.ForestRenderer?.cameraFrame;
   if(!view||!window.TrailStudy?.partyBoxes)return 1;
@@ -203,21 +159,5 @@
   const u=Math.min(1,nearest/radius);
   return u*u*(3-2*u)
  }
- function sign(g,info,at){
-  if(!names[info?.id]||!window.TrailStudy||!window.ForestRenderer?.cameraFrame)return false;
-  const im=plaque(info),w=im.width/2;
-  const {width,height}=ForestRenderer.cameraFrame;
-  // Keep a partially visible sign on screen. Its world position, route and
-  // interaction radius stay fixed. Do not advertise faraway offscreen objects.
-  if(at.x< -w/2||at.x>width+w/2||at.y< -40||at.y>height+12)return true;
-  const x=Math.max(6,Math.min(width-w-6,Math.round(at.x-w/2)));
-  const y=Math.max(6,Math.min(height-38,Math.round(at.y+12)));
-  const visible=clearness(at,w/2,14,x+w/2-at.x,y+16-at.y,7);
-  if(visible>.025){
-   g.save();g.globalAlpha*=visible;
-   g.drawImage(im,x,y,w,32);g.restore()
-  }
-  return true
- }
- window.HeartTracks={draw,companion,plate,warm,seal,sign,clearness,snapshot:()=>({ready:[...pages].filter(([,p])=>p.ready).map(([id])=>id),missing:[...missing],held:pages.size})}
+ window.HeartTracks={draw,companion,plate,warm,seal,clearness,snapshot:()=>({ready:[...pages].filter(([,p])=>p.ready).map(([id])=>id),missing:[...missing],held:pages.size})}
 })();

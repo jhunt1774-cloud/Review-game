@@ -6,7 +6,7 @@
   link.id='heart-journey';
   link.href='classroom/quest-preview.html';
   link.textContent='Play adventure →';
-  card.querySelector('.eyebrow').textContent='THE EMERALD HEART · 17 AREAS';
+  card.querySelector('.eyebrow').textContent='THE EMERALD HEART · 19 AREAS';
   card.querySelector('p').textContent='Explore freely. Answer to attack.';
   actions.before(link);
   const short=document.createElement('span');

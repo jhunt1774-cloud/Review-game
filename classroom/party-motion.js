@@ -315,9 +315,20 @@ window.PartyFittings.catalog={"mossbite":[4,6,136,255],"moonfang":[148,6,136,255
 
  // Cover a walker's first step at walking speed. Time and distance beyond
  // that first step still belong to exploration, including pathfinding.
- function pace(age,first){
-   const f=Math.min(1,Math.max(0,(age-.264)/.151));
-   return first+(1-first)*f*f*(3-2*f)
+ function pace(age,first,path,p){
+   // Keep taps precise. Ease into a run earlier on held input and land
+   // gently on a short last segment without altering collision probes.
+   const trail=!!window.TrailStudy;
+   const f=trail?Math.min(1,Math.max(0,(age-.115)/.212)):Math.min(1,Math.max(0,(age-.264)/.151));
+   const pace=first+(1-first)*f*f*(3-2*f);
+   if(!path?.length||path.length>5||!p)return pace;
+   let d=0,prev=p;
+   for(const q of path){
+    d+=Math.hypot(1.5*(q.x-prev.x),q.y-prev.y);
+    if(d>=3)return pace;
+    prev=q
+   }
+   return Math.min(pace,.56+.44*d/3)
  }
  function travel(g,role,facing,u,v,stride,walkingFrame,place){
    const id=member(role);
@@ -356,8 +367,9 @@ window.PartyFittings.catalog={"mossbite":[4,6,136,255],"moonfang":[148,6,136,255
    }else if(!reset&&place&&cache.stride!=null&&moving){
      const delta=(stride-cache.stride+4)%4;
      // The trail uses 12 scene pixels per map unit. Travel views may be zoomed.
-     const size=u||v?({mountain:55,dungeon:64,ruins:60,interior:140}[place]||61):102;
-     if(delta<1.5)distance=delta*(u||v?12/.44:12)*70/size
+     const guild=place==='yard'||place==='tidebell';
+     const size=guild?86:u||v?({mountain:55,dungeon:64,ruins:60,interior:140}[place]||61):102;
+     if(delta<1.5)distance=delta*(guild?12/.395:u||v?12/.44:12)*70/size
    }
    cache.stride=stride;
    let key,i;
@@ -466,6 +478,7 @@ window.PartyFittings.catalog={"mossbite":[4,6,136,255],"moonfang":[148,6,136,255
    const c=s.campaign;
    for(let i=0;i<4;i++){
      const id=PartyAppearance.member(s,i);
+     if(PARTY_V3[id]?.guildHero)continue;
      if(!fitted.has(id)||broken.has(id)||broken.has(id+'-stance')||broken.has(id+'-travel'))return false;
      const kit=c.equipmentLoot?.loadouts?.[i];
      for(const item of [kit?.weapon,kit?.armor,kit?.accessory||c.progression?.gear?.[i]?.accessory]){

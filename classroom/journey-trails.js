@@ -72,7 +72,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
  const road=['village','mountain','dungeon','ruins','interior'];
  const signs={
   village:['Ask the miller for the pass key','Read the south signpost','Climb the mill road'],
-  mountain:['Find the cairn at the switchback','Read the frost seal','Enter the raven vault'],
+  mountain:['Find the cairn at the switchback','Read the frost seal','Follow the arch to Twin Ravens'],
   dungeon:['Wake the western raven','Wake the eastern raven','Take the north stairs'],
   ruins:['Align the sun dial','Recover the fallen lens','Follow the lanterns'],
   interior:['Find the star chart','Read the healing rite','Return to the gorge']

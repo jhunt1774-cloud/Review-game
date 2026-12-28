@@ -1,0 +1,198 @@
+/* The view keeps the full painting and a separate reading column. No
+   objective, button or quest text is allowed to cover a moving character. */
+#game #guild-roads{
+ --ink:#f9eac5;--gold:#ffdb91;--border:#a38954;--pine:#102c2c;
+ margin:auto;padding:0;max-width:100vw;max-height:100vh;
+ color:var(--ink);background:#102626;border:1px solid #dbb474;border-radius:14px;
+ box-shadow:0 14px 68px #030c0ee8,0 0 0 4px #0b191e;overflow:auto;
+ font:16px/1.45 system-ui,sans-serif;text-align:left;box-sizing:border-box;
+}
+#guild-roads::backdrop{background:#020e13d9}
+#game #guild-roads:not([open]),#game #guild-roads [hidden]{display:none!important}
+#guild-roads *{box-sizing:border-box}
+#guild-roads :is(h2,h3,p,small){margin:0;padding:0;text-shadow:none;color:inherit;letter-spacing:normal}
+#guild-roads h2,#guild-roads h3{font:600 30px/1.05 Georgia,serif;text-wrap:balance;color:#ffedc4}
+#guild-roads h3{font-size:22px;line-height:1.14}
+#guild-roads p{font:400 15px/1.45 system-ui,sans-serif}
+#guild-roads small{display:block;font:750 12px/1.3 system-ui,sans-serif;text-transform:uppercase;letter-spacing:1.55px;color:var(--gold)}
+#guild-roads .gr-heading small{margin-bottom:7px}
+#guild-roads #gr-title:focus{outline:none}
+#game #guild-roads button{
+ margin:0;padding:10px 15px;min-height:40px;min-width:0;height:auto;max-width:100%;
+ background:#1c453d;color:#fff2cd;border:1px solid #739b86;border-radius:9px;cursor:pointer;
+ font:690 15px/1.25 system-ui,sans-serif;box-shadow:none;letter-spacing:0;
+ text-shadow:none;white-space:normal;text-align:center;touch-action:manipulation
+}
+#game #guild-roads button:is(:hover,:focus-visible):enabled{border-color:#fff0b5;background:#2f6050;transform:none}
+#game #guild-roads button:focus-visible{outline:3px solid #fff0a1;outline-offset:2px}
+#game #guild-roads button.gr-primary,#game #guild-roads button[aria-pressed=true]{
+ color:#182723;background:linear-gradient(#ffedb2,#dfad51);border-color:#ffe9b1
+}
+#game #guild-roads button.gr-primary:is(:hover,:focus-visible):enabled,
+#game #guild-roads button[aria-pressed=true]:is(:hover,:focus-visible):enabled{background:#ffeba8;color:#132720}
+#game #guild-roads button.gr-back:is(:hover,:focus-visible){color:#ffefb9}
+#game #guild-roads button.gr-back{color:#f0dfb6;background:#0c2121dd;border-color:#98835c}
+#game #guild-roads button.gr-text{background:none;color:#ffdf97;border-color:transparent;text-decoration:underline;text-underline-offset:3px;font-size:14px;min-height:33px;padding:5px}
+#guild-roads .gr-object{display:block;flex-shrink:0;width:96px;height:96px;background:url("assets/guild/keepsakes.webp") 0 0/300% 300% no-repeat}
+#armory .gr-outfit{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%}
+#armory .gr-outfit .party-portrait{display:block;margin:0;box-shadow:none;border:none;background-color:transparent;background-repeat:no-repeat;filter:drop-shadow(0 6px 5px #0008)}
+#armory .gr-outfit>div{display:grid;gap:4px}
+#armory .gr-outfit [data-slot]{width:48px;height:48px;display:grid;place-items:center;border:1px solid #debd76;border-radius:9px;background:#0c211fca;color:#adbdad}
+#guild-roads .party-portrait{display:block!important;flex:none;margin:0;object-fit:contain;background-color:transparent;background-repeat:no-repeat;border:none;box-shadow:none;padding:0}
+#guild-roads .gr-paper h3,#guild-roads .gr-heading h2,#guild-roads .gr-deck h3{text-align:left}
+#guild-roads .gr-top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+#game #guild-roads[data-view=mail]{width:min(795px,95vw);max-height:95vh;background:radial-gradient(ellipse at 40% 0,#325543,#102929 75%)}
+#guild-roads .gr-paper{padding:clamp(17px,3vw,36px)}
+#guild-roads .gr-paper .gr-top,#guild-roads .gr-intro{border-bottom:1px solid #ddc0857a;padding-bottom:18px}
+#guild-roads .gr-intro{display:flex;align-items:center;gap:28px;padding:16px 12px 18px}
+#guild-roads .gr-intro p{margin:7px 0 0}
+#guild-roads .gr-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+#game #guild-roads .gr-helper{display:flex;align-items:center;gap:12px;padding:16px 12px;text-align:left;background:#0b2525;border-color:#768f78}
+#game #guild-roads .gr-helper:hover{background:#244c41}
+#guild-roads .gr-helper strong{display:block;font:600 20px/1.23 Georgia,serif;margin:5px 0}
+#guild-roads .gr-helper span span{display:block;font:400 14px/1.35 system-ui;color:#e6e3cd}
+#guild-roads .gr-next{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+#game #guild-roads[data-view=hall]{width:min(976px,95vw);max-height:96vh}
+#guild-roads .gr-cabin{
+ height:clamp(182px,36vh,311px);display:flex;flex-direction:column;justify-content:space-between;
+ background:linear-gradient(180deg,#111d1ee8,transparent 48%,#091b1b4a 73%,#102626d1 100%),url("assets/guild/guildhall.webp") 50% 59%/cover;
+ padding:18px 26px 8px;border-bottom:1px solid #b2915c
+}
+#guild-roads .gr-cabin :is(h2,small){text-shadow:0 2px 5px #181309,0 0 10px #181309}
+#guild-roads .gr-company{display:flex;justify-content:center;gap:6px}
+#guild-roads .gr-company .party-portrait{filter:drop-shadow(0 4px 3px #130c0477)}
+#guild-roads .gr-deck{padding:15px 23px 22px;background:linear-gradient(125deg,#173a33,#0c2223)}
+#guild-roads .gr-tabs{display:flex;align-items:center;gap:8px;margin-bottom:15px}
+#guild-roads .gr-status{font-size:14px;color:#d0dfd2;margin-left:13px}
+#guild-roads .gr-posts{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+#guild-roads .gr-posts article{background:#071e1fc4;display:flex;align-items:center;gap:13px;padding:18px 18px 18px 12px;border:1px solid #8d865c;border-radius:11px}
+#guild-roads .gr-posts h3{margin:4px 0 8px}
+#guild-roads .gr-posts p{font-size:14px;line-height:1.4;margin-bottom:13px}
+#guild-roads .gr-treasures{display:flex;align-items:center;gap:9px;margin:10px 7px 0;font-size:14px}
+#guild-roads .gr-treasures .gr-object{width:40px;height:40px}
+#guild-roads :is(.gr-slots,.gr-members){display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:9px}
+#game #guild-roads .gr-slots button{text-align:left;padding:9px 13px;overflow-wrap:anywhere}
+#guild-roads .gr-slots small{margin-bottom:4px;font-size:11px}
+#guild-roads .gr-slots [aria-pressed=true] small{color:#523d19}
+#guild-roads .gr-members{margin-top:13px}
+#game #guild-roads .gr-members button{
+ display:flex;align-items:center;flex-direction:column;gap:4px;padding:9px 8px;opacity:1;
+ background:#0a2224;border-color:#7e9472
+}
+#game #guild-roads .gr-members button:disabled{cursor:default;color:#c8d7c6;background:#152c2b;border-color:#405854}
+#game #guild-roads .gr-members button[data-selected=true]{border-color:#ffdc89;background:#254939}
+#game #guild-roads .gr-members button:is(:hover,:focus-visible):enabled{border-color:#ffe9ad;background:#285142}
+#guild-roads .gr-members button>span:not(.party-portrait){font:400 13px/1.2 system-ui;margin-bottom:6px}
+#guild-roads .gr-members b{margin-top:auto;font-size:13px;color:var(--gold)}
+#guild-roads .gr-identity{font-size:14px;margin:9px 0 0}
+#game #guild-roads:is([data-view=yard],[data-view=tidebell])[open]{
+ --rail:clamp(291px,25vw,356px);--plate:min(calc(100vw - var(--rail) - 12px),calc(150vh - 18px));
+ display:grid;grid-template-columns:var(--plate) var(--rail);width:fit-content;overflow:hidden
+}
+#guild-roads .gr-board{width:var(--plate);aspect-ratio:3/2;position:relative;isolation:isolate;overflow:hidden;cursor:crosshair;background:#183b38}
+#guild-roads .gr-board>img,#guild-roads .gr-board>canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;max-height:none;max-width:none}
+#guild-roads .gr-board:not(.ready)::before{content:"Following the trail…";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--gold)}
+#game #guild-roads button.gr-mark{
+ display:block;position:absolute;transform:translate(-50%,-50%);border:none;background:transparent;box-shadow:none;
+ margin:0;padding:0;min-height:32px;min-width:32px;outline-offset:-2px;border-radius:35%;overflow:visible
+}
+#game #guild-roads button.gr-mark:enabled:is(:hover,:focus-visible){
+ transform:translate(-50%,-50%);outline:2px solid #fff1abcc;background:#ffed911a;box-shadow:0 0 16px #fbd1766e;z-index:4
+}
+#guild-roads .gr-mark span{
+ position:absolute;bottom:100%;left:50%;transform:translate(-50%,-5px);
+ display:none;white-space:nowrap;max-width:240px;padding:6px 10px;
+ background:#092823ed;border:1px solid #dbb670;border-radius:14px;color:#fff4c4;
+ box-shadow:0 2px 6px #091213aa;font:700 14px/1.2 system-ui,sans-serif
+}
+#guild-roads .gr-mark.low span{bottom:auto;top:100%;transform:translate(-50%,5px)}
+#guild-roads .gr-mark.west span{left:auto;right:0;transform:translate(0,-5px)}
+#guild-roads .gr-mark.east span{left:0;transform:translate(0,-5px)}
+#guild-roads .gr-mark:is(:hover,:focus-visible) span{display:block}
+#guild-roads .gr-purpose{padding-top:12px;margin-top:12px;border-top:1px solid #bbd9c947;line-height:1.25}
+#guild-roads .gr-purpose small{font-size:11px;letter-spacing:1.5px;margin:0 0 3px}
+#guild-roads .gr-purpose strong{color:#fff2cd;font-size:17px}
+#guild-roads .gr-copy .gr-clue{border-left:2px solid #9ecab2;margin-top:12px;padding-left:10px;color:#c2ead9}
+#game #guild-roads button.gr-hint{background:#0a262baa;border:1px solid #7c9f93;color:#d4efdf}
+#guild-roads .gr-chart{display:flex;align-items:center;justify-content:center;gap:16px;padding:13px;margin-top:10px;border:1px solid #b89a5a;background:linear-gradient(90deg,#dec78f,#fbebbf 50%,#e3c98f);border-radius:5px}
+#guild-roads .gr-chart i{display:block;border-radius:50%;height:12px;width:12px;background:#1a3634}
+#guild-roads .gr-chart .bar{width:39px;border-radius:3px;height:8px}
+#guild-roads .gr-key{margin-top:10px;color:#ffe59d}
+#guild-roads .gr-key summary{cursor:pointer;padding:6px 0;font-size:15px;font-weight:650}
+#guild-roads .gr-acts:has([data-action=short]){grid-template-columns:1fr 1fr}
+#game #guild-roads .gr-acts:has([data-action=short]) button{padding-inline:3px}
+#guild-roads .gr-rail{
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);min-height:0;height:calc(var(--plate)*2/3);overflow:hidden;
+ padding:clamp(15px,1.65vw,26px);border-left:2px solid #b39355;
+ background:radial-gradient(ellipse at top,#234c3e,transparent 65%),#102827
+}
+#guild-roads[data-view=tidebell] .gr-rail{background:radial-gradient(ellipse at top,#235465,transparent 68%),#0c242e}
+#guild-roads .gr-rail .gr-heading{border-bottom:1px solid #b99a697a;padding-bottom:15px}
+#guild-roads .gr-rail h2{font-size:clamp(24px,2.12vw,30px)}
+#guild-roads .gr-pages{min-height:0;overflow:auto;margin:0 -7px;padding:3px 7px 10px;scrollbar-width:thin}
+#guild-roads .gr-copy{padding:14px 0}
+#guild-roads .gr-copy :is(.party-portrait,.gr-object){margin:0 auto 10px;filter:drop-shadow(0 3px 5px #091811aa)}
+#guild-roads .gr-copy h3{margin:6px 0 10px}
+#guild-roads .gr-controls,#guild-roads .gr-acts{display:grid;gap:8px}
+#guild-roads .gr-acts:empty,#guild-roads .gr-message:empty{display:none}
+#guild-roads .gr-message{color:#ffe6a6;font-weight:600;font-size:14px}
+#guild-roads .gr-foot{border-top:1px solid #b99a697a;padding-top:12px}
+#guild-roads .gr-foot p{color:#c7d9c8;font-size:13px;margin-bottom:10px}
+#guild-roads .gr-foot button{width:100%}
+#guild-roads .gr-signal{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+#guild-roads .gr-signal span{padding:5px 8px;background:#081f27;border-radius:6px;font-size:13px;font-weight:700}
+#guild-roads .gr-signal span{flex:1;text-align:center}
+#guild-roads .gr-signal .played{background:#234b52;color:#ffeabe;text-transform:capitalize}
+#game #raven-atlas .heart-world button[data-branch]{background:#132d38;color:#c0f5fa;border-color:#7bd5d6}
+#game #raven-atlas .heart-world button[data-branch=locked]{border-style:dashed;color:#ebe1ce}
+#game #raven-atlas button.life-trial[hidden]{display:none!important}
+#guild-roads .gr-heading{display:block;min-width:0}
+#guild-roads .gr-rail{min-width:0}
+#guild-roads .gr-rail .gr-heading h2{font-size:clamp(23px,2.04vw,28px)}
+#game #guild-roads .gr-copy :is(h3,p){text-align:left}
+@media(min-width:1151px) and (max-width:1440px){
+ html[data-study] #game[data-scene=world] #study-trail:has(#trail-near:not([hidden])){left:calc(50% - 83px);max-width:calc(100vw - 452px)}
+ html[data-study] #game[data-scene=world] #study-trail:has(#trail-near:not([hidden])) button{padding-inline:10px}
+ html[data-study] #game[data-scene=world] #study-trail:has(#trail-near:not([hidden])) #trail-heading{min-width:0;overflow:hidden;text-overflow:ellipsis}
+}
+#game #study-trail #trail-yard{border-color:#8fc5c4;color:#c0f5ef;background:#1a4147}
+@media(max-height:705px),(max-width:1190px){
+ #guild-roads .gr-cabin{height:197px;padding-top:13px}
+ #guild-roads .gr-rail .gr-heading{padding-bottom:9px}
+ #guild-roads .gr-purpose{margin-top:8px;padding-top:8px}
+ #guild-roads .gr-purpose strong{font-size:16px}
+ #guild-roads .gr-copy{padding:10px 0}
+ #guild-roads .gr-copy .gr-object{width:75px;height:75px}
+ #guild-roads .gr-rail p{font-size:14px;line-height:1.36}
+ #guild-roads .gr-foot p{font-size:12px}
+ #guild-roads .gr-rail h3{font-size:21px}
+ #guild-roads .gr-rail .party-portrait{width:82px!important;height:82px!important}
+ #guild-roads .gr-deck{padding-top:11px;padding-bottom:14px}
+ #guild-roads .gr-tabs{margin-bottom:11px}
+}
+@media(max-width:1024px){
+ #game #guild-roads:is([data-view=yard],[data-view=tidebell])[open]{--rail:254px}
+ #guild-roads .gr-copy .gr-object{width:55px;height:55px}
+ #guild-roads .gr-rail h2{font-size:21px}
+ #guild-roads .gr-mark span{font-size:12px}
+ #guild-roads .gr-rail{padding:12px}
+ #guild-roads .gr-foot p{display:none}
+}
+@media(max-width:835px),(max-aspect-ratio:6/5){
+ #game #guild-roads:is([data-view=yard],[data-view=tidebell])[open]{--plate:min(98vw,99vh);display:block;overflow:auto;max-height:99vh}
+ #guild-roads .gr-rail{width:var(--plate);height:auto;border:none}
+ #guild-roads .gr-rail .gr-heading{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+ #guild-roads .gr-rail .gr-heading small{margin:0}
+ #guild-roads .gr-copy :is(.gr-object,.party-portrait){float:left;margin:0 13px 6px 0}
+ #guild-roads .gr-copy{display:flow-root}
+ #guild-roads .gr-foot{padding-top:8px}
+ #guild-roads .gr-mark span{font-size:11px;padding:4px}
+ #guild-roads .gr-posts,#guild-roads .gr-choices{grid-template-columns:1fr}
+ #guild-roads .gr-slots,#guild-roads .gr-members{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #guild-roads .gr-company .party-portrait{width:20vw!important;height:20vw!important;max-width:100px;max-height:100px}
+ #guild-roads .gr-intro{gap:10px;padding:10px 0}
+ #guild-roads .gr-intro .gr-object{width:53px;height:53px}
+ #guild-roads .gr-tabs{flex-wrap:wrap}
+ #guild-roads .gr-status{margin:0}
+}
+

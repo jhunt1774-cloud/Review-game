@@ -23,16 +23,19 @@ run(async({page,origin,assert,main,body,shot,download,upload,fs,path})=>{
   try{await input()}finally{if(!manual)await p.keyboard.up('Space')}
  };
  await p.goto(origin+'/classroom/quest-preview.html');await p.waitForSelector('#trail-walk');await p.waitForTimeout(500);
- await p.evaluate(()=>document.activeElement?.blur());await p.keyboard.press('Enter');
+ const clickFoe=()=>require('./roadmap-explore.cjs')(p,'m0');
+ await p.press('#trail-walk','Enter');await p.waitForSelector('#trail-tip');
+ assert.equal(await p.evaluate(()=>MouseNavigation.path.length),0);
+ await p.keyboard.press('Escape');await clickFoe();
  await p.waitForSelector('#trail-walk[data-moving=true]');
  await p.keyboard.press('Escape');await p.waitForSelector('#trail-walk[data-moving=false]');
  assert.equal(await p.evaluate(()=>MouseNavigation.path.length),0);
- await p.click('#trail-walk');await p.waitForSelector('#trail-walk[data-moving=true]');
+ await clickFoe();await p.waitForSelector('#trail-walk[data-moving=true]');
  const left=await p.locator('#walk-left').boundingBox();await p.mouse.move(left.x+10,left.y+10);
  await p.mouse.down();await p.waitForTimeout(100);await p.mouse.up();
  assert.equal(await p.evaluate(()=>MouseNavigation.path.length),0);
  await setup();
- await p.click('#trail-walk');
+ await clickFoe();
  let saved,damage=[],names=[];
  for(let i=0;i<8;i++){
   if(!await attack())break;
@@ -58,7 +61,7 @@ run(async({page,origin,assert,main,body,shot,download,upload,fs,path})=>{
  await p.click('#advance');await p.waitForSelector('#trail-walk');await p.waitForTimeout(800);
  await p.reload();await p.waitForSelector('#trail-walk');await p.waitForTimeout(850);
  await shot(p,'gate-resumed');
- assert.equal(await p.innerText('#trail-heading'),'2/4 \u00b7 Whispering Hollow');
+ assert.equal(await p.innerText('#trail-heading'),'Free Whispering Hollow');
  const back=await snapshot();assert(back.data.campaign.completed.includes('m0'));
  assert(!back.data.campaign.completed.includes('m1'));
  assert.equal(back.data.gold,victory.data.gold);

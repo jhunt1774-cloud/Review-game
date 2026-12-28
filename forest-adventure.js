@@ -171,7 +171,7 @@
    $('forest-quest-continue').onclick=()=>{delete $('forest-quest-start').dataset.confirm;this.pendingLesson=null;$('forest-quest-start').textContent='Play forest quest →';api.continue();};
    const panel=document.createElement('section');panel.id='forest-trail-board';panel.hidden=true;
    panel.setAttribute('aria-label','Forest quest route and preparations');
-   panel.innerHTML='<strong id="forest-trail-heading">The Emerald Heart</strong><div id="forest-route-steps"></div><p id="forest-preparations"></p><div class="forest-trail-actions"><button id="forest-follow">Follow gold trail</button><button id="forest-camp">Return to camp</button><button id="forest-return" hidden>Return to trail</button><button id="forest-canopy" hidden>Use Moonwell stair shortcut</button><button id="forest-recap" hidden>Quest recap</button></div><p class="forest-legend">◆ Gold: next goal · ✦ Blue: optional help · ✓ Green: completed</p>';
+   panel.innerHTML='<strong id="forest-trail-heading">The Emerald Heart</strong><div id="forest-route-steps"></div><p id="forest-preparations"></p><div class="forest-trail-actions"><button id="forest-follow">Ask for a clue</button><button id="forest-camp">Return to camp</button><button id="forest-return" hidden>Return to trail</button><button id="forest-canopy" hidden>Use Moonwell stair shortcut</button><button id="forest-recap" hidden>Quest recap</button></div><p class="forest-legend">◆ Gold: next goal · ✦ Blue: optional help · ✓ Green: completed</p>';
    $('world').append(panel);
    const health=document.createElement('div');health.id='forest-health';health.innerHTML='<span id="forest-health-text"></span><button id="forest-heal" type="button">Use a potion</button>';
    panel.insertBefore(health,$('forest-preparations'));$('forest-heal').onclick=()=>api.heal();
@@ -189,10 +189,10 @@
    preparations.innerHTML='<summary id="forest-optional-heading">Optional preparations</summary><p>Choose supplies OR a spirit blessing. Rescuing the ranger is a separate choice.</p><div id="forest-optional-buttons"></div>';
    panel.insertBefore(preparations,$('forest-preparations').nextSibling);
    const status=document.createElement('p');status.id='forest-route-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');panel.insertBefore(status,panel.querySelector('.forest-legend'));
-   $('forest-follow').onclick=()=>api.follow();
+   $('forest-follow').onclick=()=>{if(current)this.clue(this.next(current))};
    $('forest-camp').onclick=()=>api.camp();
    $('forest-return').onclick=()=>api.returnToTrail();
-   $('forest-canopy').onclick=()=>api.canopy();
+   $('forest-canopy').onclick=()=>{if(current?.forestQuest?.bossPrepared)api.canopy()};
    $('forest-recap').onclick=()=>api.recap();
    this.refreshTitle();
    window.addEventListener('load',()=>{
@@ -228,16 +228,38 @@
    if($('forest-quest-start').dataset.confirm)return;
    $('forest-quest-note').textContent=summary?(summary.complete?'Your forest is restored. Continue to explore or revisit your recap.':'Saved forest quest · '+summary.cleared+'/4 encounters cleared.')+(summary.lesson?' Practice: '+summary.lesson+'.':''):'10–15 minutes · Saves separately from the full campaign.';
   },
+  clue(id){
+   const hints={
+    m0:'The sentry is guarding an old stone arch.',
+    m1:'The hunter leaves deep claw marks on crumbling stone.',
+    m2:'A sentinel has stopped the village mail from getting across the river.',
+    m3:'The Guardian once sheltered the Heart beneath the oldest tree.',
+    'forest-ranger':'Listen for a voice among the tangled roots.',
+    'forest-spirit':'Spirits need clean, still water.',
+    'forest-supplies':'The rangers keep spare provisions in a pack.'
+   };
+   const text=hints[id];
+   if(!text)return;
+   const box=window.ForestFastPlay?.fast()?$('forest-tip'):$('forest-route-status');
+   if(!box)return;
+   const show=box.dataset.clue!==id;
+   box.dataset.clue=show?id:'';
+   box.textContent=show?text:'';
+   if(box.id==='forest-tip'){
+    box.hidden=!show;$('forest-next-stop').setAttribute('aria-expanded',String(show))
+   }
+  },
   nearby(offer) {
    if(!this.active(current))return;
-   const focused=this.optionalTarget(current),status=$('forest-route-status');
-   const text=offer?.forestFind?'Here: '+offer.name+' · Press E or choose Search.':focused?'Following the blue trail to '+focused.name+'.':'';
+   const status=$('forest-route-status');
+   if(status.dataset.clue)return;
+   const text=offer?.forestFind?'Press E to investigate '+offer.name+'.':'';
    if(status.textContent!==text)status.textContent=text;
   },
   prologue(s) {
    const active=this.active(s);
    $('prologue').querySelector('h1').textContent=active?'Wake the Emerald Heart':'The Last Light of Asterfall';
-   $('begin-chapter').textContent=active?'Enter the forest →':'Begin the Emerald Road →';
+   $('begin-chapter').textContent=active?'Follow the forest trail →':'Begin the Emerald Road →';
   },
   arrival(s) {
    const boss=this.active(s)&&s.encounter===3;
@@ -251,7 +273,7 @@
     const title=document.createElement('strong');title.textContent='Your party · '+health.percent+'% health · '+s.campaign.potions+' healing potions';box.append(title);
     const list=document.createElement('div');list.className='forest-health-roster';
     for(const hero of health.heroes){const row=document.createElement('span');row.textContent=hero.name+' · '+hero.hp+' / '+hero.max+' HP';row.dataset.hurt=String(hero.hp<hero.max);list.append(row);}box.append(list);
-    const note=document.createElement('p');note.textContent=health.hurt?'You can visit camp before starting. Your bridge victory and shortcut stay unlocked.':'Everyone is healthy. You can face the Guardian or visit camp to change equipment.';box.append(note);
+    const note=document.createElement('p');note.textContent=health.hurt?'You can visit camp before starting. Your bridge victory is saved.':'Everyone is healthy. You can face the Guardian or visit camp to change equipment.';box.append(note);
     $('arrival-narration').textContent='The ancient tree is bound in thorn roots. Awaken the Emerald Heart and let the forest breathe again.';
     $('arrival-danger').textContent=(q.ranger?'Ranger’s scouting: axe → hammer → fire as the Guardian changes phases. Start with 2 focus. ':'Watch for changing weaknesses and interrupt its charged attack. ')+(q.boon==='spirit'?'The freed spirit shields the first strike.':q.boon==='supplies'?'Your extra healing potions are ready in Items.':'You face the Guardian with your party’s own strength.');
    }
@@ -267,17 +289,15 @@
    details.hidden=!unlocked;
    if(unlocked&&this.preparationsCampaign!==c){details.open=!q.boon&&!q.ranger&&window.innerWidth>=1000;this.preparationsCampaign=c;}
    $('forest-optional-heading').textContent='Optional preparations · '+(Number(!!q.boon)+Number(q.ranger))+'/2 ready';
+   $('forest-route-status').dataset.clue='';$('forest-route-status').textContent='';
    const options=$('forest-optional-buttons');options.replaceChildren();
    for(const site of sites){
     const b=document.createElement('button'),done=c.completed.includes(site.id),available=this.available(c,site);
     b.type='button';b.dataset.site=site.id;b.dataset.done=String(done);b.disabled=!available;b.title=site.description;
     b.textContent=done?'✓ '+(site.id==='forest-ranger'?'Ranger rescued':site.id==='forest-supplies'?'Supplies packed':'Spirit freed'):!available?'— '+(site.id==='forest-spirit'?'Spirit blessing declined':'Supply cache declined'):site.id==='forest-supplies'?'Supplies · +2 potions':site.id==='forest-spirit'?'Spirit · shield first boss strike':'Rescue ranger · 2 boss focus + clues';
-    b.onclick=()=>{api.follow(site.id);details.open=false;$('forest-follow').focus();};options.append(b);
-    // Focus moves to the resume button after selection; consume Enter before its
-    // default activation can be redirected to that newly focused button.
-    b.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();if(!event.repeat)b.click();}};
+    b.onclick=()=>this.clue(site.id);options.append(b);
    }
-   $('forest-follow').textContent=optional?'Resume main trail':'Follow gold trail';
+   $('forest-follow').textContent='Ask for a clue';
    $('world-title').textContent=this.complete(c)?'Forest Path · Restored':'Forest Path · The Emerald Heart';
    $('progress').textContent='FOREST QUEST · '+steps.filter(id=>c.completed.includes(id)).length+' / 4 ENCOUNTERS';
    $('chapter-picker').disabled=true;
@@ -285,15 +305,15 @@
    for(const [i,id]of steps.entries()){
     const b=document.createElement('button'),done=c.completed.includes(id);b.type='button';
     b.textContent=(done?'✓ ':i+1+'. ')+(id==='m2'?'Bridge sentinel':id==='m3'?'Forest Guardian':node(id).name.replace('The ',''));
-    b.disabled=done||id!==next;b.dataset.current=String(id===next);b.setAttribute('aria-current',id===next?'step':'false');b.onclick=()=>api.follow();list.append(b);
+    b.disabled=done||id!==next;b.dataset.current=String(id===next);b.setAttribute('aria-current',id===next?'step':'false');b.onclick=()=>this.clue(id);list.append(b);
    }
    $('forest-trail-heading').textContent=this.complete(c)?'The forest is alive again':'Your next adventure';
    $('forest-preparations').textContent=(q.boon==='supplies'?'Supplies packed · +2 potions':q.boon==='spirit'?'Spirit blessing · first boss strike shielded':'Choose supplies or a spirit blessing')+' · '+(q.ranger?'Ranger rescued · boss starts with 2 focus':'Optional: rescue the ranger');
    $('forest-camp').disabled=!c.completed.includes('m1');$('forest-camp').title=c.completed.includes('m1')?'A cleared trail takes you straight to camp.':'Clear Whispering Hollow to unlock the camp shortcut.';
-   $('forest-return').hidden=!q.returnPoint;$('forest-canopy').hidden=!c.completed.includes('m2')||c.completed.includes('m3');
+   $('forest-return').hidden=!q.returnPoint;$('forest-canopy').hidden=!q.bossPrepared||!c.completed.includes('m2')||c.completed.includes('m3');
    $('forest-recap').hidden=!this.complete(c);$('forest-follow').hidden=this.complete(c);
    $('pack-summary').textContent=c.potions+' healing potions · '+c.runes+' forge runes · '+(q.ranger?'Guardian phases: axe → hammer → fire':'The ranger knows how to break the Guardian’s defenses.');
-   $('explore-tip').textContent=this.complete(c)?'The river runs clear. Visit camp or open your quest recap.':'Follow gold · Blue markers: optional help · E or Search to interact.';
+   $('explore-tip').textContent=this.complete(c)?'The river runs clear. Visit camp or open your quest recap.':'Choose a path or use the arrow keys. Press E to investigate nearby places.';
    this.partyStatus(s);
   },
   result(s) {
@@ -316,9 +336,8 @@
     for(const text of choices){const p=document.createElement('p');p.textContent=text;recap.append(p);}
     $('reward').append(recap);$('advance').textContent='Explore the restored forest →';
    } else if(s.phase==='victory'){
-    const next=node(this.next(c));
-    $('result-copy').textContent=s.encounter===2?'The sentinel yields. The bridge and Moonwell stair route reopen. Return to camp to prepare, or take the shortcut to the ancient tree.':s.encounter===0?'Mossgate is safe. Ahead: choose healing supplies or the spirit’s protection, then seek Whispering Hollow.':'Whispering Hollow is quiet. Your camp shortcut is open. A trapped ranger waits along the route to the bridge.';
-    $('advance').textContent=next?'Continue to '+(next.id==='m2'?'the bridge':next.name)+' →':'Return to forest →';
+    $('result-copy').textContent=s.encounter===2?'The sentinel yields. The Guardian still needs help.':s.encounter===0?'Mossgate is safe. A missing ranger may know how to free the Guardian.':'Whispering Hollow is quiet. The crossing guard has stopped the mail.';
+    $('advance').textContent='Return to the forest →';
    }
   }
  };
@@ -379,10 +398,11 @@
  const marker=ExplorationPolish.marker;
  ExplorationPolish.marker=function(c,n,at,done){
   const campaign=DungeonRules.campaign,target=campaign&&JourneyGuide.target(campaign),main=target?.id===n.id&&!n.forestFind;
+  if(!done&&(!campaign?.explorePosition||distance(campaign.explorePosition,n)>5))return;
   const questBattle=Q.active(campaign)&&steps.includes(n.id);
   if(!n.forestFind&&!main&&!questBattle)return marker.call(this,c,n,at,done);
   const unavailable=(n.forestFind||questBattle)&&Q.active(campaign)&&!Q.available(campaign,n)&&!done;
-  const label=done?'✓ '+n.name:unavailable?questBattle?'— '+n.name:campaign?.completed.includes('m0')?'— Choice closed':'Clear Mossgate first':(main?'◆ ':'✦ ')+n.name;
+  const label=done?'✓ '+n.name:unavailable?questBattle?'— '+n.name:campaign?.completed.includes('m0')?'— Choice closed':'Clear Mossgate first':n.name;
   c.save();c.font='bold 12px system-ui';c.textAlign='center';const w=c.measureText(label).width+20;
   c.fillStyle='#092a27ed';c.strokeStyle=done?'#97d5a1':unavailable?'#8b9690':main?'#ffe09a':'#8ee9ed';c.lineWidth=2;
   c.fillRect(at.x-w/2,at.y+8,w,25);c.strokeRect(at.x-w/2,at.y+8,w,25);c.fillStyle=c.strokeStyle;c.fillText(label,at.x,at.y+25);

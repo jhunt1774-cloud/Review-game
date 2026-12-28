@@ -27,7 +27,7 @@ run(async({page,origin,assert,shot})=>{
   for(const k of ['full','miss','basic'])assert.deepEqual(ember[k],[[0,0,0,0],[]]);
   await p.click('#audio-settings summary');await p.check('#review-mode');await p.selectOption('#defense-mode','assisted');
   await p.locator('#study-classic').setChecked(manual);
-  await p.click('#audio-settings summary');await p.click('#trail-walk');
+  await p.click('#audio-settings summary');await require('./roadmap-explore.cjs')(p,'m0');
   const rows=[];let missed;
   for(let n=0;n<=13;n++){
    await p.waitForFunction(()=>['#answers button:enabled','#hero-command-menu'].some(s=>document.querySelector(s)?.getClientRects().length),null,{timeout:20000});
@@ -43,7 +43,8 @@ run(async({page,origin,assert,shot})=>{
    if(n===13)assert.deepEqual(a.question,missed);
    const answer=a.question.correct;
    await p.locator('#answers button').nth(n===10?(answer+1)%4:answer).click();
-   await p.waitForSelector('#next-question',{timeout:18000});
+   await p.waitForSelector(n===10?'#ha-retry button':'#next-question',{timeout:18000});
+   if(n===10)assert(!await p.isVisible('#next-question'),'Only the retry choices should be active');
    const r=await p.evaluate(()=>{
     const s=ForestFastPlay.state;
     return {damage:113-s.enemyHp,streak:s.campaign.studyChain,runes:s.campaign.runes,due:s.studyRetry?.[0]?.due,extra:s.extraPractice||0,feedback:document.getElementById('feedback').textContent}
@@ -58,7 +59,11 @@ run(async({page,origin,assert,shot})=>{
    if(n===10){
     assert.equal(r.damage,0);
     await p.getByText('Try again',{exact:true}).click();
-    await p.locator('#ha-retry .ha-options button').nth(answer).click()
+    const first=await p.evaluate(()=>{const s=ForestFastPlay.state;return [s.qIndex,s.correct,s.wrong,s.xp,s.gold,s.campaign.runes]});
+    await p.keyboard.press(String(answer+1));
+    await p.waitForSelector('#next-question');
+    const after=await p.evaluate(()=>{const s=ForestFastPlay.state;return [s.qIndex,s.correct,s.wrong,s.xp,s.gold,s.campaign.runes]});
+    assert.deepEqual(after,first,'An immediate practice retry cannot record another answer')
    }
    if([4,9,10,13].includes(n))console.log('milestone',w,n,r.feedback.slice(0,70),r.damage,r.due);
    delete r.feedback;rows.push(r);

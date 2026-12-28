@@ -27,7 +27,7 @@ for(const s of specs){const id=s.id,p=k=>id+'-'+k,join=surfaces[s.chapter].point
 window.SideAdventures={specs,active:null,byNode,
  allowed(c,n){const info=byNode.get(n.id);if(!info)return false;const {spec:s,key}=info,p=k=>s.id+'-'+k;if(['entrance','exit'].includes(key))return true;if(c.completed.includes(n.id))return false;if(key==='boss'||key==='secret')return c.completed.includes(p('puzzle'));if(key==='cache')return c.completed.includes(p('guard'));return true;},
  interact(state,n,ui){const info=byNode.get(n.id),{spec:s,key}=info,c=state.campaign,p=k=>s.id+'-'+k;if(!this.allowed(c,n))return;
-  if(key==='entrance'){c.dungeon={id:s.id,returnPosition:{...c.explorePosition},returnLocation:c.location};c.location='entry';c.explorePosition={x:50,y:87,chapter:s.chapter};ui.world();ui.notice(s.name,'West: shelter and puzzle. East: guarded supplies. Vault: the sealed vault and hidden chest.');return;}
+  if(key==='entrance'){c.dungeon={id:s.id,returnPosition:{...c.explorePosition},returnLocation:c.location};c.location='entry';c.explorePosition={x:50,y:87,chapter:s.chapter};ui.world();ui.notice(s.name,'The way forward is sealed. Restore the mechanism to open the vault.');return;}
   if(key==='exit'){delete c.dungeon;c.location=p('entrance');const a=s.surfaceEntry,b=s.joinPoint,d=Math.hypot(b.x-a.x,b.y-a.y);c.explorePosition={x:a.x+(b.x-a.x)/d*3.7,y:a.y+(b.y-a.y)/d*3.7,chapter:s.chapter};ui.world();ui.notice('Back on the trail','Your discoveries and cleared encounters remain saved.');return;}
   if(key==='puzzle'){let picks=[],solved=false;const dialog=MineExpansion.modal(s.puzzle,s.clue,s.order.slice().reverse().map(symbol=>({label:symbol,act:()=>false})),state,ui);const buttons=dialog.panel.children;for(const b of buttons){if(!s.order.includes(b.textContent))continue;b.onclick=()=>{if(solved)return;picks.push(b.textContent);if(b.textContent!==s.order[picks.length-1]){picks=[];dialog.status.textContent='The mechanism resets. Read the clue and try again.';return;}dialog.status.textContent=picks.join(' → ');if(picks.length===3){solved=true;DungeonRules.reward(state,n.id,45+s.chapter*15,15,0,1,s.puzzle+' restored');ui.save();dialog.status.textContent='The inner vault opens. Step back to explore it.';}};}return;}
   if(key==='support'){MineExpansion.modal(s.support,'Choose one expedition benefit. Either choice also grants '+s.items[0]+'.',[{label:'Recover supplies · 2 potions and crafting materials',act:()=>{if(!DungeonRules.reward(state,n.id,40,10,2,0,s.items[0]))return false;c.progression.materials.ore+=3+s.chapter;c.progression.materials.essence+=2;ui.save();return true;}},{label:'Rest here · heal living heroes by 30%',act:()=>{if(!DungeonRules.reward(state,n.id,40,10,0,0,s.items[0]))return false;state.hp=state.hp.map((hp,i)=>hp>0?Math.min(RosterSystem.max(state,i),hp+Math.ceil(RosterSystem.max(state,i)*.3)):0);ui.save();return true;}}],state,ui);return;}
@@ -41,7 +41,7 @@ DungeonRules.allowed=function(c,n){return byNode.has(n.id)?SideAdventures.allowe
 DungeonRules.handles=function(n){return n.kind==='side-event'||handles.call(this,n);};
 DungeonRules.interact=function(s,n,ui){return byNode.has(n.id)?SideAdventures.interact(s,n,ui):interact.call(this,s,n,ui);};
 DungeonRules.validContext=c=>specs.some(s=>s.id===c.dungeon.id&&s.chapter===c.viewChapter)?!!c.dungeon.returnPosition&&Number.isFinite(c.dungeon.returnPosition.x)&&Number.isFinite(c.dungeon.returnPosition.y):valid(c);
-DungeonRules.decorate=function(c){const s=SideAdventures.active;if(!s)return decorate.call(this,c);document.getElementById('world-title').textContent=s.name+' · side expedition';document.getElementById('world-objective').textContent=c.completed.includes(s.id+'-boss')?'Vault cleared. Search any remaining terraces or return to the return trail.':'Explore both branches. Restore the mechanism to open the inner vault.';for(const id of ['chapter-picker','world-style','camp-rest'])document.getElementById(id).disabled=true;document.getElementById('explore-tip').textContent='Walk or click along the paths. The return trail returns to the main region.';};
+DungeonRules.decorate=function(c){const s=SideAdventures.active;if(!s)return decorate.call(this,c);document.getElementById('world-title').textContent=s.name+' · side expedition';document.getElementById('world-objective').textContent=c.completed.includes(s.id+'-boss')?'Vault cleared. Explore the terraces or return to the surface.':'Explore both branches. Restore the mechanism to open the inner vault.';for(const id of ['chapter-picker','world-style','camp-rest'])document.getElementById(id).disabled=true;document.getElementById('explore-tip').textContent='Select a landmark or press E when you’re near it.';};
 const open=RegionGates.open,gate=RegionGates.gate,remaining=RegionGates.remaining,safe=RegionGates.safePosition;
 RegionGates.open=(chapter,completed)=>SideAdventures.active?completed.includes(SideAdventures.active.id+'-puzzle'):open(chapter,completed);
 RegionGates.gate=chapter=>SideAdventures.active?{a:'gate-a',b:'gate-b',x:50,y:25.5,radius:4}:gate(chapter);
@@ -52,19 +52,111 @@ const scene=JourneyArt.resolve;JourneyArt.resolve=function(id,restored){const in
 const enemy=EnemyRoster.resolve;EnemyRoster.resolve=function(index,id){const info=byNode.get(id);return info&&['guard','boss'].includes(info.key)?{...EXPANDED_ENEMIES[info.spec.rigs[info.key==='boss'?1:0]],id:'battle-enemy'}:enemy.call(this,index,id);};
 const profile=TacticalRules.profile;TacticalRules.profile=function(index,id,hp,max){const info=byNode.get(id);return info&&['guard','boss'].includes(info.key)?{weak:info.spec.weak[info.key==='boss'?1:0],resist:null,name:info.spec.name,hint:'Read the attack cues and use the highlighted weapon weakness.',armor:false}:profile.call(this,index,id,hp,max);};
 })();
-// Repeat-the-signal locks share one accessible interaction across optional dungeons.
-(()=>{'use strict';
-window.SequenceLock={open(s,ui,{id,title,xp=45,gold=10,treasure='Gate mechanism restored',message='The gate opens. Continue exploring.'}){
- GameExploration.stop();let panel=document.getElementById('sequence-lock');if(!panel){panel=document.createElement('dialog');panel.id='sequence-lock';panel.className='crypt-puzzle sequence-lock';document.getElementById('game').append(panel);}panel.replaceChildren();
- const h=document.createElement('h2'),copy=document.createElement('p'),status=document.createElement('p'),row=document.createElement('div'),watch=document.createElement('button'),back=document.createElement('button');h.textContent=title;copy.textContent='Watch the four rune signals, then repeat them with the arrow keys or buttons. Wrong input resets the attempt. There is no time limit.';status.setAttribute('role','status');row.className='lock-runes';watch.textContent='Watch sequence';back.textContent='Step back';let epoch=0,ready=false,step=0,solved=false;
- const keys=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'],symbols=['↑','→','↓','←'];let seed=[...id].reduce((v,ch)=>v+ch.charCodeAt(0),0),order=Array.from({length:4},(_,i)=>(seed+i*i+i*3)%4);order[1]=(order[0]+1)%4;order[3]=(order[2]+2)%4;
- const buttons=keys.map((key,i)=>{const b=document.createElement('button');b.textContent=symbols[i];b.setAttribute('aria-label',['Up rune','Right rune','Down rune','Left rune'][i]);b.disabled=true;b.onclick=()=>input(i);row.append(b);return b;});
- function input(i){if(!ready||solved)return;if(i!==order[step]){ready=false;step=0;buttons.forEach(b=>b.disabled=true);watch.disabled=false;status.textContent='The lock resets. Watch again, then repeat the signals.';return;}step++;status.textContent=step+' / 4 pins released';if(step===4){solved=true;ready=false;buttons.forEach(b=>b.disabled=true);DungeonRules.reward(s,id,xp,gold,0,1,treasure);ui.save();status.textContent=message+' +'+xp+' XP · +'+gold+' gold · +1 forge rune';watch.disabled=true;}}
- const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));watch.onclick=async()=>{const token=++epoch;ready=false;step=0;watch.disabled=true;buttons.forEach(b=>b.disabled=true);status.textContent='Watch the glowing runes…';for(const i of order){if(token!==epoch||!panel.open)return;buttons[i].classList.add('lit');status.textContent='Signal: '+['Up','Right','Down','Left'][i];await pause(650);buttons[i].classList.remove('lit');await pause(220);}if(token!==epoch||!panel.open)return;ready=true;buttons.forEach(b=>b.disabled=false);status.textContent='Your turn · repeat the four signals';buttons[0].focus?.();};
- const close=()=>{epoch++;ready=false;panel.close();ui.world();};back.onclick=close;panel.oncancel=e=>{e.preventDefault();close();};panel.onkeydown=e=>{const i=keys.indexOf(e.key);if(i<0)return;e.preventDefault();e.stopPropagation();if(!e.repeat)input(i);};panel.append(h,copy,status,row,watch,back);status.textContent='Four rune pins hold the gate closed.';panel.showModal();
- }};
- DungeonRules.puzzle=function(s,ui){SequenceLock.open(s,ui,{id:'crypt-runes',title:'Rootbound rune lock',xp:40,treasure:'Three Lights awakened',message:'The sanctuary gate opens. A hidden western chamber is revealed.'});};
- MineExpansion.puzzle=function(s,ui){SequenceLock.open(s,ui,{id:'frostmine-lock',title:'Prism vault lock',xp:50,treasure:'Prism vault opened',message:'The inner vault opens. A hidden chamber appears in the west.'});};
+// Same four inputs in each area. Nothing here uses the question bank, the
+// combat timer, or the teacher's score. Saving only happens on completion.
+(()=>{
+ 'use strict';
+ const locks={
+  'crypt-runes':{
+   title:'Three Lights rune lock',order:[0,1,2,0],
+   clue:'Wake the three lamps. Begin with the highest one. Make two quarter turns clockwise, then return to the first lamp.',
+   tip:'A quarter turn moves one position around a clock.',
+   open:'The roots part. The sanctuary opens and a distant latch clicks.'
+  },
+  'amber-hollow-puzzle':{
+   title:'The apiary sluice',order:[2,3,1,2],
+   clue:'Carry water to the hives. Begin and end where rain falls. Water both banks in between, sunset before sunrise.',
+   tip:'The sun sets in the west and rises in the east.',
+   open:'Water reaches the hives. The path to the Amberwood Keeper is open.'
+  },
+  'frostmine-lock':{
+   title:'Prism vault lock',order:[1,2,3,1],
+   clue:'Guide the beam to the miners. Start at sunrise. Dip toward the ground, then visit sunset. Finish opposite sunset.',
+   tip:'Think of a day on a map. East is where the sun rises.',
+   open:'The inner vault opens. A lock clicks in the distance. Watch for the Colossus.'
+  },
+  'clockwork-garden-puzzle':{
+   title:'The dormant engine',order:[0,1,2,3],
+   clue:'Restart the engine. Begin at twelve on a clock face. Advance three hours at a time, without repeating a mark.',
+   tip:'A clock hand turns full circle in twelve hours.',
+   open:'The gears turn again. The path to the Glasswarden is open.'
+  },
+  'lantern-grotto-puzzle':{
+   title:'The tide clock',order:[3,0,1,3],
+   clue:'Warn the fleet. Flash toward sunset, then the North Star. Flash across the sky from your first light, then back to the first.',
+   tip:'North is at the top. The rising and setting sun are on opposite horizons.',
+   open:'The tide clock is running. The way to the Tidewarden is open.'
+  }
+ };
+ for(const node of FOREST_NODES){
+  if(node.kind==='puzzle'&&locks[node.id])node.name=locks[node.id].title
+ }
+ const keys=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'];
+ const symbols=['↑','→','↓','←'],directions=['Up','Right','Down','Left'];
+ const make=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;return el};
+ window.SequenceLock={
+  title:id=>locks[id]?.title,
+  open(s,ui,{id,title,xp=45,gold=10,treasure='Gate mechanism restored',message='The gate opens. Continue exploring.'}){
+   GameExploration.stop();
+   let panel=document.getElementById('sequence-lock');
+   if(!panel){
+    panel=make('dialog','');panel.id='sequence-lock';panel.className='crypt-puzzle sequence-lock';
+    panel.setAttribute('aria-labelledby','lock-title');panel.setAttribute('aria-describedby','lock-copy');
+    document.getElementById('game').append(panel)
+   }
+   panel.replaceChildren();
+   const lock=locks[id],order=lock.order;
+   const h=make('h2',lock?.title||title);h.id='lock-title';
+   const copy=make('p',lock.clue);copy.id='lock-copy';
+   const help=make('p',lock.tip);help.id='lock-tip';help.hidden=true;
+   const status=make('p','');status.setAttribute('role','status');status.setAttribute('aria-atomic','true');
+   const row=make('div','');row.className='lock-runes';row.setAttribute('role','group');
+   row.setAttribute('aria-label','Choose four directions with the buttons or arrow keys');
+   const hint=make('button','Clue'),undo=make('button','Undo'),back=make('button','Step back');
+   hint.setAttribute('aria-controls',help.id);hint.setAttribute('aria-expanded','false');
+   hint.onclick=()=>{help.hidden=!help.hidden;hint.setAttribute('aria-expanded',String(!help.hidden))};
+   let solved=false;
+   const picked=[];
+   const buttons=symbols.map((symbol,i)=>{
+    const b=make('button',symbol);b.setAttribute('aria-label',directions[i]+' rune');
+    b.setAttribute('aria-keyshortcuts',keys[i]);b.onclick=()=>input(i);row.append(b);return b
+   });
+   function describe(){
+    undo.disabled=!picked.length;
+    status.textContent=picked.length?'Your marks  ·  '+picked.map(i=>directions[i]).join('  ·  '):'Choose four directions. Use the buttons or arrow keys.'
+   }
+   function input(i){
+    if(solved||!panel.open)return;
+    picked.push(i);describe();
+    if(picked.length<order.length)return;
+    // Judge the whole attempt. No individual key reveals a correct prefix.
+    if(picked.some((v,j)=>v!==order[j])){
+     status.textContent=picked.map(v=>symbols[v]).join('  ')+'  ·  Still locked. Try a new set of four.';
+     picked.length=0;undo.disabled=true;return
+    }
+    solved=true;buttons.forEach(b=>b.disabled=true);
+    const paid=DungeonRules.reward(s,id,xp,gold,0,1,treasure);
+    if(paid)ui.save();
+    status.textContent=lock.open+(paid?' +'+xp+' XP · +'+gold+' gold · +1 forge rune':'');
+    help.hidden=hint.hidden=undo.hidden=true;back.textContent='Continue';back.focus()
+   }
+   undo.onclick=()=>{if(!solved){picked.pop();describe()}};
+   const close=()=>{panel.close();ui.world()};
+   back.onclick=close;panel.oncancel=e=>{e.preventDefault();close()};
+   panel.onkeydown=e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    const i=keys.indexOf(e.key);
+    if(i<0&&e.key!=='Backspace')return;
+    e.preventDefault();e.stopPropagation();
+    if(e.repeat||solved)return;
+    if(i<0)undo.click();else input(i)
+   };
+   describe();
+   panel.append(h,copy,help,status,row,hint,undo,back);panel.showModal()
+  }
+ };
+ DungeonRules.puzzle=function(s,ui){SequenceLock.open(s,ui,{id:'crypt-runes',title:'Rootbound rune lock',xp:40,treasure:'Three Lights awakened',message:'The sanctuary gate opens. Stone shifts and a hidden chamber opens.'});};
+ MineExpansion.puzzle=function(s,ui){SequenceLock.open(s,ui,{id:'frostmine-lock',title:'Prism vault lock',xp:50,treasure:'Prism vault opened',message:'The inner vault opens. A crack in the rock opens into a passage.'});};
  const interact=SideAdventures.interact;SideAdventures.interact=function(s,n,ui){if(n.kind==='puzzle'&&this.active){const area=this.active;return SequenceLock.open(s,ui,{id:n.id,title:area.puzzle,xp:45+area.chapter*15,gold:15,treasure:area.puzzle+' restored',message:'The inner vault gate opens.'});}return interact.call(this,s,n,ui);};
  const close=DungeonRules.closePuzzle;DungeonRules.closePuzzle=function(){close.call(this);const p=document.getElementById('sequence-lock');if(p?.open)p.close();};
 })();

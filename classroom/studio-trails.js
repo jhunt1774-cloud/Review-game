@@ -71,11 +71,24 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
  // The long road shares the quest's live party and save. Practice stays disposable.
  const road=['village','mountain','dungeon','ruins','interior'];
  const signs={
-  village:['Ask the miller for the pass key','Read the south signpost','Climb the mill road'],
-  mountain:['Find the cairn at the switchback','Read the frost seal','Enter the raven vault'],
-  dungeon:['Wake the western raven','Wake the eastern raven','Take the north stairs'],
-  ruins:['Align the sun dial','Recover the fallen lens','Follow the lanterns'],
-  interior:['Find the star chart','Read the healing rite','Return to the gorge']
+  village:['Find the miller’s key','Unlock the mountain road','Reach Frostglass Pass'],
+  mountain:['Recover the raven mark','Break the frost seal','Reach Twin Ravens'],
+  dungeon:['Wake a stone raven','Wake its twin','Reach Autumn Orrery'],
+  ruins:['Decipher the shadow','Recover the fallen lens','Reach the archive'],
+  interior:['Decode the missing stars','Recover the healing rite','Return to the gorge']
+ };
+ const observations={
+  village:['“I keep spare keys in empty grain barrels.” — The miller','This little key was made for a hidden panel. Look for the family crest.','Snowmelt trickles down from the pass.'],
+  mountain:['Someone left a trail of stones. Most lie flat, but a few are stacked by hand.','The mark on your palm grows warm near enchanted ice.','The ravens once guarded a way through the mountains.'],
+  dungeon:['The charm hums when it touches carved stone.','The birds were set apart to watch over the whole vault.','Autumn light filters through the cracks overhead.'],
+  ruins:['The old astronomers measured time without clocks.','A broken piece of glass would still catch the sun.','A warm glow is a sign that someone is still reading.'],
+  interior:['Only a map of the night sky could reveal which stars are gone.','Most of the volumes are shut. Someone was interrupted in the middle of a page.','Look for the way out used by the archivists.']
+ };
+ const blockedBy={
+  village:'A tiny lock seals a panel in the wood.',
+  mountain:'There’s an empty impression in the ice, shaped like a bird.',
+  ruins:'The glass is trapped under a bronze clasp with a sun on it.',
+  interior:'The writing is incomplete. Little points of light fill the gaps.'
  };
  let quest=null,commit=null,trip=null,walking=false,history=[],lastWrite=0,view=null;
  let ambush,detour=false,leaving=false,returning=false;
@@ -87,14 +100,14 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   detour=true;keys.clear();dirty=true;reward.hidden=true;
   const goal=TwinVault.won(quest)?TwinVault.chest:TwinVault.approach;
   path=roadRoute(goal);
-  info.textContent=TwinVault.won(quest)?'Use the iron key at the eastern chest':'Approaching the Thornsentinel';
+  info.textContent=TwinVault.won(quest)?'Try the keeper’s key':'Approaching the Thornsentinel';
  }
  vaultAction.onclick=visitVault;
  function vaultStep(){
   const won=TwinVault.won(quest);
-  vaultAction.hidden=!!trip.charm;
+  vaultAction.hidden=!!trip.charm||distance(position,won?TwinVault.chest:TwinVault.approach)>4;
   vaultAction.textContent=won?'Unlock charm chest':'Challenge keeper';
-  if(trip.charm||(!detour&&!window.TrailStudy)||distance(position,won?TwinVault.chest:TwinVault.approach)>1.7)return false;
+  if(trip.charm||(!detour&&won)||distance(position,won?TwinVault.chest:TwinVault.approach)>1.7)return false;
   detour=false;path=[];
   if(!won){
    const start=ambush;
@@ -116,6 +129,30 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
  document.querySelector('#map-viewport').append(launch);
  guide.id='road-guide';guide.hidden=true;panel.querySelector('.trail-title strong').after(guide);
  const actors=[];
+ function refreshActors(){
+  for(const [role,cfg] of MapWalkers.configs.slice(0,4).entries()){
+   if(actors[role]?.getAttribute('src')===cfg.image)continue;
+   const im=actors[role]=new Image();im.onload=()=>dirty=true;im.src=cfg.image
+  }
+  dirty=true
+ }
+ // The little wharf is painted into Alderwick. Branch before the wheel
+ // and preserve the main journey, including its exact position and clues.
+ const landing={x:22.5,y:33.25};
+ let toYard=false;
+ function yardReady(){
+  return !!(window.GuildRoads&&trip&&ready&&panel.open&&name==='village'&&quiz.hidden&&
+   !journal.open&&GuildRoads.available(quest))
+ }
+ function yard(){
+  if(!yardReady())return;
+  path=[];keys.clear();reward.hidden=true;searching=false;dirty=true;
+  if(distance(position,landing)<1.35){
+   toYard=false;checkpoint();GuildRoads.fromMill();return
+  }
+  path=roadRoute(landing);toYard=path.length>0;
+  if(!toYard)info.textContent='Follow the waterfront toward the waterwheel.'
+ }
  const exit=panel.querySelector('#trail-return');
  const chapter=document.documentElement.hasAttribute('data-raven-road');
  const caches={
@@ -130,14 +167,15 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
  cache.innerHTML='<img src="assets/map-painted-chest-closed.webp" alt="Search the traveller’s chest">';
  if(chapter)panel.append(cache);
  cache.onclick=()=>{
-  if(!stash||!ready||!quiz.hidden||!trip)return;
+  if(!stash||!ready||!quiz.hidden||!trip||trip.finds?.includes(name))return;
+  chosenStop='';
   keys.clear();reward.hidden=true;searching=true;path=roadRoute(stash);dirty=true;
  };
  const clues={
-  village:'Search the lane south of the mill, past the orchard.',
-  mountain:'Look near the watchtower before crossing the bridge.',
-  ruins:'Follow the lower terrace toward the blue pool.',
-  interior:'Look in the southeast reading nook.'
+  village:'The traveller’s letter smells of apples.',
+  mountain:'The watch once hid supplies from snowstorms.',
+  ruins:'There are flecks of blue glaze on the last coin.',
+  interior:'A reader left a bookmark made of hammered brass.'
  };
  // Personal games and assignments walk the same road. Only a linked
  // classroom session contributes answers to its teacher report.
@@ -178,8 +216,8 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   cache.hidden=true;
   if(!stash||trip.finds?.includes(name)||!quiz.hidden)return;
   const {ox,oy,vw,vh}=view,x=(stash.x*18-ox)/vw,y=(stash.y*12-oy)/vh;
-  if((searching||window.TrailStudy&&ready&&!locked()&&!path.length)&&distance(position,stash)<2.6){chestQuestion();return}
-  if(distance(position,stash)>15)return;
+  if(searching&&distance(position,stash)<2.6){chestQuestion();return}
+  if(distance(position,stash)>10)return;
   if(x<.045||x>.955||y<.14||y>.96)return;
   cache.style.left=(canvas.offsetLeft+x*canvas.clientWidth)+'px';
   cache.style.top=(canvas.offsetTop+y*canvas.clientHeight)+'px';
@@ -195,18 +233,18 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
    if(!trip||!ready||!quiz.hidden)return;
    searching=false;keys.clear();path=[];dirty=true;
    const goals=[
-    ['Alderwick Mill','Find the miller’s key and the route north.'],
-    ['Frostglass Pass','Read the cairn and release the frost seal.'],
-    ['Twin Ravens','Defeat the keeper, claim the charm and wake both ravens.'],
+    ['Alderwick Mill','Unlock the mountain road.'],
+    ['Frostglass Pass','Break the frost seal.'],
+    ['Twin Ravens','Awaken the vault.'],
     ['Autumn Orrery','Recover the lens that reveals hidden writing.'],
     ['Moonlit Archive','Read the healing rite and take a potion back to the gorge.']
    ];
-   journal.innerHTML='<small>THE EMERALD HEART &nbsp; / &nbsp; MILL ROAD</small><h2 id="raven-heading">The Secret of the Twin Ravens</h2><p>“The river stopped the night the Heart broke. My brother took the north road to find the healing rite. Only his key came back.” <em>— The miller</em></p><ol></ol><p id="raven-next"></p><button>Back to the trail</button>';
+   journal.innerHTML='<small>THE EMERALD HEART &nbsp; / &nbsp; MILL ROAD</small><h2 id="raven-heading">The Secret of the Twin Ravens</h2><p>“The river stopped the night the Heart broke. My brother went into the mountains to find the healing rite. Only his key came back.” <em>— The miller</em></p><ol></ol><p id="raven-next"></p><button>Back to the trail</button>';
    goals.forEach(([title,task],i)=>{
     const key=road[i],finished=maps[key].encounters.every(id=>done.has(key+':'+id))&&(i!==2||trip.charm);
     const li=document.createElement('li');
     li.dataset.state=finished?'done':key===name?'current':'later';
-    li.innerHTML='<b>'+(finished?'✓ ':key===name?'◆ ':'◇ ')+title+'</b> '+task;
+    li.innerHTML='<b>'+(finished?'✓ ':key===name?'◆ ':'◇ ')+((visited.has(key)||finished||key===name)?title+'</b> '+task:'Undiscovered</b>');
     journal.querySelector('ol').append(li);
    });
    const notes=document.createElement('details');
@@ -217,7 +255,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
    }
    journal.querySelector('ol').after(notes);
    if(stash&&!trip.finds?.includes(name)){
-    const tip=document.createElement('p');tip.textContent='Treasure hint · '+clues[name];notes.before(tip);
+    const tip=document.createElement('p');tip.textContent='Rumour · '+clues[name];notes.append(tip);
    }
    journal.querySelector('#raven-next').textContent=(trip.charm?'Root whisper charm recovered · ':'')+'Next — '+objective();
    journal.querySelector('button').onclick=()=>journal.close();
@@ -229,16 +267,14 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   };
  }
  function objective(){
-  if(locked())return TwinVault.won(quest)?'Open the keeper’s chest':'Defeat the Thornsentinel';
+  if(locked())return TwinVault.won(quest)?'Recover the raven charm':'Defeat the Thornsentinel';
+  if(inVault()&&stage()!=='exit')return signs.dungeon[Number(map.encounters.some(id=>done.has(name+':'+id)))];
   return signs[name][stage()==='well'?0:stage()==='guard'?1:2];
  }
- function follow(){
-  if(locked())return visitVault();
-  if(stage()==='exit'){
-   leaving=true;
-   if(distance(position,point('exit'))<1.45){const next=road[road.indexOf(name)+1];if(next)load(next,'entry');else complete();return}
-  }
-  detour=false;go(stage());
+ function leaveByExit(){
+  if(locked()||stage()!=='exit'||distance(position,point('exit'))>=1.45)return;
+  const next=road[road.indexOf(name)+1];
+  if(next)load(next,'entry');else complete()
  }
  const stage=()=>map.encounters.find(id=>!done.has(name+':'+id))||'exit';
  // Each discovery advances the same healing quest. Rewards are derived from
@@ -249,58 +285,58 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   [1,'The cairn','The stones are warm under the snow. Look for the mark of the ravens.','Raven mark uncovered'],
   [3,'The frost seal','That mark matches the ice on the vault door. Help me lift the seal.','Vault opened'],
   [0,'The western raven','There’s a silver feather in its beak. Let’s wake it gently.','First feather recovered'],
-  [2,'The eastern raven','The feathers fit together. I can see sunlight through the north wall.','Hidden stair revealed'],
-  [1,'The sundial','The shadows point south. Turn the dial with me.','Lens location revealed'],
-  [2,'The fallen lens','Hold the lens toward the lanterns. There’s a doorway in the light.','Archive unlocked'],
+  [2,'The eastern raven','A feather gleams under its wing.','Hidden stair revealed'],
+  [1,'The sundial','The shadow is fixed. Turn the dial with me.','Sundial aligned'],
+  [2,'The fallen lens','The lanterns are shining through the lens. The archive must be close.','Archive unlocked'],
   [3,'The star chart','The missing stars are hidden in the ink. Let’s try the lens.','Healing verse decoded'],
   [3,'The healing rite','One last line. Read it with me and we can brew a potion for the Guardian fight.','Healing potion ready']
  ];
  const beacon=document.createElement('button'),reward=document.createElement('aside');
  beacon.id='road-beacon';beacon.hidden=true;beacon.type='button';
- beacon.onclick=follow;
  reward.id='road-reward';reward.hidden=true;reward.setAttribute('role','status');
  panel.append(beacon,reward);
- let bearingCache;
- // The same Walk / Stop button controls either navigation system, never both.
+ // Only a chosen feature can open a lock. Passing one on the way to
+ // another site, or resuming beside it, leaves the choice with the party.
+ let chosenStop='';
+ function nearbyStop(){
+  if(!trip||!ready||!quiz.hidden||journal.open||panel.inert)return '';
+  if(locked())return !vaultAction.hidden?'vault':'';
+  if(!cache.hidden&&stash&&distance(position,stash)<4)return 'cache';
+  return map.encounters.find(id=>!done.has(name+':'+id)&&distance(position,point(id))<4.5)||''
+ }
+ function investigate(id){
+  chosenStop='';keys.clear();path=[];dirty=true;
+  if(id!==stage()&&!inVault()){window.TrailStudy?.notify(blockedBy[name]);return}
+  ask(id)
+ }
  const roadControls={
   get moving(){return path.length>0},
-  toggle(){
+  get nearYard(){return name==='village'&&distance(position,landing)<5},
+  get action(){
+   const id=nearbyStop();
+   if(id==='vault')return vaultAction.textContent;
+   if(id==='cache')return 'Open traveller’s chest';
+   return id?studyStops[name][id==='well'?0:1][1]:''
+  },
+  use(){
+   const id=nearbyStop();
+   if(!id||path.length)return;
+   if(id==='vault'){visitVault();return}
+   if(id==='cache'){cache.click();return}
+   if(distance(position,point(id))<2.8)investigate(id);
+   else{go(id);chosenStop=id}
+  },
+  stop(){
    if(!trip||!panel.open||!ready||!quiz.hidden||journal.open||panel.inert||document.querySelector('#raven-atlas[open],#lesson-summary[open]'))return;
-   if(!path.length){follow();if(!path.length)window.TrailStudy?.notify('No clear route. Try moving toward the path.');return}
-   path=[];keys.clear();dirty=true;detour=false;searching=false;
+   path=[];keys.clear();dirty=true;detour=searching=toYard=false;chosenStop='';
    checkpoint()
   }
  };
- function pointToGoal(slots=[]){
-  if(window.TrailStudy&&trip){
-   beacon.hidden=true;
-   const goal=locked()?(TwinVault.won(quest)?TwinVault.chest:TwinVault.approach):point(stage());
-   const key=name+':'+goal.x+':'+goal.y;
-   if(!bearingCache||bearingCache.key!==key||distance(position,bearingCache.from)>1.5){
-    bearingCache={key,from:{...position},path:roadRoute(goal)}
-   }
-   let aim;
-   for(const p of bearingCache.path){
-    if(distance(position,p)<.3)continue;
-    if(!world.stepClear(position,p))break;
-    aim=p;if(distance(position,p)>4)break
-   }
-   if(!aim&&world.stepClear(position,goal))aim=goal;
-   const screen=p=>({x:canvas.offsetLeft+(p.x*18-view.ox)*canvas.clientWidth/view.vw,y:canvas.offsetTop+(p.y*12-view.oy)*canvas.clientHeight/view.vh});
-   window.TrailStudy.roadGuide(panel,(road.indexOf(name)+1)+'/5 · '+(stage()==='exit'&&!locked()?'Walk through to '+roadLabel(road.indexOf(name)+1):objective()),screen(position),aim&&distance(position,goal)>1.6?screen(aim):null,slots.slice(0,4).filter(f=>f.alpha).map(f=>({...screen(f.p),size:(name==='interior'?140:65)*canvas.clientHeight/view.vh})),roadControls);
-   return
-  }
-  if(locked()||chapter&&(!reward.hidden||!cache.hidden)){beacon.hidden=true;return}
-  const {ox,oy,vw,vh}=view,p=point(stage());
-  const dx=(p.x*18-ox)/vw-.5,dy=(p.y*12-oy)/vh-.5;
-  const scale=Math.min(.445/Math.abs(dx),.39/Math.abs(dy));
-  beacon.hidden=scale>=1||!quiz.hidden;
-  if(beacon.hidden)return;
-  const description=signs[name][stage()==='well'?0:stage()==='guard'?1:2];
-  beacon.title=description;beacon.setAttribute('aria-label','Walk to objective. '+description);
-  beacon.style.left=(50+100*dx*scale)+'%';
-  beacon.style.top=(canvas.offsetTop+canvas.clientHeight*(.5+dy*scale))+'px';
-  beacon.style.setProperty('--bearing',Math.atan2(dy*vh,dx*vw)+'rad');
+ function roadGuide(){
+  if(!window.TrailStudy||!trip)return;
+  const clue=locked()?(TwinVault.won(quest)?'A keeper would guard something worth locking up.':'The stone birds are silent while the keeper stands watch.'):
+   observations[name][stage()==='exit'?2:map.encounters.some(id=>done.has(name+':'+id))?1:0];
+  window.TrailStudy.roadGuide(panel,'Mill Road '+(road.indexOf(name)+1)+'/5 · '+objective(),clue,roadControls)
  }
  function presentStop(offset,q){
   const [role,title,line]=discoveries[offset],header=document.createElement('header');
@@ -310,17 +346,17 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   who.textContent=(HEROES[role]?.name||ForestHeroes.profiles[role].name)+' · '+title;
   const clues=[
    'A key under the wheel. The tag bears the miller’s family crest.',
-   'His key fits this post. Someone carved two ravens on the north road.',
+   'His key fits this post. Someone carved two ravens in the stone.',
    'Blue threads caught in the stones. He made it this far.',
    'The ice bears his handprint. Help me finish the spell he started.',
    'The charm fits beneath this raven’s wing. Hear it calling?',
-   'Its twin answers. The miller’s brother left tracks on the stairs.',
+   'Its twin answers. A door opens somewhere in the vault.',
    'He marked the dial at noon. Look where the shadow falls.',
    'Through this lens I can see a door behind the lanterns.',
    'His handwriting! The lens reveals a second message between the stars.',
    'He is safe at the gorge. He sent the rite to heal the river. Help me read it.'
   ];
-  lineText.textContent=chapter?clues[offset]:line;copy.append(who,lineText);header.append(copy);
+  lineText.textContent=chapter?clues[inVault()?done.has('dungeon:well')||done.has('dungeon:guard')?5:4:offset]:line;copy.append(who,lineText);header.append(copy);
   const question=document.createElement('p');
   question.textContent=q.text;
   quiz.append(header,question);quiz.scrollTop=0;
@@ -329,8 +365,8 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
  }
  function award(offset,q){
   const earned=document.createElement('strong'),why=document.createElement('span');
-  earned.textContent='✓ '+discoveries[offset][3];
-  why.textContent=q.explanation||'The next stop is marked in gold.';
+  earned.textContent='✓ '+discoveries[inVault()?cleared()?5:4:offset][3];
+  why.textContent=q.explanation||'Your journal records what you found.';
   reward.replaceChildren(earned,why);reward.hidden=false;reward.scrollTop=0;
   guide.hidden=false;guide.focus({preventScroll:true});
  }
@@ -339,7 +375,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   if(!trip)return;
   const n=road.indexOf(name),step=stage();
   panel.querySelector('strong').textContent=(n+1)+' / 5';
-  guide.textContent='Follow road';
+  guide.textContent='Journal';
   if(chapter){
    guide.hidden=locked();book.disabled=false;
    info.textContent=objective();
@@ -352,17 +388,25 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
  }
  function go(id){
   if(!ready||!quiz.hidden)return;
-  reward.hidden=true;keys.clear();dirty=true;searching=false;path=roadRoute(point(id));
+  reward.hidden=true;keys.clear();dirty=true;searching=false;toYard=false;path=roadRoute(point(id));
   if(!path.length&&distance(position,point(id))>3)info.textContent='No clear path. Try the main road.';
  }
- guide.onclick=follow;
+ guide.onclick=()=>book.click();
+ // Resuming an assignment should preserve the student's unfinished answer.
+ // Standing near a fresh landmark must still wait for deliberate interaction.
+ function resumeReview(){
+  if(!window.ClassJourney?.onRoad||!quiz.hidden)return;
+  const review=ClassJourney.pendingReview?.(quest);
+  if(!review)return;
+  const stop=map.encounters.find(id=>review.stop===name+':'+id);
+  if(stop&&!done.has(review.stop)&&distance(position,point(stop))<3)ask(stop);
+  else if(review.stop===name+':chest'&&stash&&!trip.finds?.includes(name)&&distance(position,stash)<3)chestQuestion()
+ }
  function resumeRoad(){
   const q=quest.campaign.forestQuest;
   trip=q.road??={area:'village',seen:[],done:[]};
   if(!road.includes(trip.area))trip.area='village';
-  for(const cfg of MapWalkers.configs.slice(actors.length,4)){
-   const im=new Image();im.onload=()=>dirty=true;im.src=cfg.image;actors.push(im);
-  }
+  refreshActors();
   panel.classList.add('journey');guide.hidden=false;book.hidden=false;
   start(trip.area);
   exit.textContent='Back to gorge';
@@ -373,7 +417,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   trip.completed=true;quest.campaign.potions++;
   if(chapter)document.querySelector('#explore-tip').textContent='The miller’s brother left a note in the rite. “The Guardian knows who broke the Heart.”  +1 potion · Seek the Guardian.';
   else
-  document.querySelector('#explore-tip').textContent='Healing rite complete \u00b7 +1 potion \u00b7 Follow the trail to the Guardian';
+  document.querySelector('#explore-tip').textContent='Healing rite complete \u00b7 +1 potion \u00b7 Free the Forest Guardian';
   closeTrip();
  }
  function sync(){
@@ -383,6 +427,9 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   launch.textContent=walking?'Cancel walk':c?.forestQuest?.road?'Resume mill road':'Mill road · optional';
  }
  window.MillRoad={
+  yardReady,yard,refreshParty:refreshActors,
+  restoreYard(){if(quest?.campaign.forestQuest?.road?.onRoad&&!panel.open)resumeRoad()},
+  landing:{x:1391/15.36,y:369/10.24},
   enterTrail(){if(!launch.hidden&&!panel.open){walking=false;MouseNavigation.clear();resumeRoad()}},
   revisit(area){
    const r=quest?.campaign?.forestQuest?.road;
@@ -399,13 +446,13 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   },
   tick(p){
    if(!walking)return;
-   if(distance(p,{x:1244/15.36,y:472/10.24})<1.6){
+   if(distance(p,OpenPaintedMaps.layout.shortcut)<1.6){
     walking=false;MouseNavigation.clear();sync();resumeRoad();
    }else if(!MouseNavigation.path.length){walking=false;sync()}
   }
  };
  launch.onclick=()=>{
-  if(launch.hidden||panel.open)return;
+  if(launch.hidden||panel.open||window.TrailStudy)return;
   if(walking){MouseNavigation.clear();walking=false;sync();return}
   const c=quest.campaign,graph=MapRoutes.graphs[0],p=c.explorePosition||graph.points.get(c.location)||graph.points.get('entry');
   MouseNavigation.path=ForestWorld.route(p,OpenPaintedMaps.layout.shortcut,false)||[];
@@ -503,41 +550,153 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   party=slots;
   return slots;
  }
-// Coordinates are the walkable sill, shared by drawing and picking.
- function doorway(c,x,y,label,mode='open',scale=1){
-  const shut=mode==='locked',back=mode==='back',light=shut?'#caa28a':back?'#9ce6e7':'#ffdc80';
-  c.save();c.translate(x,y);c.scale(scale,scale);c.lineJoin='round';
-  function stone(path,color,edge='#202c28'){
-   c.fillStyle=color;c.fill(path);c.strokeStyle=edge;c.lineWidth=1.5;c.stroke(path)
+ // Painted props are anchored by their feet. Drawing a landmark never
+ // changes its walking target. Cache the type and feathered ground for labels
+ // once at 2x, not per frame (including on software-rendered Chromebooks).
+ const trailArt=window.TrailArt=(()=>{
+  const sheets={},labels=new Map();
+  const cells={
+   sign:[0,0],light:[0,1],chain:[0,2],boat:[0,3],
+   courier:[0,4],stride:[0,5],step:[0,6],reach:[0,7],
+   key:[1,0],cairn:[1,1],seal:[1,2],raven:[1,3],dial:[1,4],lens:[1,5],chart:[1,6],book:[1,7],
+   miner:[1,8],scout:[1,9],thorns:[1,10],stones:[1,11],
+   span:[2,0],stairs:[2,1],jetty:[2,2],garland:[2,3],
+   smith:[3,0],orders:[3,1],supper:[3,2],water:[3,3],letters:[3,4],flour:[3,5],garden:[3,6],post:[3,7],
+   rowan:[4,0],bench:[4,1],support:[4,2],workshop:[4,3],
+   oak:[4,4],wagon:[4,5],shelter:[4,6],shrine:[4,7],
+   pack:[4,8],supplies:[4,9],tent:[4,10],relay:[4,11],
+   skiff:[4,12],tide:[4,13],books:[4,14],sun:[4,15],den:[5,0],drift:[5,1],smithy:[5,2],ruins:[5,3],pool:[5,4],cart:[5,5]
+  };
+  function sheet(index){
+   if(!sheets[index]){
+    const im=sheets[index]=new Image();
+    im.onload=()=>{dirty=true};
+    im.src='assets/painted-trail/'+['waymarks','landmarks','crossings','village','discoveries','shelters'][index]+'.webp'
+   }
+   return sheets[index]
   }
-  function block(x,y,w,h,col){
-   const b=new Path2D();b.roundRect(x,y,w,h,2);stone(b,col);
-   c.fillStyle='#fff4b747';c.fillRect(x+2,y+1,w-4,2)
+  function ready(id,draw){
+   const im=sheet(cells[id][0]);
+   if(im.naturalWidth)draw();else im.addEventListener('load',draw,{once:true})
   }
-  c.fillStyle='#10221db0';c.beginPath();c.ellipse(0,2,67,13,0,0,Math.PI*2);c.fill();
-  const hole=new Path2D('M-44 0 V-66 A44 44 0 0 1 44 -66 V0Z');
-  const g=c.createLinearGradient(0,-74,0,0);g.addColorStop(0,'#071519');g.addColorStop(.68,'#192f31');g.addColorStop(1,shut?'#292322':light);
-  stone(hole,g);
-  if(shut){for(let i=-3;i<=3;i++)block(i*10-4,-66,8,66,'#603f2e');block(-38,-46,76,8,'#302f2b');block(-38,-21,76,8,'#302f2b')}
-  for(let i=0;i<11;i++){
-   const a=Math.PI+i*Math.PI/11,b=a+Math.PI/11,r=i===5?60:54+i%3;
-   const k=new Path2D();k.arc(0,-65,r,a,b);k.arc(0,-65,i===5?32:36,b,a,true);k.closePath();
-   stone(k,['#707762','#85876f','#626c60'][i%3]);c.strokeStyle='#d5cba1';c.beginPath();c.arc(0,-65,r-2,a+.02,b-.02);c.stroke()
+  function sprite(g,id,x,y,w,h=w,flip=false){
+   const [index,tile]=cells[id],im=sheet(index);
+   if(!im.naturalWidth)return;
+   g.save();g.translate(x,y);if(flip)g.scale(-1,1);
+   if(index===2){
+    // Rectangular scenery is packed against the lower edge of each cell.
+    const [pw,ph]=[[316,133],[302,264],[300,264],[316,101]][tile];
+    g.drawImage(im,(tile%2)*320+160-pw/2,Math.floor(tile/2)*268+266-ph,pw,ph,-w/2,-h,w,h)
+   }else{
+    const side=index>=4?128:192;
+    g.drawImage(im,(tile%4)*side,Math.floor(tile/4)*side,side,side,-w/2,-h*188/192,w,h)
+   }
+   g.restore()
   }
-  for(const s of [-1,1]){
-   c.save();c.scale(s,1);
-   for(let i=0;i<4;i++)block(35,-65+i*16,19+i%2,16,i%2?'#697261':'#818269');
-   for(const y of [-69,-9])block(31,y,27,11,'#545f53');
-   block(39,-54,11,20,'#493825');c.shadowColor=light;c.shadowBlur=13;c.fillStyle=light;c.fillRect(41,-51,7,13);c.restore()
+  function shadow(g,x,y,w){
+   g.save();g.fillStyle='#0e1a1a59';g.beginPath();g.ellipse(x,y,w,w*.23,-.05,0,2*Math.PI);g.fill();g.restore()
   }
-  for(let i=0;i<3;i++)block(-35-i*5,-5+i*5,70+i*10,6,['#caba94','#897e68','#645d51'][i]);
-  if(!shut){c.strokeStyle=light;c.lineWidth=3;c.stroke(new Path2D('M-10 4 L0 -1 L10 4 M-8 -5 L0 -9 L8 -5'))}
-  c.font='bold 14px Georgia';c.textAlign='center';const w=c.measureText(label).width+22;
-  const plaque=new Path2D();plaque.roundRect(-w/2,-120,w,24,5);stone(plaque,'#122a29',light);c.fillStyle=light;c.fillText(label,0,-103);c.restore()
+  function gleam(g,x,y,r=12){
+   g.save();const light=g.createRadialGradient(x,y,0,x,y,r);
+   light.addColorStop(0,'#fffde4');light.addColorStop(.13,'#ffeb9be0');
+   light.addColorStop(.48,'#ffb7375e');light.addColorStop(1,'#ffb54a00');
+   g.fillStyle=light;g.fillRect(x-r,y-r,2*r,2*r);g.restore()
+  }
+  // The label is a reading aid, never a physical sign over an opening.
+  function title(text,tone){
+   const key=tone+'|'+text;
+   if(labels.has(key))return labels.get(key);
+   const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
+   const font='bold 16px Georgia, serif';
+   g.font=font;const w=Math.min(256,Math.ceil(g.measureText(text).width)+44),h=38;
+   canvas.width=2*w;canvas.height=2*h;g.scale(2,2);
+   const colors={road:'#ffdf97',back:'#b9f3e5',search:'#fff3ca',locked:'#f1ccab'};
+   const c=colors[tone]||colors.road;
+   const fade=g.createLinearGradient(0,0,w,0);
+   fade.addColorStop(0,'#0b171600');fade.addColorStop(17/w,'#0b1716ed');
+   fade.addColorStop(1-17/w,'#0b1716ed');fade.addColorStop(1,'#0b171600');
+   g.fillStyle=fade;g.fillRect(0,2,w,h-4);
+   const soft=g.createLinearGradient(0,2,0,h-2);
+   soft.addColorStop(0,'#0000');soft.addColorStop(.26,'#000');soft.addColorStop(.74,'#000');soft.addColorStop(1,'#0000');
+   g.globalCompositeOperation='destination-in';g.fillStyle=soft;g.fillRect(0,0,w,h);
+   g.globalCompositeOperation='source-over';g.font=font;g.textAlign='center';g.lineJoin='round';
+   g.strokeStyle='#141510';g.lineWidth=2.5;g.strokeText(text,w/2,24,w-40);
+   g.fillStyle=c;g.fillText(text,w/2,24,w-40);
+   if(labels.size>=80)labels.clear();
+   labels.set(key,canvas);return canvas
+  }
+  function caption(g,text,tone,x,y,bounds){
+   const img=title(text,tone),w=img.width/2,h=img.height/2;
+   if(bounds){
+    x=Math.min(bounds.right-w/2,Math.max(bounds.left+w/2,x));
+    y=Math.min(bounds.bottom-h/2,Math.max(bounds.top+h/2,y));
+    if(bounds.avoid){
+     const free=py=>!bounds.avoid.some(b=>x+w/2>b.x&&x-w/2<b.x+b.w&&py+16>b.y&&py-16<b.y+b.h);
+     if(!free(y))for(const dy of [-34,34,-68,68,-102,102]){
+      const q=y+dy;
+      if(q>=bounds.top+h/2&&q<=bounds.bottom-h/2&&free(q)){y=q;break}
+     }
+    }
+   }
+   const left=Math.round(x-w/2),top=Math.round(y-h/2);
+   g.drawImage(img,left,top,w,h);
+   return {x:left+9,y:top+4,w:w-18,h:h-8}
+  }
+  function inside(box,x,y){return box&&x>=box.x&&x<=box.x+box.w&&y>=box.y&&y<=box.y+box.h}
+  return {sprite,ready,shadow,gleam,caption,inside}
+ })();
+ // Each pair sits beside the place the clue describes. The player approaches
+ // on the same painted floor used by the keyboard, pointer and Walk routes.
+ const studyStops={
+  village:[['key','Check the miller’s barrel',-33,3,53],['sign','Read the signpost',-40,12,69]],
+  mountain:[['cairn','Search the cairn',25,-5,47],['seal','Inspect the frost seal',-32,-2,46]],
+  dungeon:[['raven','Wake the west raven',-34,0,60],['raven','Wake the east raven',34,0,60]],
+  ruins:[['dial','Study the sundial',-35,-4,55],['lens','Recover the lens',-21,1,35]],
+  interior:[['chart','Study the star chart',-59,23,84],['book','Read the healing rite',59,8,83]]
+ };
+ const roadHits=[];
+ function roadPlace(id,u,v,active,solved,index,bounds){
+  if(u<bounds.left-12||u>bounds.right+12||v<bounds.top-24||v>bounds.bottom+28)return;
+  const back=id==='entry',out=id==='exit',inside=name==='interior';
+  if(!back&&!out){
+   const [kind,title,dx,dy,size]=studyStops[name][id==='well'?0:1];
+   const x=u+dx,y=v+dy;
+   if(!solved||kind!=='lens'){
+    trailArt.shadow(ctx,x,y,size*(kind==='sign'?.19:.32));
+    trailArt.sprite(ctx,kind,x,y,size,size,kind==='raven'&&id==='guard')
+   }
+   if(!solved){
+    roadHits.push({id,box:{x:x-size/2,y:y-size,w:size,h:size+4}});
+    if(distance(position,point(id))<4.5){
+     trailArt.gleam(ctx,x+size*.19,y-size*.74,11);
+     roadHits.push({id,box:trailArt.caption(ctx,title,'search',x,y-size-14,bounds)})
+    }
+   }
+   return
+  }
+  // The archive has painted doors and a rug. No sign or chain across it.
+  const locked=out&&!active,sign=back&&['mountain','ruins'].includes(name);
+  const x=sign?u+35:u;
+  if(sign){
+   trailArt.shadow(ctx,x,v,10);trailArt.sprite(ctx,'sign',x,v,48,48,true)
+  }
+  if(locked&&!inside){
+   trailArt.shadow(ctx,u,v,33);trailArt.sprite(ctx,'chain',u,v,67)
+  }
+  const labels=[done.has('village:well')?'Road sealed':'Key needed','Frost seal intact','Sleeping ravens','Missing lens','Potion unfinished'];
+  const caption=back?'Back to '+roadLabel(index-1):locked?labels[index]:roadLabel(index+1);
+  const y=v-(back?sign?72:inside?-49:22:inside?84:name==='dungeon'?71:128);
+  // Leave the inside of each painted arch clear. The archive has its own
+  // larger scale and the rug is right below the party as they arrive.
+  const sx=inside?u+(back?-206:191):u;
+  const close=distance(position,point(id))<6;
+  if(close)roadHits.push({id,box:trailArt.caption(ctx,caption,back?'back':locked?'locked':'road',sx,y,bounds)});
+  if(sign)roadHits.push({id,box:{x:x-19,y:v-48,w:38,h:53}});
+  if(!back&&name!=='dungeon')roadHits.push({id,box:{x:u-60,y:v-(inside?106:120),w:120,h:120}});
+  if(close&&!locked)trailArt.gleam(ctx,u+(back?-13:13),v-6,11)
  }
- window.TrailDoorway=doorway;
  let returnReady=false;
- function roadLabel(i){return i===2?'Twin Ravens':i===5?'Elderfall Gorge':maps[road[i]].title}
+ function roadLabel(i){return i===2?'Twin Ravens':i===3?'Autumn Orrery':i===5?'Elderfall Gorge':maps[road[i]].title}
  function drawRoad(){
   const w=canvas.width,h=canvas.height,x=position.x*18,y=position.y*12;
   // Crop the painting to a landscape camera. Keep paths stable under pointer input.
@@ -553,18 +712,26 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
    ctx.setLineDash([3,12]);ctx.lineCap='round';ctx.strokeStyle='#ffe6a2';ctx.lineWidth=4;ctx.stroke();ctx.setLineDash([]);
   }
   const step=stage(),index=road.indexOf(name);
+  roadHits.length=0;
+  const bounds={left:ox+6,right:ox+vw-6,top:oy+46*vw/w,bottom:oy+vh-5};
   for(const id of ['entry',...map.encounters,'exit']){
    const solved=done.has(name+':'+id),active=id===step;
    if(locked()||id==='entry'&&!index)continue;
    const p=point(id),u=p.x*18,v=p.y*12;
-   if(id==='entry'||id==='exit'){
-    const back=id==='entry';
-    doorway(ctx,u,v,back?'Back · '+roadLabel(index-1):active?roadLabel(index+1):'Sealed · '+map.encounters.filter(k=>done.has(name+':'+k)).length+'/2',back?'back':active?'open':'locked',name==='interior'?1.36:1);
-    continue
+   roadPlace(id,u,v,active,solved,index,bounds);
+  }
+  if(yardReady()){
+   const u=landing.x*18,v=landing.y*12;
+   if(u>=ox-12&&u<=ox+vw+12&&v>=oy+12&&v<=oy+vh+24){
+    const post=u-60;
+    trailArt.shadow(ctx,post,v-15,12);
+    GuildRoads.icon(ctx,2,post,v-16,68);
+    roadHits.push({id:'yard',box:{x:u-144,y:v-96,w:167,h:103}});
+    if(roadControls.nearYard){
+     trailArt.gleam(ctx,post+5,v-50,10);
+     roadHits.push({id:'yard',box:trailArt.caption(ctx,'Millwright’s Yard','road',post,v-98,bounds)})
+    }
    }
-   ctx.save();ctx.translate(u,v);ctx.scale(.59,.59);
-   jewel({x:0,y:0},active?'#ffe293':solved?'#91dfbe':'#c7d3de',solved?'✓':id==='entry'?'‹':id==='exit'?active?'›':'×':id==='well'?'I':'II');
-   ctx.restore();
   }
   const slots=partyTrail(),order=MapWalkers.order();
   slots.slice(0,4).map((f,rank)=>{
@@ -585,14 +752,17 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
    if(inVault())ctx.restore();
    ctx.restore();
   });
+  window.HeartExpansion?.roadFriend(ctx,quest.campaign,slots,walkingFrame,name==='interior'?140:61,world);
   PaintedCover.road(ctx,name,slots,stash);
   ctx.restore();
   if(chapter){drawCache();if(!quiz.hidden||searching)return}
-  pointToGoal(slots);
+  if(toYard&&yardReady()&&distance(position,landing)<1.35){yard();return}
+  if(toYard&&!path.length)toYard=false;
+  roadGuide();
   gate.hidden=true;
   if(inVault()&&vaultStep())return;
   if(locked()){
-   if(!detour&&distance(position,TwinVault.won(quest)?TwinVault.chest:TwinVault.approach)<1.7){detour=true;dirty=true}
+   if(!path.length&&detour){detour=false;dirty=true}
    if(!detour&&(position.x!==trip.x||position.y!==trip.y)&&(performance.now()-lastWrite>1800||!path.length&&!keys.size))checkpoint();
    return;
   }
@@ -600,7 +770,8 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   // Require leaving the arrival pad before re-entering that same door.
   if(onward>4)leaving=true;
   if(back>4)returnReady=true;
-  if(step!=='exit'&&distance(position,point(step))<2.8){ask(step);return}
+  if(chosenStop&&distance(position,point(chosenStop))<2.8){investigate(chosenStop);return}
+  if(!path.length)chosenStop='';
   if(walkingFrame&&step==='exit'&&leaving&&onward<1.45){
    if(index===4)complete();else load(road[index+1],'entry');
    return
@@ -619,7 +790,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   beacon.hidden=reward.hidden=true;
   cache.hidden=true;stash=null;vaultAction.hidden=true;detour=false;leaving=false;returnReady=false;
   if(window.TrailStudy&&trip)window.HeartExpansion?.roadAir?.(panel,next,trip.done?.includes(next+':guard'));
-   visited.add(next);dirty=true;ready=false;name=next;map=maps[name];position=point(where);path=[];keys.clear();gate.hidden=true;
+   chosenStop='';toYard=false;visited.add(next);dirty=true;ready=false;name=next;map=maps[name];position=point(where);path=[];keys.clear();gate.hidden=true;
   const variant=document.documentElement.dataset.vaultScale;
   panel.querySelector('.trail-title span').textContent=chapter&&trip?(inVault()?'Twin Ravens':map.title):inVault()&&variant?variant+' | '+TwinVault.profile.label+' - Twin Ravens':map.title||name;
   world=Object.create(ForestWorld);
@@ -642,6 +813,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
     if(chapter&&name==='village'&&!trip.briefed){
      trip.briefed=true;checkpoint();if(!window.TrailStudy)book.click();
     }
+    resumeReview();
     if(returning&&inVault()){
      returning=false;
      const vw=Math.min(TwinVault.profile.width,1200*canvas.width/canvas.height),vh=vw*canvas.height/canvas.width;
@@ -699,7 +871,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
  function tick(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   frame=requestAnimationFrame(tick);
-  if(!ready||!quiz.hidden||document.hidden||journal.open||document.querySelector('#raven-atlas[open],#lesson-summary[open]'))return;
+  if(window.GuildRoads?.active()||!ready||!quiz.hidden||document.hidden||journal.open||document.querySelector('#raven-atlas[open],#lesson-summary[open]'))return;
   if(!dirty&&!keys.size&&!path.length&&!(inVault()&&TwinVault.animate(now))&&
      !(window.PartyMotion&&!MotionPreference.reduced()&&now-lastAir>=(PartyMotion.stepping?.()?16:192))&&
      !(trip&&StudioWeather.moving()&&now-lastAir>=(StudioWeather.calm()?82:49)))return;
@@ -708,7 +880,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   const from=position;
   const dx=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),dy=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp'));
   let budget=dt*(trip&&window.TrailStudy&&path.length?23:trip?17:23);
-  budget*=window.PartyMotion?.pace?.(firstStep,trip ? (window.TrailStudy&&path.length ? .231 : .302) : .365)??1;
+  budget*=window.PartyMotion?.pace?.(firstStep,trip ? (window.TrailStudy&&path.length ? .231 : .302) : .365,trip&&window.TrailStudy?path:null,position)??1;
   if(trip&&dx&&dy)budget/=Math.SQRT2;
   if(dx||dy){
    const next={x:position.x+dx*budget/1.5,y:position.y+dy*budget};
@@ -758,20 +930,37 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
    ctx.restore();if(!dressedHero)ctx.drawImage(hero,n*w,(facing+(config.rowOffset||0))*h,w,h,x-size/2,y-size*(config.feet?.[facing*4+n]||.92),size,size);
   }
  }
+ canvas.addEventListener('pointermove',e=>{
+  if(!ready||!trip||!view||!quiz.hidden||e.pointerType==='touch')return;
+  const r=canvas.getBoundingClientRect();
+  const x=view.ox+(e.clientX-r.left)*view.vw/r.width,y=view.oy+(e.clientY-r.top)*view.vh/r.height;
+  canvas.style.cursor=roadHits.some(h=>trailArt.inside(h.box,x,y))?'pointer':''
+ });
  canvas.onclick=e=>{
   if(!ready||!quiz.hidden)return;
   const r=canvas.getBoundingClientRect(),goal={x:100*(e.clientX-r.left)/r.width,y:100*(e.clientY-r.top)/r.height};
   if(trip){
-   if(!view)return;searching=false;reward.hidden=true;
+   if(!view)return;chosenStop='';searching=false;reward.hidden=true;
    goal.x=(view.ox+goal.x*view.vw/100)/18;
    goal.y=(view.oy+goal.y*view.vh/100)/12;
-   if(!locked())for(const id of ['entry','exit']){
+   // Art and its caption both lead to the very same reachable spot.
+   const hit=roadHits.find(h=>trailArt.inside(h.box,goal.x*18,goal.y*12));
+   toYard=false;
+   if(hit?.id==='yard'){yard();return}
+   if(hit){
+    if(map.encounters.includes(hit.id)){
+     chosenStop=hit.id;
+     if(distance(position,point(hit.id))<2.8){investigate(hit.id);return}
+    }
+    Object.assign(goal,point(hit.id))
+   }
+   if(!locked()&&!chosenStop)for(const id of ['entry','exit']){
     if(id==='entry'&&!road.indexOf(name))continue;
     const d=point(id),scale=name==='interior'?1.36:1;
-    if(Math.abs(goal.x-d.x)*18<56*scale&&goal.y<=d.y+1&&goal.y>=d.y-10*scale){
-     if(id==='exit'&&stage()!=='exit'){window.TrailStudy?.notify('Open this gate by finishing both stops. '+objective());return}
+    if(Math.abs(goal.x-d.x)*18<90*scale&&goal.y<=d.y+1&&goal.y>=d.y-5.6*scale){
+     if(id==='exit'&&stage()!=='exit'){window.TrailStudy?.notify(objective()+' first.');return}
      if(distance(position,d)<1.45){
-      if(id==='exit')follow();else load(road[road.indexOf(name)-1],'exit');
+      if(id==='exit')leaveByExit();else load(road[road.indexOf(name)-1],'exit');
       return
      }
      if(id==='exit')leaving=true;else returnReady=true;
@@ -790,9 +979,14 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   if(trip&&path.length)hint();else info.textContent=path.length?'Following the trail':'Choose a connected path';
  };
  window.addEventListener('keydown',e=>{
-  if(!panel.open||journal.open||document.querySelector('#raven-atlas[open],#lesson-summary[open]'))return;
+  if(window.GuildRoads?.active()||!panel.open||journal.open||document.querySelector('#raven-atlas[open],#lesson-summary[open]'))return;
   if(e.key==='Escape'&&trip&&path.length&&quiz.hidden&&window.TrailStudy){
-   e.preventDefault();e.stopImmediatePropagation();roadControls.toggle();return
+   e.preventDefault();e.stopImmediatePropagation();roadControls.stop();return
+  }
+  if(trip&&quiz.hidden&&e.key.toLowerCase()==='e'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+   e.preventDefault();e.stopImmediatePropagation();
+   if(!e.repeat&&!path.length){if(nearbyStop())roadControls.use();else if(roadControls.nearYard)yard()}
+   return
   }
   if(trip&&!quiz.hidden&&/^[1-9]$/.test(e.key)&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
    e.preventDefault();e.stopImmediatePropagation();
@@ -805,14 +999,14 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
    return;
   }
   e.preventDefault();e.stopImmediatePropagation();
-  if(quiz.hidden){searching=false;detour=false;reward.hidden=true;keys.add(key);path=[]}
+  if(quiz.hidden){chosenStop='';toYard=false;searching=false;detour=false;reward.hidden=true;keys.add(key);path=[]}
  },true);
  window.addEventListener('keyup',e=>{keys.delete(({KeyW:'ArrowUp',KeyS:'ArrowDown',KeyA:'ArrowLeft',KeyD:'ArrowRight'})[e.code]||e.key);dirty=true});window.addEventListener('blur',()=>keys.clear());
  exit.onclick=closeTrip;
  panel.oncancel=e=>{e.preventDefault();if(!panel.inert)closeTrip()};
  function closeTrip(){
   if(!panel.open)return;
-  cache.hidden=true;journal.close();book.hidden=true;cancelAnimationFrame(frame);keys.clear();
+  toYard=false;cache.hidden=true;journal.close();book.hidden=true;cancelAnimationFrame(frame);keys.clear();
   if(trip){
    checkpoint();trip.onRoad=false;commit();vaultAction.hidden=beacon.hidden=reward.hidden=true;trip=null;panel.classList.remove('journey');guide.hidden=true;
    canvas.width=1800;canvas.height=1200;canvas.style.opacity='1';sync();
@@ -935,7 +1129,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
   W.chapter=0;W.cells=floor.slice();W._openKey=key;
   const entry=graph.points.get('entry');
   this.layout={elderfall:true,key,id:'region-0',chapter:0,theme:'forest',dungeon:false,
-   entry,originalEntry:entry,gate:g,graph,a,b,shortcut:far,
+   entry,originalEntry:entry,gate:g,graph,a,b,shortcut:window.TrailStudy?MillRoad.landing:far,
    nodes:FOREST_NODES.filter(n=>Object.hasOwn(positions,n.id)),
    props:[],features:[],edges:[],islandEdges:[],islandPoints:[positions.m3],
    islandIds:new Set(['m3']),ready:true,traversalClean:true,
@@ -1046,10 +1240,10 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
     if(!window.HeartTracks?.seal(c,guard,x,y,104*figure,t)){
     c.fillStyle='#17101c88';c.beginPath();c.ellipse(x,y,36,10,0,0,Math.PI*2);c.fill();
     c.drawImage(enemy,f.x,f.y,f.w,f.h,x-52*figure*f.w/f.h,y-104*figure,104*figure*f.w/f.h,104*figure);}
-    c.fillStyle='#ffb07d';c.font='bold 20px Georgia';c.fillText('!',x-4,y-104*figure);
+
    }else if(won(s)&&!s.campaign.forestQuest.road.charm&&box.naturalWidth){
     const x=this.chest.x*18,y=this.chest.y*12;
-    ring(c,x,y-16,48,'#ffc857cc');c.drawImage(box,x-34,y-58,68,68);
+    c.drawImage(box,x-34,y-58,68,68);
    }
   }
  };
@@ -1240,7 +1434,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
    }
    if(key==='result'&&s.phase==='victory'){
     $('result-title').textContent='The seal is broken';
-    $('result-copy').textContent='You found the iron key. Walk to the chest on the right to claim the Root whisper charm.';
+    $('result-copy').textContent='You have the iron key. Recover the Root whisper charm.';
     $('advance').textContent='Return to the vault';
    }
    return out;
@@ -1454,7 +1648,7 @@ window.StudioTrails={"forest":{"points":{"entry":[4.427083333333334,46.58203125]
    timing.paint(c,p);
    if(p>=1)cue.hidden=true
   }
-  return {choice:grade,automatic:auto,duration,paint,windows,speed:training?.speed,pauseAt:timing.pauseAt,report:timing.report,missLabel:timing.missLabel,
+  return {choice:grade,automatic:auto,duration,paint,windows,speed:auto&&window.TrailStudy?1.6:training?.speed,pauseAt:timing.pauseAt,report:timing.report,missLabel:timing.missLabel,
    tell(action){
     const [,a,i,b,j]=moves[action];
     const alt=action==='jump'||(!!pending?.attackVariant!==((pending?.resolvedSteps?.length||0)%2===1));
@@ -1813,6 +2007,7 @@ window.PaintedCover=(()=>{
 
   const feet=MapWalkers.renderers.filter(r=>r.opacity!==0).map(r=>r.position).filter(q=>Number.isFinite(q?.x)&&Number.isFinite(q.y));
   if(key==='valley')depth(c,list,screen,[p,...feet]);
+  if(window.TrailStudy&&!stone.has(key))return;
   for(const spot of pockets[key]||[])queue(c,list,screen,p,key,spot,null,feet);
   if(key==='valley')for(const o of WildwoodBoard.objects||[]){
    if(o.cache&&!DungeonRules.campaign.completed.includes(o.cache))
@@ -1847,11 +2042,16 @@ window.PaintedCover=(()=>{
  PartyTrail.formation=function(){
   if(!this.history.length)return [];
   const w=width(),ideal=figure(w)*150/w*1.12;
-  const gap=ideal;
+  const gap=OpenPaintedMaps.layout?.id==='region-3'?ideal*.82:ideal;
   this.lastGap=gap;
   const slots=[];
   for(let i=0;i<4;i++){
    const p=this.sample(i*gap);
+   // Keep the tail of the party on the narrow causeway even on a fresh load.
+   if(i&&OpenPaintedMaps.layout?.id==='region-3'&&p.x>15&&p.x<24&&p.y>69&&p.y<78){
+    const y=72.25+(p.x-15)*.49;
+    if(ForestWorld.walkable({x:p.x,y}))p.y=y
+   }
    // Tangent over a short stretch of the trail suppresses tiny zigzags at cell boundaries.
    const a=this.sample(Math.max(0,i*gap-.42)),b=this.sample(i*gap+.42);
    p.dx=a.x-b.x;p.dy=a.y-b.y;

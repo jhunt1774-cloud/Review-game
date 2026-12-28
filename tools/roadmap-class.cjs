@@ -19,7 +19,7 @@ run(async({page,origin,assert,main,body,shot,download,upload})=>{
   assert(slot.startsWith('web-wizardry-assignment-'));assert.notEqual(slot,main);
   await p.click('#begin-chapter');await p.waitForSelector('#trail-walk');
   await p.click('#audio-settings summary');await p.check('#review-mode');await p.click('#audio-settings summary');
-  await p.click('#trail-walk');await p.waitForSelector('#answers button:enabled');await p.waitForTimeout(420);
+  await require('./roadmap-explore.cjs')(p,'m0');await p.waitForSelector('#answers button:enabled');await p.waitForTimeout(420);
   await shot(p,'unit-rates');
   const rects=await p.evaluate(()=>['#combat-arts','#party .party-card','#question-panel','.enemy-label','#battle-insight','#heroes .hero'].map(sel=>{
    const e=document.querySelector(sel);if(!e)return null;

@@ -116,6 +116,7 @@
  function load(r,i,k){
   const actor=r.actors[i];
   if(!actor)return Promise.resolve(false);
+  if(actor.paint)return GuildRecruits.prepare(actor,group[k],()=>{if(run===r)r.dirty=true});
   const {id}=actor,g=group[k],file=id+'-'+g+'.webp';
   const base=hold(r,id+'-stance.webp'),page=hold(r,file);
   const info=profile(id);
@@ -292,7 +293,10 @@
   const family=cast[key]?.[3]||(/wolf|fang/.test(key)?'wolf':/imp|bandit|goblin/.test(key)?'imp':/leviathan|drake|dragon/.test(key)?'drake':
    /specter|spirit|tideglass|nightroot/.test(key)?'spirit':/knight|keeper|guard|crypt|warden/.test(key)?'knight':'giant');
   const r=run={id:++serial,s,foe:foe.el,hp,key,family,audio,arena,canvas,g:canvas.getContext('2d'),pin:new Set(),
-    actors:actors.map((a,i)=>{const id=PartyMotion.member(i);return id&&M.versions[id+'.js']?{i,id,renderer:a,el:a.el,book:{}}:null}),
+    actors:actors.map((a,i)=>{
+     const recruit=HEROES[i].guildHero;
+     if(recruit&&window.GuildRecruits)return {i,id:recruit,paint:true,renderer:a,el:a.el,book:{}};
+     const id=PartyMotion.member(i);return id&&M.versions[id+'.js']?{i,id,renderer:a,el:a.el,book:{}}:null}),
     down,startedAlive:s.enemyHp>0,kill:false,dirty:true,turn:s.turn,events:[],time:0,stamp:performance.now(),lastPaint:-100,
     intro:s.turn===1&&!s.pendingEnemy&&!down&&!still(),breakAt:down?-10000:null,phase:1,fx:[]};
   r.boss=window.HeartBosses?.active(s)?HeartBosses.book(s):window.HeartTactics?.guardian(s);
@@ -823,7 +827,8 @@
   y-=s*1.65;
   if(fx)slash(g,a,key,t,x,y,s,pigment(a));
   g.translate(x,y);g.scale(flip?-s:s,s);
-  PartyMotion.compose(g,v.page,v.key,v.index,PartyFittings.read(a.i),fx);
+  if(a.paint)GuildRecruits.draw(g,a,v);
+  else PartyMotion.compose(g,v.page,v.key,v.index,PartyFittings.read(a.i),fx);
   g.restore();
   return [x+s*v.tx,y+s*v.ty]
  }

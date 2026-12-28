@@ -40,7 +40,14 @@
   if(!window.validLesson(lesson))throw Error('Open your assignment file again.');
   return {...lesson,route:'campaign'}
  }
- window.ClassJourney={key,onRoad,slot,home,openFile,
+ // Only a previously submitted card can reopen automatically on reload.
+ function pendingReview(s){
+  const pending=s?.roadReview;
+  if(!pending||!s.lesson||!Number.isInteger(pending.index)||pending.index<0||
+   pending.index>=s.lesson.questions.length||pending.index+1!==s.qIndex)return null;
+  return s.practiceReportRows?.some(r=>r.event===pending.event&&!r.correct&&!r.corrected)?pending:null
+ }
+ window.ClassJourney={key,onRoad,slot,home,openFile,pendingReview,
   open(id){
    const url=new URL('adventure.html',location.href);
    url.search=location.search;url.searchParams.set('journey',id);url.hash=location.hash;
@@ -53,10 +60,8 @@
    const session=s.learning??=ForestLearning.create();
    // Road stops need a correct response to open. If the tab closed after a
    // miss, resume the same question without spending another graded attempt.
-   const pending=s.roadReview;
-   const retry=pending&&pending.stop===stop&&Number.isInteger(pending.index)&&
-    pending.index>=0&&pending.index<bank.length&&pending.index+1===i&&
-    s.practiceReportRows?.some(r=>r.event===pending.event&&!r.correct&&!r.corrected);
+   const pending=pendingReview(s);
+   const retry=pending&&pending.stop===stop;
    const index=retry?pending.index:i;
    const q=ForestLearning.next(session,s.lesson,index,s.order[index%bank.length]);
    let event=retry?pending.event:null,submitted=!!retry;

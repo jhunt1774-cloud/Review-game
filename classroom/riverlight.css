@@ -1,0 +1,156 @@
+/* On a short display the upper edge of a search can pass beneath the
+   transparent strip between the title and the real header controls. */
+html[data-full-quest] #game[data-scene=world]>header{pointer-events:none}
+html[data-full-quest] #game[data-scene=world]>header :is(#home,.audio-controls){pointer-events:auto}
+
+/* Riverlight field desk. The painting gets its own column so that a long
+   player name or an expanded clue cannot hide the controls. */
+#game #riverlight{
+ --cream:#fff3d3;--mint:#a3e1cb;--gold:#ffda91;--line:#9e8b5d;
+ position:fixed;inset:0;margin:auto;padding:0!important;box-sizing:border-box;
+ max-width:95vw;max-height:94vh;max-height:94dvh;width:min(830px,95vw);height:fit-content;min-height:0;
+ overflow:auto;border:1px solid #dab677;border-radius:16px;
+ color:var(--cream);background:#112c2c;text-align:left;
+ box-shadow:0 12px 55px #000a,0 0 0 5px #081515c2;
+ font:16px/1.45 system-ui,sans-serif
+}
+#game #riverlight:not([open]){display:none!important}
+#riverlight::backdrop{background:#020f14c7}
+#riverlight *{box-sizing:border-box}
+#riverlight .rl-frame{display:grid;grid-template-columns:37% 1fr;min-height:382px}
+#riverlight .rl-picture{
+ display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;
+ padding:26px 21px;text-align:center;overflow:hidden;border-right:1px solid #a88753;
+ background:radial-gradient(ellipse at 52% 41%,#f2ce80 0%,#edca8c 32%,#bf8855 92%,#ae7347 100%);
+ box-shadow:inset 0 0 34px #582e1f77;color:#3c2015
+}
+#riverlight .rl-copy{padding:26px 28px 19px;display:flex;flex-direction:column;align-items:stretch;min-width:0}
+#riverlight .rl-kicker{font:750 12px/1.2 system-ui;text-transform:uppercase;letter-spacing:2px;color:var(--mint)}
+#riverlight h2{font:700 clamp(24px,3vw,32px)/1.1 Georgia,serif;margin:6px 0 11px;color:var(--gold);outline:none}
+#riverlight p,#riverlight blockquote,#riverlight strong{margin:0;text-wrap:pretty;overflow-wrap:anywhere}
+#riverlight blockquote{font:italic 19px/1.45 Georgia,serif;max-width:240px}
+#riverlight strong{color:var(--gold)}
+#riverlight .rl-note{margin:14px 0 8px;border-left:2px solid #cc9954;padding-left:13px;font-size:15px}
+#riverlight .rl-note strong{display:block;margin-bottom:2px}
+#riverlight .rl-piece,#riverlight .rl-helper,#hearthvale .rl-post{display:flex;align-items:center;gap:12px;margin-top:12px}
+#riverlight .rl-helper{flex-direction:column;margin:0;gap:7px}
+#riverlight .rl-helper strong{color:#402511}
+#hearthvale .rl-post{margin:0 0 12px}
+#hearthvale .rl-post p{margin:0}
+#game .rl-cut{display:block;aspect-ratio:1;width:66px;flex:none;background-repeat:no-repeat;background-size:200% 200%}
+#riverlight .rl-picture>.rl-cut{width:min(92%,220px);filter:drop-shadow(0 6px 5px #50250d50)}
+#game #riverlight button{
+ width:auto;height:auto;min-width:0;min-height:42px;white-space:normal;
+ display:flex;align-items:center;justify-content:center;gap:9px;
+ padding:9px 14px;margin:0;border:1px solid #ae9866;border-radius:9px;
+ background:#1a4140;color:var(--cream);font:670 15px/1.3 system-ui,sans-serif;
+ cursor:pointer;box-shadow:0 2px 4px #0003;transition:none
+}
+#game #riverlight button:hover:not(:disabled){background:#275a52;border-color:#ffdf91}
+#game #riverlight button:focus-visible,#riverlight summary:focus-visible{outline:3px solid #ffecb8;outline-offset:2px}
+#game #riverlight button:is([aria-pressed=true],.rl-primary):not(:disabled){color:#132b26;background:linear-gradient(#ffe8b2,#e8b657)}
+#riverlight :is(button,summary):active{transform:none}
+#game #riverlight .rl-options{display:grid;gap:9px;margin-top:14px}
+#game #riverlight .rl-hero{width:100%;justify-content:flex-start;text-align:left;gap:14px;padding:6px 13px}
+#game #riverlight .rl-hero>span:last-child{display:grid;gap:2px;word-break:break-word}
+#game #riverlight .rl-hero strong{font-size:17px}
+#game #riverlight .rl-hero span span{font-size:14px;color:#c7ece0;font-weight:530}
+#game #riverlight .rl-primary{margin-top:15px}
+#riverlight .rl-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:18px}
+#game #riverlight .rl-foot button{font-size:14px;flex:0 1 auto;background:#0e2222}
+#game #riverlight .rl-foot button:last-child{margin-left:auto}
+#riverlight .rl-entry{margin-top:10px;border:1px solid #77958866;padding:6px 12px;border-radius:7px;background:#081e205e}
+#riverlight .rl-entry>summary{display:flex;align-items:center;gap:10px;font-weight:650;cursor:pointer}
+#riverlight .rl-entry>summary:after{content:'+';margin-left:auto;color:#ffdc91}
+#riverlight .rl-entry[open]>summary:after{content:'−'}
+#riverlight .rl-entry[open]>summary{margin-bottom:9px}
+#riverlight .rl-entry .rl-cut{width:38px}
+#riverlight .rl-entry+p{margin-top:10px}
+#game .rl-clue{margin-top:10px;font-size:14px}
+#game .rl-clue summary{cursor:pointer;font-weight:700;color:#b2e8d4;width:fit-content;padding:6px 0}
+#game #guild-roads .rl-local{margin-top:12px;padding-top:10px;border-top:1px solid #b7975855;color:#ffde9c;font-size:14px}
+#game #guild-roads .rl-local p{margin:2px 0;font-size:14px}
+#game #guild-roads .rl-local .rl-clue{margin-top:0}
+
+/* Untimed repairs */
+#riverlight .rl-bench{margin:14px 0}
+#riverlight .rl-tools{display:flex;gap:7px;flex-wrap:wrap}
+#game #riverlight .rl-tools button{flex:1;margin:0;padding:8px 11px;min-width:42px}
+#game #riverlight .rl-tools button[data-light^=clasp]{flex-basis:39%}
+#riverlight .rl-reset{display:flex;align-items:center;margin-top:9px;gap:6px}
+#riverlight .rl-feedback{color:var(--mint);font-size:15px;flex:1}
+#game #riverlight button.rl-text{font-size:14px;color:#c4e8dc;background:none;box-shadow:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:6px}
+#riverlight .rl-sequence,#riverlight .rl-strip{display:flex;justify-content:center;align-items:stretch;gap:5px}
+#riverlight .rl-sequence span,#riverlight .rl-strip i{
+ flex:1;display:grid;place-items:center;min-height:46px;padding:4px;border:1px dashed #cdbe8d9e;background:#081c1e;
+ border-radius:5px;color:#accebe;font:700 14px/1.1 system-ui,sans-serif;text-align:center
+}
+#riverlight .rl-sequence .rl-set,#riverlight .rl-strip i:not(.rl-n0){background:#ffc875;color:#462d14;border:1px solid #e3a253}
+#riverlight .rl-strip i:is(.rl-n2,.rl-n4):not(.rl-n0){background:#9ad7df;border-color:#67bac1}
+#riverlight .rl-strip i.rl-n3:not(.rl-n0){background:#c7b4e5;border-color:#9a71bf}
+#riverlight .rl-strip i.rl-n7:not(.rl-n0){background:#df987d;border-color:#be6943}
+#riverlight .rl-scale{padding:48px 5px 41px;position:relative;background:#092323;border-radius:9px;overflow:hidden}
+#riverlight .rl-scale:after{content:'';position:absolute;left:50%;bottom:5px;transform:translateX(-50%);border-style:solid;border-width:0 20px 49px;border-color:transparent transparent #af8052}
+#riverlight .rl-beam{position:relative;transform:rotate(var(--tilt));display:flex;align-items:center;height:19px;background:linear-gradient(#dcaa68,#a27238);z-index:1}
+#riverlight .rl-beam i{flex:1;height:100%;text-align:center;color:#352108;border-right:1px solid #563310;font:700 15px/18px system-ui}
+#riverlight .rl-beam .center{background:#b2e6ba}
+#riverlight .rl-weight{position:absolute;bottom:100%;width:6.5%;aspect-ratio:1;background:radial-gradient(circle at 30% 33%,#ffefad,#f2a737 45%,#784219);border-radius:50%;transform:translateX(-50%);border:1px solid #fece73}
+#riverlight .rl-chart{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#game #riverlight .rl-chart button{padding:0;min-height:44px;font:700 22px/1 Georgia,serif;background:#1a4a50;border:1px solid #75c9cc4f}
+#game #riverlight .rl-chart [data-tile=star]{color:#ffdc84}
+#game #riverlight .rl-chart [data-tile=here]{background:#ffe2a5;color:#172f29}
+#game #riverlight .rl-chart [data-tile=reef]{background:#092025;color:#859698;cursor:default}
+#game #riverlight .rl-chart [data-tile=tide]{color:#f5d69a;background:#605439}
+#game #riverlight .rl-chart [data-tile=wake]{color:#a6e3df;background:#235962}
+
+/* Working town and the player-led lantern night */
+#hearthvale .hv-map.rl-evening{background-image:url(assets/riverlight/evening.webp)!important}
+#hearthvale .rl-town{position:absolute;inset:0;pointer-events:none;z-index:1}
+#hearthvale .rl-town .rl-cut{position:absolute;transform:translate(-50%,-95%);width:6.1%;filter:drop-shadow(0 2px 2px #592b11bb)}
+#hearthvale .rl-town .rl-lead{filter:drop-shadow(0 0 10px #ffdd67)}
+#riverlight .rl-menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+#game #riverlight .rl-menu button{padding:10px 6px;flex-direction:column}
+#game #riverlight[data-page=parade]{width:min(96vw,139dvh,1320px);max-width:96vw}
+#riverlight[data-page=parade] .rl-frame{display:block;min-height:0}
+#riverlight[data-page=parade] .rl-picture{position:relative;display:block;aspect-ratio:16/9;background-size:cover;border:0;padding:0}
+#riverlight[data-page=parade] .rl-copy{display:flex;align-items:center;flex-direction:row;padding:14px 20px;gap:12px}
+#riverlight[data-page=parade] .rl-kicker{display:none}
+#riverlight[data-page=parade] .rl-foot{padding:0;flex:none;margin:0 0 0 auto}
+#riverlight .rl-banner{position:absolute;left:0;top:0;text-align:left;color:#fff6e2;padding:18px 27px 44px;width:100%;background:linear-gradient(#081622d9,transparent);text-shadow:1px 2px 5px black}
+#riverlight .rl-banner h2{margin:0 0 4px}
+#riverlight .rl-procession{position:absolute;inset:auto 10% 21%;display:flex;justify-content:space-between}
+#game #riverlight .rl-procession button{
+ position:relative;display:block;width:22%;aspect-ratio:1.42;min-height:0;
+ border:0;box-shadow:none;padding:0;border-radius:20%;
+ background:transparent!important;transform:none;filter:drop-shadow(0 4px 3px #3d180f9c)
+}
+#game #riverlight .rl-procession button:is(:first-child,:last-child){bottom:4.3vw}
+#game #riverlight .rl-procession .rl-cut{position:absolute;bottom:14%;width:67%;left:0}
+#game #riverlight .rl-procession .rl-lanterns{width:46%;bottom:0;left:55%;filter:drop-shadow(0 0 7px #ffb03c)}
+#game #riverlight .rl-procession button:is(:hover,[aria-pressed=true]) .rl-lanterns{filter:drop-shadow(0 0 15px #ffe16d) brightness(1.15)}
+#riverlight .rl-speech{display:grid;gap:2px;font-size:15px}
+@media(prefers-reduced-motion:no-preference){
+ #game #riverlight .rl-picture:not(.rl-still) .rl-procession .rl-lanterns{animation:light-wick .9s ease-out var(--delay) both}
+}
+@keyframes light-wick{from{filter:brightness(.58)}70%{filter:brightness(1.25) drop-shadow(0 0 22px gold)}}
+@media(max-width:930px){
+ #game #hearthvale #hv-river{padding:6px 8px;font-size:13px}
+ #game #hearthvale .hv-head{gap:6px;padding:10px 12px 30px}
+ #riverlight[data-page=parade] .rl-copy{flex-direction:column;align-items:stretch;padding:10px 15px}
+}
+@media(max-height:710px){
+ #riverlight .rl-copy{padding:19px 21px 14px}
+ #riverlight .rl-foot{padding-top:12px}
+ #riverlight .rl-bench{margin:10px 0}
+ #riverlight .rl-chart button{min-height:40px}
+}
+@media(max-width:670px){
+ #riverlight .rl-frame{display:block}
+ #riverlight .rl-picture{flex-direction:row;padding:8px 12px;gap:12px}
+ #riverlight .rl-picture>.rl-cut{width:86px}
+ #riverlight blockquote{font-size:15px}
+ #riverlight .rl-copy{padding:16px}
+ #game #hearthvale .hv-head{flex-wrap:wrap}
+ #game #hearthvale .hv-head button{font-size:12px;padding:6px}
+ #riverlight .rl-foot{flex-wrap:wrap}
+}

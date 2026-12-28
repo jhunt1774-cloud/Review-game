@@ -42,7 +42,6 @@
         <strong id="relic-state"></strong><h2 id="relic-enemy"></h2>
         <p id="relic-story"></p>
         <div id="relic-goal"><strong>Optional goal · +1 rune</strong><b id="relic-task"></b><span id="relic-hint"></span></div>
-        <button type="button" id="relic-walk"></button>
       </div>
     </div>`;
   get('game').append(book);
@@ -70,13 +69,6 @@
     get('relic-hint').textContent = goal.hint;
     get('relic-stage').style.backgroundImage = 'linear-gradient(0deg,#071e1bf5,#08262a66),url('+artRoot+'relic-'+places[i]+'.webp)';
     get('relic-figure').src =artRoot+'relic'+i+'.webp';
-    const walk = get('relic-walk'), target = get('forest-next-stop');
-    walk.hidden = next!==id || !target || target.disabled || target.hidden;
-    walk.textContent = 'Walk to '+names[i]+' →';
-    walk.onclick = () => {
-      book.close();
-      if(fast.state.phase==='world' && quest.next(fast.state.campaign)===id) target.click();
-    };
   }
   open.onclick = () => {
     if(!fast.fast() || fast.state.phase!=='world') return;

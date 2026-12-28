@@ -2,23 +2,23 @@
 // Never consume a story gate, duplicate a pickup or add a second save slot.
 window.HeartLegends=(()=>{
  const sites={
-  gorge:['The ranger’s knot','Look for a ranger tangled in roots off the main road.','A knot used by the ridge watch. Someone tried to keep the warning from reaching the mill.',0],
-  village:['The miller’s tally','Leave the orchard by the south lane. Search for a traveller’s chest.','Four sacks went up the pass. The fifth entry is a person, hidden among the grain.',1],
-  mountain:['A frozen seal','Search below the watchtower before crossing the snowy bridge.','The wax bears a crown of cinders. The Sovereign sent the order to seal the pass.',2],
-  dungeon:['Raven charm','Wake both ravens, then claim the charm in the Vault.','Turn the birds toward each other and their wings form a map of the old observatory.',3],
-  ruins:['A brass star','Search the terrace beside the pool.','This star fits the empty socket in the orrery. Its longest ray points toward the reading room.',3],
-  interior:['The last letter','Look beside the seats in the southeast reading nook.','The apprentice made it home. His letter says the Guardian fought to keep the Heart safe.',0],
-  valley:['Pressed river mint','Search through the ferns near the market for the herbalist’s case.','Mint grows where the springs run clean. The river can heal if we keep the sluice open.',2,'wildwood-herbalist-cache'],
-  'region-0':['Firefly glass','Look for the firefly glade on a quiet forest trail.','Even a single spark can lead a lost patrol home. The Keeper kept a lantern here.',2,'firefly-cache'],
-  rootbound:['An oak tablet','Explore the hidden root terrace before leaving the sanctuary.','The oath carved here binds the Keeper to the people, never to a king.',0,'crypt-secret'],
-  'amber-hollow':['Amber wing','Find the hidden expedition chest in the Hollow.','A bee preserved in resin. The oldest hives survived by sharing water across the valley.',3,'amber-hollow-secret'],
-  'region-1':['The lost journal','Search the slopes for the frozen expedition journal.','The last page lists every miner by name. The foreman refused to abandon them.',1,'loot-frost-lore'],
-  frostmine:['A survey lens','Search the surveyor’s terrace beyond the work paths.','There are two beams inside this crystal. One warns the coast when the city goes dark.',1,'frostmine-secret'],
-  'region-2':['The keeper’s record','Look for the keeper’s record away from the main city road.','The Sovereign ordered the Beacon extinguished. One apprentice secretly kept the pilot flame alive.',3,'loot-beacon-lore'],
-  'clockwork-garden':['A copper seed','Search beyond the machinery for a hidden expedition chest.','This tiny spring winds itself in sunlight. We could light every cottage with one.',1,'clockwork-garden-secret'],
-  'region-3':['A salt-stained chart','Find the navigator’s chart on the coastal paths.','At low tide the reefs spell out the passage to the lantern cave.',2,'loot-coast-lore'],
-  'lantern-grotto':['The ferryman’s bell','Search the grotto for the hidden expedition chest.','The ferryman rang it through the smoke until the last boat reached the shore.',0,'lantern-grotto-secret'],
-  'region-4':['The forgekeeper’s key','Explore the side trails for the forgekeeper’s supply chest.','The key fits a village hearth. The Sunforge was built to warm homes, not a throne.',1,'trail-find-4-0']
+  gorge:['The ranger’s knot','The ridge watch uses a special knot. One of their patrols never returned.','A knot used by the ridge watch. Someone tried to keep the warning from reaching the mill.',0],
+  village:['The miller’s tally','The traveller who carried the tally smelled of fresh apples.','Four sacks went up the pass. The fifth entry is a person, hidden among the grain.',1],
+  mountain:['A frozen seal','The old watch kept a spare seal with its winter supplies.','The wax bears a crown of cinders. The Sovereign sent the order to seal the pass.',2],
+  dungeon:['Raven charm','There was more to the keeper’s duty than guarding the stairs.','Turn the birds toward each other and their wings form a map of the old observatory.',3],
+  ruins:['A brass star','The star has flecks of blue glaze on its rim.','This star fits the empty socket in the orrery. Its longest ray points toward the reading room.',3],
+  interior:['The last letter','The apprentice always read with a brass bookmark.','The apprentice made it home. His letter says the Guardian fought to keep the Heart safe.',0],
+  valley:['Pressed river mint','River mint is one of the first things to grow after a flood.','Mint grows where the springs run clean. The river can heal if we keep the sluice open.',2,'wildwood-herbalist-cache'],
+  'region-0':['Firefly glass','Fireflies settle in places sheltered from the wind.','Even a single spark can lead a lost patrol home. The Keeper kept a lantern here.',2,'firefly-cache'],
+  rootbound:['An oak tablet','The oldest roots have grown around something carved by hand.','The oath carved here binds the Keeper to the people, never to a king.',0,'crypt-secret'],
+  'amber-hollow':['Amber wing','The beekeepers sealed their best finds away from the hives.','A bee preserved in resin. The oldest hives survived by sharing water across the valley.',3,'amber-hollow-secret'],
+  'region-1':['The lost journal','An expedition left a record of the climb. Snow has covered the tracks.','The last page lists every miner by name. The foreman refused to abandon them.',1,'loot-frost-lore'],
+  frostmine:['A survey lens','A surveyor needs an unobstructed view.','There are two beams inside this crystal. One warns the coast when the city goes dark.',1,'frostmine-secret'],
+  'region-2':['The keeper’s record','Someone kept a second record of every night the light went out.','The Sovereign ordered the Beacon extinguished. One apprentice secretly kept the pilot flame alive.',3,'loot-beacon-lore'],
+  'clockwork-garden':['A copper seed','The gardeners kept their seeds safe from the moving parts.','This tiny spring winds itself in sunlight. We could light every cottage with one.',1,'clockwork-garden-secret'],
+  'region-3':['A salt-stained chart','Salt spray blurred the ink, but a navigator might still recognize it.','At low tide the reefs spell out the passage to the lantern cave.',2,'loot-coast-lore'],
+  'lantern-grotto':['The ferryman’s bell','The ferryman stowed his bell when the boats stopped running.','The ferryman rang it through the smoke until the last boat reached the shore.',0,'lantern-grotto-secret'],
+  'region-4':['The forgekeeper’s key','The forgekeeper left a spare key with the winter supplies.','The key fits a village hearth. The Sunforge was built to warm homes, not a throne.',1,'trail-find-4-0']
  };
  function collect(c){
   const h=c.heartJourney||c.returnRoute,q=c.forestQuest||h?.quest,r=q?.road;
@@ -137,8 +137,8 @@ window.HeartLegends=(()=>{
   if(h)return [2,'There are tracks in the snow. Someone carried the stolen fire up this pass.'];
   if(q?.road?.fragment)return [1,'The mill wheel feeds the beacon. Help me get the river turning again.'];
   if(q?.road?.completed)return [3,'The Guardian is caught in the same spell as the forest. Break the spell and bring the Heart home.'];
-  if(['m0','m1','m2'].every(id=>done.has(id)))return [2,'The miller left a trail of brass stars. Follow them through the pass to the Archive.'];
-  if(done.has('m0'))return [0,'I promised the ranger I\'d bring everyone back. Look for him along the road to the bridge.'];
+  if(['m0','m1','m2'].every(id=>done.has(id)))return [2,'The miller’s brother set out in search of a healing rite. His sister hasn’t heard from him since.'];
+  if(done.has('m0'))return [0,'I promised the ranger I\'d bring everyone back. Has anyone seen him since the storm?'];
   return [3,'Last night the Sunforge Sovereign stole the fire from every hearth in Alderwick. One spark survived inside the Emerald Heart.']
  }
  function voice(dialog,c){
@@ -227,14 +227,15 @@ const HeartRoute=(()=>{
   for(const z of JourneyGuide.positions){
    if(z.id.startsWith('region-')?done('m'+(4*z.chapter+3))&&h&&(!z.chapter?done('crypt-guardian')&&done('amber-hollow-boss'):true):RequiredStory.stops.find(t=>t.id===z.id)?.goals.every(done))cleared.add(z.id)
   }
-  dialog.querySelector('small').textContent='THE EMERALD HEART   /   '+cleared.size+' OF 17 PLACES RESTORED';
+  const branches=window.GuildRoads?.pins(c)||[];
+  dialog.querySelector('small').textContent='THE EMERALD HEART   /   '+cleared.size+' OF 17 PLACES RESTORED'+
+   (branches.length?'   ·   '+branches.filter(b=>b.done).length+' OF 2 SIDE STORIES':'');
   if(done('m19')){
    dialog.querySelector('h2').textContent=cleared.size===17?'The Emerald Heart is whole':'The Sunforge burns';
    dialog.querySelector('p').textContent=cleared.size===17?'From the mill to the coast, every road is open. Your party can return to any region to seek the treasures left behind.':'The rebuilding has begun. Visit the remaining landmarks to restore all 17 places.'
   }
   const side=dialog.querySelector('.heart-chart aside');
   HeartLegends.journal(dialog,c);
-  const secret=id=>HeartLegends.clue(c,id);
   const route=document.createElement('button');route.id='heart-travel';route.hidden=true;
   side.after(route);
   function offer(label,fn){
@@ -244,22 +245,29 @@ const HeartRoute=(()=>{
   function select(button,id){
    button.dataset.place=id;
    if(HeartLegends.sites[id]&&!HeartLegends.collect(c).includes(id)){
-    button.title=secret(id);
     button.dataset.keepsake='hidden'
    }
-   if(cleared.has(id)){button.dataset.restored='yes';button.setAttribute('aria-label',button.textContent+' restored')}
+   const branch=branches.find(b=>b.id===id);
+   if(branch)button.dataset.branch=branch.open?'open':'locked';
+   if(cleared.has(id)||branch?.done){button.dataset.restored='yes';button.setAttribute('aria-label',button.textContent+' restored')}
    button.addEventListener('click',()=>{
     route.hidden=true;
+    const trial=dialog.querySelector('.life-trial');
+    if(trial)trial.hidden=!!branch;
+    if(branch){
+     if(c.dungeon)return offer('Return to the surface first');
+     if($('studio-trails').open){
+      if(id==='yard'&&MillRoad.yardReady?.())return offer('Explore Alderwick Mill');
+      return offer('Back to gorge first')
+     }
+     return offer(branch.label,branch.go&&(()=>{dialog.close();branch.go()}))
+    }
     window.HeartExpansion?.region(side,id,cleared.has(id));
-    side.lastChild.textContent+=' '+secret(id);
     if(c.dungeon)return offer('Leave this area first');
     if($('studio-trails').open)return offer('Back to gorge first');
-    const onward=dialog.querySelector('#raven-next');
-    if(!campaign&&button.dataset.next==='yes'&&onward&&!onward.dataset.walk&&!h){
-     return offer(onward.textContent,()=>onward.click())
-    }
     if(road.includes(id)||id==='gorge'||id==='valley'){
      if(!r||!r.completed||id==='valley'&&!r.fragment)return offer(button.hasAttribute('aria-current')?'You are here':'Continue the story');
+     if(id==='valley'&&!r.valleyDone&&!window.RavenValley&&!campaign)return offer('Find a route to Wildwood');
      if(!campaign&&(id==='valley')===!!window.RavenValley&&!road.includes(id))return offer('You are here');
      return offer('Visit '+button.textContent.replace(/^[^A-Za-z]+/,''),()=>travel(id))
     }
@@ -268,17 +276,18 @@ const HeartRoute=(()=>{
     if(!zone)return;
     const n=zone.chapter;
     if(!JourneyGuide.status(c,zone).unlocked)return offer('Complete the preceding region');
+    // The gorge also uses m0–m3. Clearing it doesn't mean the party has
+    // taken the trail to Forest Path. Keep legacy visits with local progress.
+    const visited=c.rewardVisitedRegions?.includes(n)||c.completed.some(id=>n===0?
+     /^(crypt-|amber-hollow-)/.test(id):/^m\d+$/.test(id)&&Math.floor(Number(id.slice(1))/4)===n);
+    if(n!==c.viewChapter&&!visited)return offer('Find a way to this region');
     if(n!==c.viewChapter)return offer('Travel to '+JOURNEY_CHAPTERS[n].name,()=>{
      dialog.close();const picker=$('chapter-picker');picker.value=String(n);picker.dispatchEvent(new Event('change'))
     });
     if(id===key(c))return offer('You are here');
     const entrance=FOREST_NODES.find(x=>x.id===(id==='rootbound'?'crypt-entrance':id+'-entrance'));
     if(!entrance||!DungeonRules.visible(entrance))return offer('Finish the local objective first');
-    offer('Walk to entrance',()=>{
-     const path=MouseNavigation.route(n,c.explorePosition||MapRoutes.graphs[n].points.get('entry'),entrance,!RegionGates.open(n,c.completed));
-     if(!path?.length)return offer('Follow the regional objective');
-     dialog.close();MouseNavigation.path=path
-    })
+    offer('Explore '+JOURNEY_CHAPTERS[n].name)
    })
   }
   const pins=dialog.querySelectorAll('.heart-world button');
@@ -289,8 +298,7 @@ const HeartRoute=(()=>{
    const urgent=c.completed.includes('m4')&&missing.length&&c.viewChapter===1;
    if(urgent){
     dialog.querySelector('h2').textContent='Restore the forest wards';
-    dialog.querySelector('p').textContent='The Storm Key needs the Keeper’s oath and the apiary waters. Return to Forest Path and follow the marked trail.';
-    dialog.querySelector('[data-place="region-0"]').click()
+    dialog.querySelector('p').textContent='The Storm Key needs the Keeper’s oath and the apiary waters. Help the people of Forest Path restore both wards.';
    }
   }
  }
@@ -309,16 +317,16 @@ function illustrateAtlas(dialog,index){
   'region-0':[10,58],rootbound:[10,41],'amber-hollow':[17,77],
   'region-1':[45,14],frostmine:[63,10],'region-2':[59,36],
   'clockwork-garden':[53,54],'region-3':[73,62],'lantern-grotto':[89,75],'region-4':[89,12],
-  village:[35,71],mountain:[9,22],dungeon:[24,12],ruins:[25,46],interior:[28,29],
-  gorge:[39,48],valley:[42,32]
+  village:[32.5,71],mountain:[9,22],dungeon:[24,12],ruins:[25,46],interior:[28,29],
+  gorge:[39,48],valley:[42,32],yard:[48,71],tidebell:[89,55]
  };
  const approach=[
-  ['village','Alderwick Mill','The mill road climbs west through the forest to the snow line.'],
-  ['mountain','Frostglass Pass','Cross the snowy bridge to the vault in the mountainside.'],
-  ['dungeon','Twin Ravens','Defeat the Thornsentinel, open the charm chest and wake both ravens.'],
-  ['ruins','Autumn Orrery','Follow the orrery steps into the Archive.'],
+  ['village','Alderwick Mill','The village relies on its mill for flour and trade.'],
+  ['mountain','Frostglass Pass','The winter watch guarded this pass for generations.'],
+  ['dungeon','Twin Ravens','The vault has fallen silent. Awaken the stone ravens.'],
+  ['ruins','Autumn Orrery','Astronomers traced the skies here before the Heart broke.'],
   ['interior','Moonlit Archive','Recover the healing rite and return to the gorge.'],
-  ['gorge','Elderfall Gorge','Clear Mossgate, Whispering Hollow and the Ancient Crossing to open Mill Road.'],
+  ['gorge','Elderfall Gorge','Free the gorge so the mail can get through.'],
   ['valley','Wildwood Valley','Repair the sluice and light the ridge beacon to reach Frostpeak.']
  ];
  const roads=[
@@ -329,24 +337,20 @@ function illustrateAtlas(dialog,index){
   ...JourneyGuide.roads.map(({from,to})=>[from,to,to.startsWith('region-')?({'region-0':'18,52 30,41 35,26','region-1':'49,23 57,28','region-2':'67,42 75,54','region-3':'84,49 89,32 84,23'})[from]:''])
  ];
  const c=JourneyGuide.state.campaign;
+ const branches=window.GuildRoads?.pins(c)||[];
+ if(branches.length)roads.push(['village','yard','41,73'],['region-3','tidebell','81,55']);
  const here=c.heartJourney?c.dungeon?.id||'region-'+c.viewChapter:index<0?'gorge':approach[index]?.[0]||'region-1';
- const target=c.heartJourney?JourneyGuide.target(c):null;
  const roadState=c.forestQuest?.road||c.heartJourney?.quest?.road||c.returnRoute?.quest?.road;
- const wards=c.heartJourney&&c.viewChapter===1&&!c.dungeon&&c.completed.includes('m4')&&RequiredStory.missing(c,0).length;
- const next=wards?'region-0':target?.kind==='region-link'?'region-'+target.to:target?.kind==='dungeon'?(target.id==='crypt-entrance'?'rootbound':target.id.replace(/-entrance$/,'')):c.heartJourney?here:
- index<0||c.returnRoute?here:index===6?(c.completed.includes('valley-ridge-beacon')?'region-1':'valley'):index===5?(c.forestQuest?.road?.fragment?'valley':'gorge'):approach[index+1]?.[0];
  for(const [a,b,bends] of roads){
   const line=document.createElementNS('http://www.w3.org/2000/svg','polyline');
   line.setAttribute('points',[anchors[a].join(','),bends,anchors[b].join(',')].join(' '));
-  if((a===here&&b===next)||(b===here&&a===next))line.classList.add('active');
   world.firstChild.append(line)
  }
  function pin(id,label,picture,info){
   const b=document.createElement('button');
   b.type='button';b.dataset.place=id;b.textContent=label;
   if(id===here)b.setAttribute('aria-current','location');
-  if(next!==here&&id===next)b.dataset.next='yes';
-  const [x,y]=anchors[id];b.style.left=x+'%';b.style.top=y+'%';
+    const [x,y]=anchors[id];b.style.left=x+'%';b.style.top=y+'%';
   b.onclick=()=>{
    world.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
    b.setAttribute('aria-pressed','true');
@@ -354,22 +358,23 @@ function illustrateAtlas(dialog,index){
    side.firstChild.textContent=label;
    const advice=id==='gorge'&&roadState?
     (roadState.fragment?'The Guardian is free. The trail to Wildwood Valley is open.':
-     c.completed.includes('m3')?'Open the Guardian chest to recover the first fragment.':
-     roadState.completed?'The healing rite is ready. Cross the bridge and free the Guardian.':'Follow Mill Road to the Moonlit Archive for the healing rite.'):
+     c.completed.includes('m3')?'Recover the first fragment of the Emerald Heart.':
+     roadState.completed?'The healing rite is ready. Free the Guardian.':'Recover the healing rite to lift the thorns.'):
     id==='valley'&&(c.completed.includes('valley-ridge-beacon')||roadState?.valleyDone?.includes('valley-ridge-beacon'))?'The ridge beacon shines. The pass to Frostpeak is open.':
     id==='valley'&&c.completed.includes('valley-mill-sluice')?'The river flows again. Relight the ridge beacon.':info;
-   side.lastChild.textContent=(id===here?'You are here. ':id===next?'Next stop. ':'')+(id==='region-4'&&c.completed.includes('m19')?'The Sunforge lights the road home.':advice);
+   side.lastChild.textContent=(id===here?'You are here. ':'')+(id==='region-4'&&c.completed.includes('m19')?'The Sunforge lights the road home.':advice);
   };
   world.append(b)
  }
  for(const z of positions)pin(z.id,z.name,OutdoorGeography.asset(z.id)||SideGeography.asset(z.id),purposes[z.id]||arc[z.chapter].purpose);
  for(const [id,name,plan] of approach)pin(id,name,id==='valley'?'assets/wildwood-valley.webp':'assets/studio-'+(id==='gorge'?'forest':id)+'.webp',plan);
+ for(const branch of branches)pin(branch.id,branch.title,branch.preview,branch.hint);
  HeartRoute.decorate(dialog);
  HeartLegends.voice(dialog,c);
  const current=world.querySelector('[aria-current]');
  if(!world.querySelector('[aria-pressed=true]'))current?.click();
  const legend=document.createElement('div');legend.className='atlas-key';
- legend.textContent='◆ '+current.textContent+(world.querySelector('[data-next]')?'   →   '+world.querySelector('[data-next]').textContent:'')+'     ·     ✓ Restored';
+ legend.textContent='◆ '+current.textContent+'     ·     ✓ Restored';
  world.append(legend)
 }
 const sheet=document.createElement('style');
@@ -411,6 +416,10 @@ dialog#raven-atlas{width:min(1200px,97vw);max-height:96vh;overflow:auto;padding:
  #result.heart-ending #result-copy{font-size:16px}
 }
 .heart-world button[aria-current][data-keepsake=hidden]::after{color:#754010}
+#arena[data-boss=sunforge][data-boss-phase="1"]{box-shadow:inset 0 -44px 120px #ff71164d}
+#arena[data-boss=sunforge][data-boss-phase="2"]{box-shadow:inset 0 -55px 150px #ffe77466,inset 0 15px 100px #bc301844}
+#ha-retry>button:last-child{background:transparent;color:#ffe6b1;text-decoration:underline;border:0;font-size:14px}
+#lit-road{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;color:#ffe5a1;font:bold 14px Georgia;text-shadow:0 0 10px #ffae48}
 #result.heart-ending #result-title{font:clamp(32px,4vw,54px)/1.1 Georgia;margin:0;color:#ffe2a0}
 #result.heart-ending #victory-party{height:clamp(88px,18vh,145px);margin:0}
 #result.heart-ending #result-copy{max-width:620px;font:18px/1.35 Georgia;color:#fff3d4;margin:4px auto}
@@ -427,9 +436,9 @@ dialog#raven-atlas{width:min(1200px,97vw);max-height:96vh;overflow:auto;padding:
  const full=document.documentElement.hasAttribute('data-full-quest');
  const approach=()=>full&&live&&Q.active(live)&&!Q.gorgeClear(live.campaign);
  const steps=[
-  ['valley-timber-yard','Collect a board at the timber yard'],
+  ['valley-timber-yard','Find timber for the sluice'],
   ['valley-mill-sluice','Repair the mill sluice'],
-  ['valley-quarry-glass','Recover the beacon lens at the quarry'],
+  ['valley-quarry-glass','Recover the beacon lens'],
   ['valley-ridge-beacon','Relight the ridge beacon']
  ];
  const map=document.createElement('dialog'),open=document.createElement('button');
@@ -470,7 +479,7 @@ dialog#raven-atlas{width:min(1200px,97vw);max-height:96vh;overflow:auto;padding:
   MouseNavigation.clear();
   const c=s.campaign;
   map.innerHTML='<small>THE EMERALD HEART / WORLD MAP</small><h2 id="atlas-title"></h2><section class="world-slot"></section><p></p><div><button>Explore here</button></div>';
-  map.querySelector('h2').textContent=this.goalLine(c);
+  map.querySelector('h2').textContent=window.TrailStudy?.currentTask(c)||this.goalLine(c);
   map.querySelector('p').textContent=c.completed.includes('m19')?'The Sunforge burns. Explore for lost treasures.':this.arc[c.viewChapter].purpose+' Carry the Heart to the Sunforge.';
   map.querySelector('div button').onclick=()=>map.close();
   illustrateAtlas(map,7);map.showModal()
@@ -481,6 +490,30 @@ dialog#raven-atlas{width:min(1200px,97vw);max-height:96vh;overflow:auto;padding:
    const value=reward.call(this,s,...args);
    const victory=s.phase==='complete'&&s.campaign.completed.includes('m19');
    $('result').classList.toggle('heart-ending',victory);
+   $('lit-road')?.remove();
+   $('homecoming')?.remove();
+   if(s.phase==='victory'&&s.campaign.heartJourney){
+    const id=s.campaign.battleNode;
+    if(id==='m4'&&RequiredStory.missing(s.campaign,0).length){
+     $('result-copy').textContent='Two forest wards have gone dark below the pass. Return to Forest Path and help Rootbound Sanctuary and Amber Hollow before climbing higher.'
+    }
+    if(id==='m11'||id==='m15'){
+     window.RoadHome?.begin(s.campaign,id==='m11'?'clock':'ferry');
+     $('result-copy').textContent=id==='m11'?
+      'The great wheel turns. One by one, lamps light the road to the Sunken Coast.':
+      'The lighthouse shines over the water. A ferry turns toward you, bound for the Ashen Highlands.'
+    }
+   }
+   if(victory){
+    const lights=document.createElement('div');lights.id='lit-road';
+    for(const place of ['Sunforge','Coast','Asterfall','Frostpeak','Alderwick Mill','Hearthvale']){
+     const lamp=document.createElement('span');lamp.textContent='◆ '+place;
+     lights.append(lamp);
+     if(!MotionPreference.reduced())lamp.animate([{opacity:.25},{opacity:1}],{duration:550,delay:350*(lights.children.length-1),fill:'backwards'})
+    }
+    $('result-copy').after(lights);
+    window.RoadHome?.endingChoice()
+   }
    if(victory){
     $('progress').textContent='CHAPTER 5 / ASHEN HIGHLANDS';
     $('result-eyebrow').textContent='THE EMERALD HEART / JOURNEY COMPLETE';
@@ -488,7 +521,7 @@ dialog#raven-atlas{width:min(1200px,97vw);max-height:96vh;overflow:auto;padding:
     // Keep the illustrated equipment card and remove the duplicate drop list.
     const reward=$('reward'),card=reward.querySelector('#item-reward-art');
     if(card)reward.replaceChildren('Level '+s.level+'  /  '+s.gold+' gold',card);
-    $('result-copy').textContent='The last beacon answers. Across the coast and over Frostpeak, the lights of Alderwick Mill flicker back to life.';
+    $('result-copy').textContent='The signal crosses the sea and the mountains. In Hearthvale, the courier sets one last letter on the Guildhall table. This one is for you.';
     $('result').style.setProperty('--heart-land','url("'+OutdoorGeography.asset('region-4')+'")');
     $('advance').textContent='Explore the restored world';
    }
@@ -504,7 +537,8 @@ dialog#raven-atlas{width:min(1200px,97vw);max-height:96vh;overflow:auto;padding:
   }
   const result=bind.call(this,s,save,...rest);
   const visit=s?.campaign.forestQuest.road?.visit;
-  if(visit)queueMicrotask(()=>MillRoad.revisit(visit));
+  if(s?.campaign.guild?.trip?.origin==='mill'&&s.campaign.forestQuest.road?.onRoad)queueMicrotask(()=>MillRoad.restoreYard());
+  else if(visit)queueMicrotask(()=>MillRoad.revisit(visit));
   else if(window.TrailStudy&&s?.phase==='world'&&s.campaign.forestQuest?.road?.onRoad&&!s.campaign.forestQuest.road.completed)queueMicrotask(()=>MillRoad.enterTrail());
   sync();return result
  };
@@ -514,7 +548,7 @@ dialog#raven-atlas{width:min(1200px,97vw);max-height:96vh;overflow:auto;padding:
   if(valley&&s.phase==='world'){
    $('world-title').textContent='Wildwood Valley';
    $('progress').textContent='WILDWOOD VALLEY · '+steps.filter(([id])=>has(id)).length+' / 4 TASKS';
-   $('explore-tip').textContent=task()?.[1]||'Beacon lit. Open World map to cross to Frostpeak.';
+   $('explore-tip').textContent=task()?.[1]||'Beacon lit. Find a way to Frostpeak.';
   }
   sync();return result;
  };
@@ -522,8 +556,8 @@ dialog#raven-atlas{width:min(1200px,97vw);max-height:96vh;overflow:auto;padding:
  Q.result=function(s,...args){
   const value=result.call(this,s,...args);
   if(s.phase==='complete'&&s.campaign.forestQuest.road?.completed&&!valley){
-   $('result-copy').textContent='The Guardian yields. A green light shines through the lid of a chest on the far bank.';
-   $('advance').textContent='Return to the Guardian chest';
+   $('result-copy').textContent='The Guardian is free. One fragment of the Emerald Heart is still missing.';
+   $('advance').textContent='Return to the gorge';
    const title=$('result').querySelector('h1,h2');if(title)title.textContent='The Guardian is free';
   }
   return value;
@@ -534,45 +568,24 @@ dialog#raven-atlas{width:min(1200px,97vw);max-height:96vh;overflow:auto;padding:
   const r=saved?.campaign?.forestQuest?.road;
   if(!r||!!r.fragment!==!!road().fragment||r.region!==road().region)throw Error('Could not save this crossing. Check browser storage.');
  }
- function show(){
-  const r=road();if((!r&&!approach())||live.phase!=='world')return;
-  const done=has('m3'),next=task();
-  const index=approach()?-1:valley?6:r.completed&&!$('studio-trails').open?5:['village','mountain','dungeon','ruins','interior'].indexOf(r.area);
-  map.innerHTML='<small>THE EMERALD HEART &nbsp; / &nbsp; WORLD MAP</small><h2 id="atlas-title"></h2><section class="world-slot"></section><p></p><div></div>';
-  const title=map.querySelector('h2'),copy=map.querySelector('p'),actions=map.querySelector('div');
-  function action(label,fn){
-   const b=document.createElement('button');b.textContent=label;b.className='primary';b.id='raven-next';if(/^(Walk to |Follow the trail|Resume Mill Road)/.test(label))b.dataset.walk='yes';
-   b.onclick=()=>{try{fn()}catch(err){copy.textContent=err.message}};actions.append(b)
+ Q.claimHeart=()=>{
+  const c=live?.campaign,r=road(),p=c?.explorePosition,n=FOREST_NODES.find(n=>n.id==='m3');
+  if(!r?.completed||r.fragment||!has('m3')||!p||!n||valley||live.phase!=='world'||
+    c.dungeon||$('studio-trails').open||map.open||Math.hypot((p.x-n.x)*1.5,p.y-n.y)>3.2)return false;
+  r.fragment=true;persist();sync();
+  window.TrailStudy?.refresh();window.TrailStudy?.notify('Emerald fragment recovered · The way to Wildwood is open.');
+  return true
+ };
+ Q.crossTrail=id=>{
+  const r=road(),p=live?.campaign?.explorePosition;
+  if(!p||!r?.fragment||!has('m3')||live.phase!=='world'||live.campaign.dungeon||$('studio-trails').open||map.open)return;
+  const near=(x,y)=>Math.hypot((x-p.x)*1.5,y-p.y)<=1.55;
+  if(id==='wildwood-trail'&&!valley&&near(1502/15.36,397/10.24)){
+    if(r.valleyDone)return HeartRoute.travel('valley');
+    r.gorgePosition=live.campaign.explorePosition;r.region='valley';const c=live.campaign;c.location='entry';delete c.explorePosition;delete c.pendingJourney;
+    persist();location.reload()
   }
-  const travel=id=>{
-   map.close();
-   if(!Q.walkTo(id))$('explore-tip').textContent='Path unavailable. Try the world map again after the current action.';
-  };
-  if(live.campaign.returnRoute&&$('studio-trails').open){
-   title.textContent='Search the old road';copy.textContent='Follow clues in your journal to find unclaimed treasure.';
-   action('Back to the road',()=>map.close())
-  }else if(live.campaign.returnRoute){
-   title.textContent='Explore the Heartlands';
-   copy.textContent='Seek hidden caches or select a visited place. Your expedition is waiting.';
-   action('Resume expedition',()=>HeartRoute.travel('return'))
-  }else if(approach()){
-   const objective=!has('m0')?'Mossgate':!has('m1')?'Whispering Hollow':'the Ancient Crossing';
-   title.textContent='Elderfall Gorge · '+(has('m1')?'Open ':'Clear ')+objective;
-   copy.textContent='Restore the Emerald Heart and carry it to the Sunforge. Clear Gate, Hollow and Bridge in any order.';
-   action('Walk to '+objective,()=>{
-     map.close();
-     if(window.ForestFastPlay?.fast(live))$('forest-next-stop').click();
-     else $('forest-follow').click();
-   });
-  }else if(valley){
-   title.textContent=next?next[1]:'The valley beacon shines';
-   copy.textContent=next?(has('valley-mill-sluice')?'The river is moving again. Send word to the ridge watch.':'The miller’s brother is safe. Restore the river by replacing the broken sluice board.'):'The watch has opened the northern pass. Carry the Heart to Frostpeak and seek the Storm Key.';
-   if(next){
-    copy.textContent+=' Follow the trail to the marker.';
-    action('Follow the trail',()=>travel(next[0]));
-   }
-   else if(r.fragment&&has('m3'))action('Cross to Frostpeak',()=>{
-    if(task()||!valley||live.phase!=='world')return;
+  if(id==='ridge-trail'&&valley&&near(84.5,14.5)&&!task()){
     persist();
     const source=localStorage.getItem(Q.slot),s=JSON.parse(source),c=s.campaign;
     c.forestQuest.road.valleyPosition=c.explorePosition;c.heartJourney={quest:c.forestQuest,completed:c.completed};
@@ -587,27 +600,41 @@ dialog#raven-atlas{width:min(1200px,97vw);max-height:96vh;overflow:auto;padding:
     localStorage.setItem(Q.slot+'-ridge',source);
     localStorage.setItem(Q.slot,JSON.stringify(s));
     location.reload()
-   });
+  }
+ };
+ function show(){
+  const r=road();if((!r&&!approach())||live.phase!=='world')return;
+  const done=has('m3'),next=task();
+  const index=approach()?-1:valley?6:r.completed&&!$('studio-trails').open?5:['village','mountain','dungeon','ruins','interior'].indexOf(r.area);
+  map.innerHTML='<small>THE EMERALD HEART &nbsp; / &nbsp; WORLD MAP</small><h2 id="atlas-title"></h2><section class="world-slot"></section><p></p><div></div>';
+  const title=map.querySelector('h2'),copy=map.querySelector('p'),actions=map.querySelector('div');
+  function action(label,fn){
+   const b=document.createElement('button');b.textContent=label;b.className='primary';b.id='raven-next';
+   b.onclick=()=>{try{fn()}catch(err){copy.textContent=err.message}};actions.append(b)
+  }
+  if(live.campaign.returnRoute&&$('studio-trails').open){
+   title.textContent='Search the old road';copy.textContent='Follow clues in your journal to find unclaimed treasure.';
+   action('Back to the road',()=>map.close())
+  }else if(live.campaign.returnRoute){
+   title.textContent='Explore the Heartlands';
+   copy.textContent='Seek hidden caches or select a visited place. Your expedition is waiting.';
+   action('Resume expedition',()=>HeartRoute.travel('return'))
+  }else if(approach()){
+   title.textContent=window.TrailStudy?.currentTask(live.campaign)||'Free Elderfall Gorge';
+   copy.textContent='Clear the gorge so the mail can get through. Take on the three guards in any order.';
+  }else if(valley){
+   title.textContent=next?next[1]:'The valley beacon shines';
+   copy.textContent=next?(has('valley-mill-sluice')?'The river is moving again. Send word to the ridge watch.':'The miller’s brother is safe. Restore the river by replacing the broken sluice board.'):'The watch has opened the northern pass. Carry the Heart to Frostpeak and seek the Storm Key.';
   }else if(!r.completed){
-   title.textContent='Find the healing rite';copy.textContent='Follow the trail from the mill to the archive, then return to the gorge.';
-   action('Resume Mill Road',()=>{map.close();if(!$('studio-trails').open)$('mill-road').click()});
+   title.textContent='Find the healing rite';copy.textContent='The miller’s brother set out to find a cure for the thorns.';
   }else if(!done){
    title.textContent='Face the Forest Guardian';
-   copy.textContent='The miller’s brother made it home. The rite gave you a healing potion. Cross the bridge and free the Guardian from the broken Heart.';
-   action('Walk to the Guardian',()=>travel('m3'));
+   copy.textContent='The miller’s brother made it home. The healing rite has lifted the thorns. Free the Guardian.';
   }else if(!r.fragment){
-   title.textContent='The Guardian’s chest';copy.textContent='The corruption lifts from the forest. The Guardian left something for you.';
-   const chest=new Image();chest.src='assets/map-painted-chest-closed.webp';chest.alt='Guardian chest';copy.before(chest);
-   action('Open chest',()=>{r.fragment=true;persist();sync();show()});
+   title.textContent='Claim the Heart fragment';copy.textContent='The Guardian is free. Recover what was left in the gorge.';
   }else{
    title.textContent='Emerald Heart · First fragment';
-   copy.textContent='The fragment reveals a trail to Wildwood Valley. Carry it downstream and repair the mill sluice.';
-   const chest=new Image();chest.src='assets/map-painted-chest-open.webp';chest.alt='Opened chest';copy.before(chest);
-   action('Travel to Wildwood',()=>{
-    if(r.valleyDone)return HeartRoute.travel('valley');
-    r.gorgePosition=live.campaign.explorePosition;r.region='valley';const c=live.campaign;c.location='entry';delete c.explorePosition;delete c.pendingJourney;
-    persist();location.reload()
-   });
+   copy.textContent='The fragment reveals a trail to Wildwood Valley. Help its people restore the river.';
   }
   if(valley&&r.fragment){
    const token=document.createElement('small');token.textContent='First Emerald Heart fragment recovered';actions.before(token);
@@ -623,10 +650,6 @@ dialog#raven-atlas{width:min(1200px,97vw);max-height:96vh;overflow:auto;padding:
   if(approach())return;
   if(road()?.visit)return;const key=valley?'valley':!road().completed?'road':has('m3')?'chest':'guardian';
   if(key===last)return;last=key;
-  if(key==='chest'&&window.TrailStudy&&!road().fragment){
-   road().fragment=true;persist();sync();
-   window.TrailStudy.notify('Emerald fragment found! Wildwood is open.');
-  }
   if(key!=='road'&&!document.querySelector('dialog[open]')){if(window.TrailStudy)TrailStudy.refresh();else show()}
  };
  new MutationObserver(observe).observe($('game'),{attributes:true,attributeFilter:['data-scene']});

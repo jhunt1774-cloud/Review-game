@@ -1,6 +1,14 @@
 // Recorded CC0 Foley plus licensed ElevenLabs celebration/defense cues; no synthesized fallback.
 (()=>{'use strict';const proto=CombatAudio.prototype,unlock=proto.unlock;
 const groups={
+ // Reuse the local effects bus and recorded foley. No new audio files.
+ 'road-letter':[['dodge-cloth']],
+ 'road-mill':[['heal-water'],['wood-hit-1']],
+ 'road-wheel':[['wood-hit-0','wood-hit-1']],
+ 'road-miners':[['metal-hit-0'],['dodge-cloth']],
+ 'road-clock':[['metal-hit-1'],['magic-air']],
+ 'road-ferry':[['bronze-bell']],
+ 'road-signal':[['magic-glass']],
  "bronze-bell":[["bronze-bell"]],"open-dodge":[["open-dodge"]],"open-parry":[["open-parry"]],
  'level-up':[['reward-level-up']], 'chest-open':[['reward-treasure-chest']], 'rare-item':[['reward-rare-item']], 'quest-complete':[['reward-quest-complete']], 'area-unlocked':[['reward-area-unlocked']],
  'signature-0':[['battle-axe-release']], 'signature-1':[['battle-brom-hammer-skill']], 'signature-2':[['battle-lira-arrow-skill']], 'signature-3':[['battle-seren-ice-skill']],

@@ -6,7 +6,7 @@
  <div id="champ-setup"><p>Choose one hero. Beat four challengers, then face the guardian. Each victory grants a level and restores up to 24 HP.</p>
  <div id="champ-cards"></div><label>Question bank<select id="champ-bank"></select></label>
  <p class="small">A separate practice run. Your adventure stays where you left it.</p>
- <button class="primary" id="champ-start">Enter the arena</button> <button id="champ-duel">Hammer Duel</button> <button class="primary" id="champ-energy">Energy Duel · Brom</button></div>
+ <button class="primary" id="champ-start">Start the duel</button> <button id="champ-duel">Hammer Duel</button> <button class="primary" id="champ-energy">Energy Duel · Brom</button></div>
  <section id="champ-score" hidden><h3></h3><p></p><button class="primary" id="champ-next"></button> <button id="champ-home">Main menu</button></section>`;
  const badge=document.createElement('div');badge.id='champ-badge';badge.innerHTML='<strong id="champion-round"></strong><button id="champ-exit">End run</button>';
  document.body.append(dlg);$('progress').before(badge);

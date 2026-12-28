@@ -10,27 +10,32 @@
    void RegionLoader.warm(0,0,'m0');
   },
   sync(s){this.state=s;const fast=this.fast(s);$('game').dataset.forestFast=String(fast);if(!$('forest-location-map'))this.create();$('forest-location-map').hidden=!fast;if(!fast){for(const [button,home]of this.homes){home.marker.before(button);button.onclick=home.action;home.marker.remove();}this.homes.clear();return;}
-   $('forest-follow').textContent='Go to next encounter';$('forest-trail-board').dataset.compact='true';$('explore-tip').textContent=Q.complete(s.campaign)?'Forest restored. Explore or return to camp.':'Choose a place, or explore with WASD / arrows.';$('world-objective').textContent=Q.complete(s.campaign)?'Forest restored':'Next: '+(labels[Q.next(s.campaign)]||'Explore');
+   $('forest-follow').textContent='Ask for a clue';$('forest-trail-board').dataset.compact='true';$('explore-tip').textContent=Q.complete(s.campaign)?'Forest restored. Explore or return to camp.':'Click to explore or use WASD or the arrow keys.';$('world-objective').textContent=Q.complete(s.campaign)?'Forest restored':'Next: '+(labels[Q.next(s.campaign)]||'Explore');
    for(const id of ['world-changes','open-world-atlas'])if($(id)&&$(id).parentElement!==$('camp-shortcuts')){const button=$(id),marker=document.createComment('world control');button.before(marker);this.homes.set(button,{marker,action:button.onclick});$('camp-shortcuts').append(button);}
    for(const id of ['forest-return','forest-canopy','forest-recap']){const button=$(id);if(button.parentElement!==$('forest-camp-welcome')){const action=button.onclick,marker=document.createComment('camp travel');button.before(marker);this.homes.set(button,{marker,action});button.onclick=()=>{if($('map-dialog').open)$('close-map-dialog').click();action();};$('forest-camp-welcome').append(button);}}
    const next=Q.next(s.campaign),travel=$('forest-next-stop');
    travel.hidden=!labels[next]||Q.complete(s.campaign)||next==='m3'&&!Q.available(s.campaign,{id:next});
    if(!travel.hidden){
-    travel.textContent='Walk to '+labels[next]+' →';
+    travel.textContent='Clue · '+labels[next];
+    travel.setAttribute('aria-expanded','false');$('forest-tip').hidden=true;$('forest-tip').dataset.clue='';
     travel.disabled=!Q.available(s.campaign,FOREST_NODES.find(n=>n.id===next));
    }
-   for(const button of $('forest-location-map').querySelectorAll('[data-place]')){const id=button.dataset.place,n=id==='merchant'?{id,global:true}:FOREST_NODES.find(n=>n.id===id),done=s.campaign.completed.includes(id),available=id==='merchant'||Q.available(s.campaign,n)||done;button.disabled=!available;button.dataset.done=String(done);button.dataset.next=String(id===next);button.title=(labels[id]||n.name)+(done?' · cleared':available?' · walk here':' · locked');button.setAttribute('aria-label',button.title);
-    if(id===next)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
-    if(n.forestFind)button.hidden=!s.campaign.completed.includes('m0')||!available;}
+   // Only cleared places become return destinations.
+   for(const button of $('forest-location-map').querySelectorAll('[data-place]')){
+    const id=button.dataset.place,cleared=s.campaign.completed.includes(id);
+    button.hidden=button.disabled=!cleared;button.dataset.done=String(cleared);
+    button.title=cleared?'Return to '+button.textContent:'';
+    if(!cleared)button.style.display='none';else button.style.removeProperty('display')
+   }
   },
-  create(){const box=document.createElement('aside');box.id='forest-location-map';box.setAttribute('aria-label','Forest destinations');box.innerHTML='<button id="forest-mini-toggle" aria-expanded="true">Forest map −</button><button type="button" id="forest-next-stop" hidden></button><div id="forest-mini-body"><div id="forest-mini-ground"><i id="forest-mini-party" aria-label="Your party"></i></div><div id="forest-mini-stops"></div></div>';$('map-viewport').append(box);
+  create(){const box=document.createElement('aside');box.id='forest-location-map';box.setAttribute('aria-label','Forest progress');box.innerHTML='<button id="forest-mini-toggle" aria-expanded="true">Forest map −</button><button type="button" id="forest-next-stop" aria-controls="forest-tip" hidden></button><div id="forest-tip" aria-live="polite" hidden style="padding:9px 12px;background:#122d26;color:#ffedc3;font:600 14px/1.35 system-ui"></div><div id="forest-mini-body"><div id="forest-mini-ground"><i id="forest-mini-party" aria-label="Your party"></i></div><div id="forest-mini-stops"></div></div>';$('map-viewport').append(box);
    $('forest-next-stop').onclick=()=>{
     const s=this.state;
     if(!this.fast(s)||s.phase!=='world'||Q.complete(s.campaign))return;
     const next=Q.next(s.campaign);
-    if(labels[next])Q.walkTo(next);
+    if(labels[next])Q.clue(next);
    };
-   for(const [id,label]of Object.entries(labels)){const b=document.createElement('button');b.type='button';b.dataset.place=id;b.textContent=label;b.className='forest-mini-place';b.onclick=()=>Q.walkTo(id);$('forest-mini-ground').append(b);}for(const [id,label]of [['forest-supplies','Supplies'],['forest-spirit','Spirit'],['forest-ranger','Ranger']]){const b=document.createElement('button');b.dataset.place=id;b.textContent=label;b.onclick=()=>Q.walkTo(id);$('forest-mini-stops').append(b);}$('forest-mini-toggle').onclick=()=>{const body=$('forest-mini-body');body.hidden=!body.hidden;$('forest-mini-toggle').setAttribute('aria-expanded',String(!body.hidden));$('forest-mini-toggle').textContent=body.hidden?'Forest map +':'Forest map −';};},
+   for(const [id,label]of Object.entries(labels)){const b=document.createElement('button');b.type='button';b.dataset.place=id;b.textContent=label;b.className='forest-mini-place';b.onclick=()=>{if(this.state?.campaign.completed.includes(id))Q.walkTo(id)};$('forest-mini-ground').append(b);}for(const [id,label]of [['forest-supplies','Supplies'],['forest-spirit','Spirit'],['forest-ranger','Ranger']]){const b=document.createElement('button');b.dataset.place=id;b.textContent=label;b.onclick=()=>{if(this.state?.campaign.completed.includes(id))Q.walkTo(id)};$('forest-mini-stops').append(b);}$('forest-mini-toggle').onclick=()=>{const body=$('forest-mini-body');body.hidden=!body.hidden;$('forest-mini-toggle').setAttribute('aria-expanded',String(!body.hidden));$('forest-mini-toggle').textContent=body.hidden?'Forest map +':'Forest map −';};},
   map(c,p){if(!this.fast())return;this.warmOpeningBattle(c);const mini=$('forest-mini-ground'),background=$('world-overview').style.backgroundImage;if(mini.style.backgroundImage!==background)mini.style.backgroundImage=background;if(this.layoutGraph!==MapRoutes.graphs[0]||this.layoutMini!==mini){
     this.layoutGraph=MapRoutes.graphs[0];this.layoutMini=mini;
     for(const b of mini.querySelectorAll('[data-place]')){

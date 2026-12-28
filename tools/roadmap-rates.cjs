@@ -60,7 +60,7 @@ run(async({page,origin,assert,main,body,shot,download,upload})=>{
      results.attempts[14].corrected=true;
      console.log('Closing on a missed road question preserved the first try and resumed the correction')
     }
-    await p.locator('#study-trail').getByText('More',{exact:false}).first().click();
+    await p.locator('#study-trail').getByRole('button',{name:/^More\b/}).click();
     const second=await download(p,'#study-tools button:has-text("Download my results")',true);
     assert.deepEqual(second,results);
     await p.reload();await p.waitForSelector('#studio-trails[open]',{timeout:18000});
@@ -94,8 +94,8 @@ run(async({page,origin,assert,main,body,shot,download,upload})=>{
   if(visible.includes('trail-walk')){
    await p.waitForTimeout(550);
    console.log('Walking',await p.innerText('#trail-heading'));
-   if(++walks>7)throw Error('Walk repeated');
-   await p.click('#trail-walk');await p.waitForTimeout(510);continue
+   if(++walks>11)throw Error('Walk repeated');
+   await require('./roadmap-explore.cjs')(p);await p.waitForTimeout(510);continue
   }
   if(visible.includes('begin-encounter')){await p.click(visible);continue}
   if(visible.includes('advance')){

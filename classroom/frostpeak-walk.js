@@ -148,7 +148,7 @@
     return;
    }
    const label=journal?'Read the journal · E':station?
-    (expedition.aid==='helped'?'Visit the field medic · E':'Speak to the climbers · E'):mine?(expedition.mineSurveyed?'Enter Frostpeak Mine · E':'Survey the mine approach · E'):'';
+    (expedition.aid==='helped'?'Visit the field medic · E':'Speak to the climbers · E'):mine?(expedition.mineSurveyed?'Explore the ice cave · E':'Survey the mine approach · E'):'';
    if(interact.textContent!==label)interact.textContent=label;
    interact.hidden=!label;
    interact.dataset.place=journal?'journal':station?'station':mine?'mine':'';

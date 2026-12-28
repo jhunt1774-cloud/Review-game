@@ -37,6 +37,10 @@
    </section>`;
   by('game').append(village);
   const panel=by('hv-panel'),body=by('hv-body'),map=village.querySelector('.hv-map');
+  if(document.documentElement.hasAttribute('data-full-quest')){
+    const travel=button('Back to trail',()=>village.close());
+    travel.id='hv-return';by('hv-back').after(travel)
+  }
   const state=()=>api.current?.()||fast.state, camp=()=>state().campaign;
   const home=()=>camp().forestQuest||camp().heartJourney?.quest||{};
   const beyond=()=>!!camp().heartJourney;
@@ -54,7 +58,9 @@
   };
   let selected=0;
   function paint(){
-    window.HeartExpansion?.paint(map,state());const total=names.filter((_,i)=>done(i)).length;
+    window.HeartExpansion?.paint(map,state());
+    window.RoadHome?.square(map,state());
+    const total=names.filter((_,i)=>done(i)).length;
     by('hv-count').textContent=total+' / 4 restored';
     pins.slice(0,4).forEach((pin,i)=>{
       pin.dataset.lit=done(i);
@@ -63,8 +69,11 @@
     });
     const featured=exhibit();
     by('hv-display').replaceChildren(...(featured>=0?[art(featured)]:[]));
-    by('hv-news').textContent=total?effects[total-1]:'Bring the village back to life';
-    by('hv-next').textContent=total===4?'Choose a trophy for the spring.':'Clear '+names[total]+' to restore the '+sites[total].toLowerCase()+'.';
+    const missing=names.findIndex((_,i)=>!done(i));
+    by('hv-news').textContent=window.RoadHome?.headline(camp())||(total?effects[total-1]:'Bring the village back to life');
+    by('hv-next').textContent=done(19)?'Open the Guildhall to read it.':missing<0?'Choose a trophy for the spring.':
+      missing===3&&window.RoadHome&&!home().road?.completed?'Follow Mill Road to the Moonlit Archive for the healing rite.':
+      'Clear '+names[missing]+' to restore the '+sites[missing].toLowerCase()+'.';
   }
   function visit(){
     if(!state()||state().phase!=='world'||(!fast.fast()&&!(full&&beyond()))||camp().forestQuest?.road?.visit)return;
@@ -74,6 +83,10 @@
     map.style.backgroundImage='url('+artRoot+'hearthvale.webp)';
     panel.hidden=true;map.inert=false;map.classList.toggle('still',by('movement-mode').value==='still');paint();village.showModal();
   }
+  api.openLetter=()=>{
+    if(!camp()?.heartJourney||!done(19))return;
+    visit();if(village.open)show(2);
+  };
   function back(){
     panel.hidden=true;map.inert=false;paint();pins[selected].focus();
   }
@@ -90,6 +103,7 @@
     selected=i;panel.hidden=false;map.inert=true;body.replaceChildren();status('');
     by('hv-label').textContent=sites[i]||'Armory';if(i===4)armory();
     by('hv-back').focus();
+    if(i<4)window.RoadHome?.post(body,camp(),i);
     if(i===0)forge();
     if(i===1)inn();
     if(i===2)guild();
@@ -166,13 +180,14 @@
     }
     if(api.atCamp())body.append(button('Open camp supplies',leave(()=>by('open-map-party').click()),'hv-gold'));
     else if(done(1))body.append(button('Take shortcut to camp',leave(()=>by('forest-camp').click()),'hv-gold'));
-    else body.append(button('Walk to camp',leave(()=>quest.walkTo('merchant')),'hv-gold'));
+    else body.append(make('p','Find the travelling camp to rest.'));
   }
   function guide(){return button('Open field guide',leave(()=>by('relic-open').click()),'hv-gold')}
   function worldMap(){
-    return button('Open 17-area map',leave(()=>JourneyGuide.openAtlas()),'hv-gold');
+    return button(window.GuildRoads?'Open the world map':'Open 17-area map',leave(()=>JourneyGuide.openAtlas()),'hv-gold');
   }
   function guild(){
+    if(full)window.GuildRoads?.inTown(body,state(),()=>village.close());
     if(full && window.HeartLegends){
       const n=HeartLegends.count(camp()),next=HeartLegends.milestones.find(([at])=>at>n);
       body.append(make('b',n+' / 17 keepsakes found','hv-milestone'),
@@ -180,12 +195,14 @@
       if(beyond())return;
     }
     const next=quest.next(camp());
-    body.append(make('p',next?'Scout the next encounter or follow the trail from here.':'Every road is open. Revisit your victories in the field guide.'));
+    body.append(make('p',next?'Review your encounters. The remaining guards are still on patrol.':'Every road is open. Revisit your victories in the field guide.'));
     sites.forEach((name,i)=>{
       body.append(make('div',(done(i)?'✓  ':'◇  ')+names[i]+'  ·  '+name,'hv-line'));
     });
     body.append(guide());
-    if(next)body.append(button('Walk to '+names[Number(next[1])],leave(()=>by('forest-next-stop').click()),'hv-gold'));
+    if(next==='m3'&&window.RoadHome&&!home().road?.completed){
+      body.append(make('p','Recover the healing rite to lift the thorns.'))
+    }
   }
   function armory(){
     const s=state(), c=s.campaign, inv=c.equipmentLoot, E=EquipmentAppearance, loot=EquipmentLoot;
@@ -259,7 +276,9 @@
       compare.textContent=original?(worn?'Preview without item':'Show preview'):'Show current gear';
       figure.textContent='Preparing preview…';
       try{
-        const pose=await window.PartyMotion?.figure?.(s,role,gear)||await E.frame(PartyAppearance.member(s,role),'battle',0,role,gear);
+        const member=PartyAppearance.member(s,role);
+        const pose=window.GuildRecruits?.outfit(member,gear)||
+          await window.PartyMotion?.figure?.(s,role,gear)||await E.frame(member,'battle',0,role,gear);
         if(token!==revision||!shell.isConnected)return;
         pose.setAttribute('role','img');pose.setAttribute('aria-label',heroes[role].name+' · '+caption.textContent);
         figure.replaceChildren(pose);

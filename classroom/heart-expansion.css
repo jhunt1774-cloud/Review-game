@@ -14,10 +14,9 @@
 
 .life-yard{position:absolute;inset:0;pointer-events:none}
 .life-yard.evening{background:radial-gradient(circle at 16% 50%,#ff992620,transparent 20%),radial-gradient(circle at 85% 48%,#ffe06814,#20164583 27%,#0f1736af 80%)}
-.life-flag{position:absolute;top:25.4%;text-align:center;width:2.55%;height:7.5%;font:700 clamp(10px,1.55vw,23px)/1.6 Georgia;color:#ffdf8b;clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);border-top:3px solid #ffcf77;box-shadow:inset 0 0 0 2px #d6af61}
+.life-flag{background-image:linear-gradient(95deg,#190e0666,transparent 17%,#ffcd6f40 28%,#0004 55%,transparent 71%,#fff2 80%,#26170f66);text-shadow:0 1px 2px #37200b;position:absolute;top:25.4%;text-align:center;width:2.55%;height:7.5%;font:700 clamp(10px,1.55vw,23px)/1.6 Georgia;color:#ffdf8b;clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);border-top:3px solid #ffcf77;box-shadow:inset 0 0 0 2px #d6af61}
 .life-resident{position:absolute;width:6.3%;filter:drop-shadow(0 5px 3px #0007)}
-.life-bed{position:absolute;bottom:18%;width:10%;height:8%;border-bottom:8px solid #406027;border-radius:50%}
-.life-bed i{font:clamp(12px,1.9vw,27px) Georgia;position:absolute;text-shadow:0 5px 1px #153a1b,0 1px 3px #153a1b}
+.life-bed{position:absolute;bottom:18%;width:9.4%;height:auto}
 .life-water{position:absolute;top:54%;left:42%;width:16%;height:6%;border-radius:50%;box-shadow:0 0 13px 6px #90fff4,inset 0 0 8px #7ceafe}
 @media(max-width:580px){#hearthvale .hv-head>div{display:none}}
 
@@ -78,3 +77,4 @@ dialog.life-puzzle{box-sizing:border-box;width:min(92vw,540px);margin:auto;paddi
 #raven-atlas:has(.life-trial) .heart-world{height:clamp(305px,51vh,460px)}
 @media(min-width:900px){#raven-atlas:has(.life-trial) .life-trial{font-size:14px;margin-top:6px}}
 @media(max-width:680px){#game #hearthvale .life-tabs button{min-width:76px}}
+.life-row>img,.life-strip img,.life-resident{object-fit:contain}

@@ -44,11 +44,11 @@ run(async({page,origin,assert,main,body,shot,download,upload,fs,path})=>{
    await quiz.locator('button').nth(index).press('Enter');await p.waitForTimeout(630);continue
   }
   if(sel.includes('trail-walk')){
-   if(++walks>35)throw Error('Walking stalled');
+   if(++walks>45)throw Error('Walking stalled');
    await p.waitForTimeout(400);if(!await p.isVisible(sel))continue;
    console.log('Walk',await p.innerText('#trail-heading'),c.location,r?.area,r?.done?.length);
    if(r?.completed&&!road){road=true;await shot(p,'road-done');await remember('road')}
-   await p.click(sel);await p.waitForTimeout(540);continue
+   await require('./roadmap-explore.cjs')(p);await p.waitForTimeout(540);continue
   }
   if(sel.includes('advance')){
    console.log('Result',s.phase,c.battleNode,s.qIndex,s.xp,'XP',s.hp);
@@ -78,18 +78,21 @@ run(async({page,origin,assert,main,body,shot,download,upload,fs,path})=>{
  assert(victory,'Could not complete the Heart');
  console.log('Final actions',await p.locator('button:visible').allTextContents());
  await p.click('#advance');await p.waitForTimeout(1500);await shot(p,'heart-cleared');
+ assert(!(await snapshot()).data.campaign.forestQuest.road.fragment,'Chest was automatically collected');
+ await p.click('#trail-cross');
+ await p.waitForFunction(()=>GameProgress.exportData().data.campaign.forestQuest.road.fragment);
  const end=await remember('after');console.log('Reached',end.phase,end.campaign.location,end.campaign.forestQuest.road.fragment);
  await p.reload();await p.waitForTimeout(2300);await shot(p,'heart-resume');
  const resumed=await snapshot();assert.equal(resumed.data.xp,end.xp);assert(resumed.data.campaign.completed.includes('m3'));assert(resumed.data.campaign.forestQuest.road.charm);
  assert(resumed.data.campaign.forestQuest.road.fragment);
  await p.waitForSelector('#trail-walk');
- assert.equal(await p.innerText('#trail-heading'),'4/4 \u00b7 Travel to Wildwood');
- assert.equal(await p.getAttribute('#trail-walk','title'),'Travel to Wildwood');
- await p.click('#trail-walk');
- await p.locator('#trail-heading').filter({hasText:/Timber yard/i}).waitFor({state:'visible',timeout:30000});
+ assert.equal(await p.innerText('#trail-heading'),'Reach Wildwood Valley');
+ assert.equal(await p.getAttribute('#trail-walk','title'),'Ask for a clue');
+ await require('./roadmap-explore.cjs')(p,'wildwood-trail');
+ await p.locator('#trail-heading').filter({hasText:/timber for the sluice/i}).waitFor({state:'visible',timeout:30000});
  const next=await remember('wildwood');
  assert.equal(next.campaign.forestQuest.road.region,'valley');
- assert.match(await p.innerText('#trail-heading'),/Timber yard/i);
+ assert.match(await p.innerText('#trail-heading'),/timber for the sluice/i);
  await shot(p,'wildwood');
  await p.click('#audio-settings summary');await p.getByText('Progress backup & restore',{exact:true}).click();
  const file=await download(p,'#download-progress',true);assert.equal(file.slot,main);
@@ -102,7 +105,7 @@ run(async({page,origin,assert,main,body,shot,download,upload,fs,path})=>{
  assert.equal(back.slot,main);assert.equal(back.data.campaign.forestQuest.road.region,'valley');
  for(const key of ['qIndex','level','xp','gold','hp','correct','wrong','treasure'])assert.deepEqual(back.data[key],next[key],key);
  for(const key of ['completed','runes','equipmentLoot','hearthLife'])assert.deepEqual(back.data.campaign[key],next.campaign[key],key);
- assert.match(await q.innerText('#trail-heading'),/Timber yard/i);
+ assert.match(await q.innerText('#trail-heading'),/timber for the sluice/i);
  await shot(q,'wildwood-return');
  console.log('Wildwood transferred across browsers, next stop',await q.innerText('#trail-heading'));
 });

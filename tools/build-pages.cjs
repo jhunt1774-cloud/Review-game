@@ -83,15 +83,18 @@ function packScripts(folder, page){
  const split=folder===pilot&&['quest-preview.html','adventure.html'].includes(page);
  const target=path.join(folder,page);
  const html=fs.readFileSync(target,'utf8');
- const tags=/<script src="([\w.-]+\.js)(?:\?[^"]*)?"><\/script>/g;
- const built=html.replace(/(?:<script src="[\w.-]+\.js(?:\?[^"]*)?"><\/script>\s*){2,}/g,block=>{
+ // Preserve parser timing. Group only adjacent scripts with matching
+ // execution semantics and leave external paths in their original order.
+ const tags=/<script(?: defer(?:="defer")?)? src="([\w.-]+\.js)(?:\?[^"]*)?"><\/script>/g;
+ function pack(block){
+  const timing=block.startsWith('<script defer')?' defer':'';
   let chunk='',out='';
   function flush(){
    if(!chunk)return;
    const name='forest-'+createHash('sha256').update(chunk).digest('hex').slice(0,16)+'.js';
    new Script(chunk,{filename:name});
    fs.writeFileSync(path.join(folder,name),chunk);
-   out+='<script src="'+name+'"></script>\n';chunk='';
+   out+='<script'+timing+' src="'+name+'"></script>\n';chunk='';
   }
   for(const [,file] of block.matchAll(tags)){
    const src=(split&&battleFiles[file])||fs.readFileSync(path.join(folder,file),'utf8');
@@ -99,7 +102,9 @@ function packScripts(folder, page){
    chunk+='\n/* '+file+' */\n'+src+'\n;\n';
   }
   flush();return out;
- });
+ }
+ let built=html.replace(/(?:<script src="[\w.-]+\.js(?:\?[^"]*)?"><\/script>\s*){2,}/g,pack);
+ if(split)built=built.replace(/(?:<script defer(?:="defer")? src="[\w.-]+\.js(?:\?[^"]*)?"><\/script>\s*){2,}/g,pack);
  fs.writeFileSync(target,built);
 }
 packScripts(output,'index.html');

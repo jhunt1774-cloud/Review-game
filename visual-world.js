@@ -1,5 +1,5 @@
 // Forest-specific exploration geography and camera bounds.
-FOREST_NODES.push({id:'firefly-cache',chapter:0,kind:'treasure',stage:0,name:'Firefly glade',description:'A forgotten chest waits beyond the fern-lined trail.',x:10,y:84},{id:'ranger-cache',chapter:0,kind:'treasure',stage:2,name:'Ranger’s hidden camp',description:'Follow the eastern trail to recover the ranger’s supplies.',x:78,y:80});
+FOREST_NODES.push({id:'firefly-cache',chapter:0,kind:'treasure',stage:0,name:'Firefly glade',description:'A forgotten chest waits beyond the fern-lined trail.',x:10,y:84},{id:'ranger-cache',chapter:0,kind:'treasure',stage:2,name:'Ranger’s hidden camp',description:'The ranger has lost a pack of supplies.',x:78,y:80});
 JOURNEY_CHAPTERS[0].map='assets/forest-explore.webp?v=f06739c134';
 MapRoutes.graphs[0]=MapRoutes.build([
 [['entry',21,96],['v0',22,91],['v1',24,87],['v2',26,82],['v3',27,77],['v4',29,73],['cache',36,73],['v5',40,70],['v6',45,65],['v7',49,57]],

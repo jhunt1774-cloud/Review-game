@@ -20,7 +20,7 @@ run(async({page,origin,assert,main,shot,download,upload})=>{
  });
  await open(p);await p.click('#begin-chapter');await p.waitForSelector('#trail-walk');
  await p.click('#audio-settings summary');await p.check('#review-mode');await p.click('#audio-settings summary');
- await p.click('#trail-walk');await p.waitForSelector('#answers button:enabled');
+ await require('./roadmap-explore.cjs')(p,'m0');await p.waitForSelector('#answers button:enabled');
  await p.locator('#answers button').nth(1).click();
  await p.waitForSelector('#next-question');await shot(p,'assignment-quota');
  const file=await download(p,'#save-warning button',true);

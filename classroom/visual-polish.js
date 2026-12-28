@@ -10,13 +10,16 @@
  MapWalkers.update=function(p,dx,dy,moving,time){
   PartyTrail.push(p);const positions=PartyTrail.formation(),canvasMode=document.getElementById('forest-map')?.dataset.canvasActors==='true';
   for(const r of this.renderers){const at=positions[r.trailIndex??r.index],config=this.configs[r.index];if(!config)continue;const vx=(r.trailIndex??r.index)?at.dx:dx,vy=(r.trailIndex??r.index)?at.dy:dy;
+   // When leaving a narrow landing there may be no walkable trail behind
+   // the leader yet. Plant each follower's feet until their own position moves.
+   const walking=moving&&(!window.TrailStudy||!r.position||Math.hypot((r.position.x-at.x)*1.5,r.position.y-at.y)>.001);
    const motion=window.StudioTravel;
    if(Math.abs(vx)+Math.abs(vy)>.001){
     const previous={north:0,south:1,east:2,west:3}[r.direction];
     r.direction=motion?['north','south','east','west'][motion.facing(r,previous,vx,vy,performance.now())]:PartyTrail.direction(vx,vy);
    }
-   const row={north:0,south:1,east:2,west:3}[r.direction];r.frame=motion?motion.frame(time*8,r.trailIndex??r.index,moving):moving&&!MotionPreference.reduced()?Math.floor(time*8)%4:0;r.opacity=at.opacity??1;r.position={x:at.x,y:at.y};
-   r.walking=moving;r.stride=time*8;if(canvasMode)continue;
+   const row={north:0,south:1,east:2,west:3}[r.direction];r.frame=motion?motion.frame(time*8,r.trailIndex??r.index,walking):walking&&!MotionPreference.reduced()?Math.floor(time*8)%4:0;r.opacity=at.opacity??1;r.position={x:at.x,y:at.y};
+   r.walking=walking;r.stride=time*8;if(canvasMode)continue;
    const styles={left:at.x+'%',top:at.y+'%',transform:'translate(-50%,-'+((config.feet?.[row*4+r.frame]||.92)*100)+'%)',zIndex:String(Math.round(at.y*10)),backgroundImage:window.PartyMotion?.mapSheet?.(r.index)?'none':'url("'+config.image+'")',backgroundSize:'400% '+((config.rows||4)*100)+'%',backgroundPosition:r.frame/3*100+'% '+(row+(config.rowOffset||0))/((config.rows||4)-1)*100+'%'},crop=config.travelCrops?.[row*4+r.frame];
    styles.clipPath=crop?'inset('+[crop.top,Math.max(0,1-crop.left-crop.width),Math.max(0,1-crop.top-crop.height),crop.left].map(v=>(v*100)+'%').join(' ')+')':'';
    for(const [key,value]of Object.entries(styles))if(r.el.style[key]!==value)r.el.style[key]=value;
