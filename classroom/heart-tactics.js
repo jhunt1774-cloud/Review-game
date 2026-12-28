@@ -145,6 +145,30 @@
   if(last.grade!=='miss'&&last.action===move)f.outplayed={turn:s.turn,move};
   else delete f.outplayed
  }
+ // A clean defense, a hurt party member or a wounded foe can change the next
+ // plan. Use only the announced HP and completed defenses. Never read the
+ // current answer, rolled damage, or energy spent during this windup.
+ function reaction(s,k,index,read,maxHp,total){
+  if(s.turn<=1||index===2)return;
+  const injured=s.hp.some((hp,i)=>hp>0&&hp*2<=maxHp(i));
+  const late=(s.campaign.viewChapter||0)>0;
+  if(k.role==='skirmisher'&&read)
+   return ['Flank step',late?'Ch':'C','back',.84,'You read the feint. It slips around to the last hero.'];
+  if(k.role==='hunter'&&injured&&index===1)
+   return ['Scent trail',late?'cC':'C','weak',.92,'It follows a hero at half health or less. Draw its attention with a challenge.'];
+  if(k.role==='bulwark'&&read)
+   return ['Shield recoil',late?'hH':'H','actor',.88,'Your defense knocked it off balance. It turns on the attacker.'];
+  if(k.role==='caster'&&s.enemyHp*2<=total&&index===1)
+   return ['Fading echo',late?'Ss':'S','strong',.9,'Its spell is fading. It redirects the echo at the healthiest hero.'];
+  if(k.role==='caster'&&read)
+   return ['Mirror light','s','actor',.86,'The spell rebounds toward the acting hero.'];
+  if(k.role==='hunter'&&read)
+   return ['Lost trail','c','front',.82,'It lost the scent and lunges at the front.'];
+  if(k.role==='bulwark'&&s.enemyHp*2<=total&&index===1)
+   return ['Last bastion',late?'Hh':'H','front',.95,'It braces behind its guard and pushes back the front hero.'];
+  if(k.role==='skirmisher'&&injured&&index===1)
+   return ['Decoy slash',late?'Cc':'c','strong',.88,'It feints at a wounded hero, then cuts at the healthiest.']
+ }
  function plan(s,e,base,original,weakness,maxHp,creature){
   const c=s.campaign,g=guardian(s),main=kits[c.battleNode];
   const outfit=window.HeartMotion?.wardrobe?.[c.battleNode]?.[0];
@@ -160,13 +184,15 @@
    name=index?'Shield drag':'Reeling sweep';rule=index?'actor':'back';
    strokes=index?'h':'H';scale*=.85;heavy=true
   }
-  // Patrols use the same chapter limits as before. Guardians have their own fixed cap.
-  if(!main&&!g)strokes=strokes.slice(0,Math.max(1,1+(c.viewChapter??(s.encounter>>2))));
   const twist=['Briar flare','Cornered feint'].includes(original.name);
   // Preserve the two forest quest reversals, including their exact damage and taunt rules.
   if(twist){name=original.name;strokes='C';heavy=original.behavior.heavy}
   const memory=c.heartFight?.outplayed;
   const read=memory?.turn===s.turn&&memory.move===k.read;
+  const change=!g&&!twist&&!reeling&&reaction(s,k,index,read,maxHp,e.hp);
+  if(change)[name,strokes,rule,scale]=change;
+  // Patrols keep their chapter limits. Guardians keep their authored attacks.
+  if(!main&&!g)strokes=strokes.slice(0,Math.max(1,1+(c.viewChapter??(s.encounter>>2))));
   if(read&&strokes.length>1)strokes=strokes.slice(0,-1);
   const disrupted=twist?original.behavior.disrupted:!!(heavy&&c.enemyOpening?.node===c.battleNode&&c.enemyOpening.turn===s.turn);
   const raw=twist?original.damage:base.damage*scale*(disrupted?.65:1);
@@ -175,7 +201,7 @@
   const response=techniques[k.read]+' the last hit. The next attack deals 20% less damage.'+
    (['m0','m1','m2'].includes(c.battleNode)?'':' Combos also lose a hit.');
   const note=heavy&&!twist?' Hit its '+(weakness?.weak||'current')+' weakness for 35% less damage.':'';
-  const trait=reeling?'With its shield cracked, the sentinel swings at the rear, the attacker, then the front.':k.trait;
+  const trait=change?change[4]:reeling?'With its shield cracked, the sentinel swings at the rear, the attacker, then the front.':k.trait;
   const hint=(twist?original.behavior.hint:trait)+' '+response+note;
   const tell=twist?original.behavior.tell:name+' · '+readable(strokes);
   const behavior={version:1,...original.behavior,key:k.role,index,actions:actions(strokes),tell,heavy,disrupted,hint,strokes,

@@ -699,8 +699,36 @@ for(const id of ['start','continue','continue-teacher','begin-chapter','begin-en
 
 
 function stopExploration(){firstStep=0;MouseNavigation.clear();MapWalkers.destroy();patrolRenderer?.destroy();patrolRenderer=null;if($('forest-patrol'))$('forest-patrol').hidden=true;explorationEpoch++;if(explorationFrame!==null&&window.cancelAnimationFrame)window.cancelAnimationFrame(explorationFrame);explorationFrame=null;explorationTime=0;movementKeys.clear();}
-function startExploration(){window.RoamingWorld?.bind(state.campaign);revealDiscoveries();if(ForestWorld.active(state.campaign.viewChapter)&&stage()>=chapter().start+1&&RoadRules.available(state.campaign)){patrolRenderer=new CharacterRenderer($('forest-patrol'),{...EnemyRoster.resolve(state.campaign.viewChapter*4),id:'forest-patrol-actor'});patrolRenderer.setState('walk');}if(!window.requestAnimationFrame)return;const token=explorationEpoch;const tick=time=>{if(token!==explorationEpoch)return;const seconds=explorationTime?Math.min(.08,(time-explorationTime)/1000):0;explorationTime=time;const mouseGoal=MouseNavigation.path[0],mouseAt=coordinates(state.campaign.location),clickDirection=mouseGoal?{dx:mouseGoal.x-mouseAt.x,dy:mouseGoal.y-mouseAt.y}:{dx:0,dy:0};$('mouse-destination').hidden=!MouseNavigation.path.length;exploreStep(seconds,movementKeys.size?(movementKeys.has('right')?1:0)-(movementKeys.has('left')?1:0):clickDirection.dx,movementKeys.size?(movementKeys.has('down')?1:0)-(movementKeys.has('up')?1:0):clickDirection.dy);if(token===explorationEpoch&&state?.phase==='world'&&$('game').dataset.scene==='world')explorationFrame=window.requestAnimationFrame(tick);};explorationFrame=window.requestAnimationFrame(tick);}
-function revealDiscoveries(){if(!state)return;updateBossGate();const p=coordinates(state.campaign.location);for(const b of $('map-nodes').children){const n=nodes.find(n=>n.id===b.dataset.node);if(!n)continue;const known=state.campaign.completed.includes(n.id)||ExploreRules.near(p,n.global?camp():n,4);b.dataset.goal='false';b.dataset.optional=String(!!n.forestFind);b.title=known?n.name:'';b.hidden=!known;b.textContent=known?(state.campaign.completed.includes(n.id)?'✓ ':n.kind==='loot'?'✧ ':'')+n.name:'?';} }
+function startExploration(){window.RoamingWorld?.bind(state.campaign);revealDiscoveries();if(ForestWorld.active(state.campaign.viewChapter)&&stage()>=chapter().start+1&&RoadRules.available(state.campaign)){patrolRenderer=new CharacterRenderer($('forest-patrol'),{...EnemyRoster.resolve(state.campaign.viewChapter*4),id:'forest-patrol-actor'});patrolRenderer.setState('walk');}if(!window.requestAnimationFrame)return;const token=explorationEpoch;
+ // The party, patrols and scenery keep moving on wall time. When the party
+ // rests, don't redraw the entire world at the display's refresh rate.
+ let resting=false;
+ const tick=time=>{
+  if(token!==explorationEpoch)return;
+  const idle=!movementKeys.size&&!MouseNavigation.path.length;
+  if(idle&&resting&&explorationTime&&time-explorationTime<48){
+   explorationFrame=window.requestAnimationFrame(tick);return
+  }
+  // Don't convert a pause before a new input into a large first step.
+  const seconds=explorationTime?Math.min(resting&&!idle?.02:.08,(time-explorationTime)/1000):0;
+  explorationTime=time;resting=idle;
+  const mouseGoal=MouseNavigation.path[0],mouseAt=coordinates(state.campaign.location),clickDirection=mouseGoal?{dx:mouseGoal.x-mouseAt.x,dy:mouseGoal.y-mouseAt.y}:{dx:0,dy:0};if($('mouse-destination').hidden===!!MouseNavigation.path.length)$('mouse-destination').hidden=!MouseNavigation.path.length;exploreStep(seconds,movementKeys.size?(movementKeys.has('right')?1:0)-(movementKeys.has('left')?1:0):clickDirection.dx,movementKeys.size?(movementKeys.has('down')?1:0)-(movementKeys.has('up')?1:0):clickDirection.dy);if(token===explorationEpoch&&state?.phase==='world'&&$('game').dataset.scene==='world')explorationFrame=window.requestAnimationFrame(tick);};explorationFrame=window.requestAnimationFrame(tick);}
+function revealDiscoveries(){
+ if(!state)return;
+ updateBossGate();const p=coordinates(state.campaign.location);
+ for(const b of $('map-nodes').children){
+  const n=nodes.find(n=>n.id===b.dataset.node);if(!n)continue;
+  const done=state.campaign.completed.includes(n.id);
+  const known=done||ExploreRules.near(p,n.global?camp():n,4);
+  const label=known?(done?'✓ ':n.kind==='loot'?'✧ ':'')+n.name:'?';
+  const title=known?n.name:'';
+  if(b.dataset.goal!=='false')b.dataset.goal='false';
+  if(b.dataset.optional!==String(!!n.forestFind))b.dataset.optional=String(!!n.forestFind);
+  if(b.title!==title)b.title=title;
+  if(b.hidden===known)b.hidden=!known;
+  if(b.textContent!==label)b.textContent=label
+ }
+}
 async function discover(n){if(mapVisitPending||busy||state.phase!=='world')return;directDiscovery=true;if(['battle','merchant','shrine'].includes(n.kind))movementKeys.clear();try{await visitNode(n);}catch(error){window.GameDiagnostics?.report(error);}finally{directDiscovery=false;}}
 async function walkingAmbush(roamingId=null){if(GamePlaytest.noFights())return;const id=roamingId||'road'+state.campaign.viewChapter;if(EscapeRules.suppressed(state.campaign,id))return;patrolCooldown=8;if(busy||mapVisitPending||state.phase!=='world'||(!roamingId&&!RoadRules.available(state.campaign))||state.campaign.completed.includes(id))return;const n=nodes.find(n=>n.id===id);if(!n)return;busy=true;movementKeys.clear();state.encounter=n.encounter;state.campaign.battleNode=n.id;state.enemyHp=encounter().hp;state.phase='arrival';state.campaign.focus=state.campaign.talents.insight;state.campaign.shield=0;state.campaign.acted=[];state.campaign.streak=0;resetEncounter(state.campaign);state.actor=state.hp.findIndex(h=>h>0);if(state.actor<0){state.hp=HEROES.map((_,i)=>maxHp(i));state.actor=0;}explorationDistance=0;PartyRoles.reset(state.campaign);save();await arrival(true);}
 function discoverOnTrail(node){
@@ -757,12 +785,28 @@ window.GameExploration={step:exploreStep,stop:stopExploration,canVisit:accessibl
 
 
 let mapViewportSize=null,lastWorldFrame=null;
-function updateWorldCamera(){if(!state||state.phase!=='world')return;const viewport=mapViewportSize||(mapViewportSize=document.getElementById('map-viewport').getBoundingClientRect()),width=viewport.width||window.innerWidth||1000,height=viewport.height||window.innerHeight||700,size=WorldCamera.size(state.campaign.viewChapter,width,height),p=coordinates(state.campaign.location),camera=WorldCamera.follow(p,size,{width,height}),map=$('forest-map');const pixel=Math.min(2,window.devicePixelRatio||1);camera.x=Math.round(camera.x*pixel)/pixel;camera.y=Math.round(camera.y*pixel)/pixel;lastWorldFrame={width,height,size,camera,p};PartyTrail.spacing=5800/size.height;if(map.style.width!==size.width+'px')map.style.width=size.width+'px';if(map.style.height!==size.height+'px')map.style.height=size.height+'px';map.style.transform='translate('+(-camera.x)+'px,'+(-camera.y)+'px)';$('world-overview').style.backgroundImage='url("'+chapter().map+'")';const box=$('overview-view');box.style.left=camera.x/size.width*100+'%';box.style.top=camera.y/size.height*100+'%';box.style.width=width/size.width*100+'%';box.style.height=height/size.height*100+'%';positionDiscoveryNotice();RootboundExplore.reveal(p,state.campaign);// Share the camera snapshot so terrain and actors use exactly the same frame.
+function updateWorldCamera(){if(!state||state.phase!=='world')return;const viewport=mapViewportSize||(mapViewportSize=document.getElementById('map-viewport').getBoundingClientRect()),width=viewport.width||window.innerWidth||1000,height=viewport.height||window.innerHeight||700,size=WorldCamera.size(state.campaign.viewChapter,width,height),p=coordinates(state.campaign.location),camera=WorldCamera.follow(p,size,{width,height}),map=$('forest-map');const pixel=Math.min(2,window.devicePixelRatio||1);camera.x=Math.round(camera.x*pixel)/pixel;camera.y=Math.round(camera.y*pixel)/pixel;lastWorldFrame={width,height,size,camera,p};PartyTrail.spacing=5800/size.height;if(map.style.width!==size.width+'px')map.style.width=size.width+'px';if(map.style.height!==size.height+'px')map.style.height=size.height+'px';map.style.transform='translate('+(-camera.x)+'px,'+(-camera.y)+'px)';if(!ForestWorld.active(state.campaign.viewChapter)){
+ ForestRenderer.paintedOverview=null;
+ $('world-overview').style.backgroundImage='url("'+chapter().map+'")'
+}
+const box=$('overview-view');box.style.left=camera.x/size.width*100+'%';box.style.top=camera.y/size.height*100+'%';box.style.width=width/size.width*100+'%';box.style.height=height/size.height*100+'%';positionDiscoveryNotice();RootboundExplore.reveal(p,state.campaign);// Share the camera snapshot so terrain and actors use exactly the same frame.
 JourneyGuide.update(state,p,{width,height,size,camera});ForestRenderer.cameraFrame={width,height,size,camera};try{ForestRenderer.render(p,state.campaign,walkingTime);}finally{ForestRenderer.cameraFrame=null;}}
 window.addEventListener?.('resize',()=>{mapViewportSize=null;if(state?.phase==='world')updateWorldCamera();if(blockController.active)placeEnemyDefenseCue();});
 
 
-function updateBossGate(){const chapter=state.campaign.viewChapter,gate=RegionGates.gate(chapter),el=$('boss-route-gate'),open=RegionGates.open(chapter,state.campaign.completed),remaining=RegionGates.remaining(chapter,state.campaign.completed);el.hidden=open;el.style.left=gate.x+'%';el.style.top=gate.y+'%';$('boss-gate-label').textContent='Sealed passage · '+remaining.length+' battles remain';const hint=window.SideAdventures?.active?.gateHint;if(hint&&!open)$('boss-gate-label').textContent='Sealed supply terrace';if(!open&&ExploreRules.near(coordinates(state.campaign.location),gate,10))$('explore-tip').textContent=hint||('Clear the remaining battles to open this passage: '+remaining.map(n=>n.name).join(', '));}
+function updateBossGate(){
+ const chapter=state.campaign.viewChapter,gate=RegionGates.gate(chapter),el=$('boss-route-gate');
+ const open=RegionGates.open(chapter,state.campaign.completed),remaining=RegionGates.remaining(chapter,state.campaign.completed);
+ if(el.hidden!==open)el.hidden=open;
+ el.style.left=gate.x+'%';el.style.top=gate.y+'%';
+ const hint=window.SideAdventures?.active?.gateHint,label=$('boss-gate-label');
+ const description=hint&&!open?'Sealed supply terrace':'Sealed passage · '+remaining.length+' battles remain';
+ if(label.textContent!==description)label.textContent=description;
+ if(!open&&ExploreRules.near(coordinates(state.campaign.location),gate,10)){
+  const tip=hint||('Clear the remaining battles to open this passage: '+remaining.map(n=>n.name).join(', '));
+  if($('explore-tip').textContent!==tip)$('explore-tip').textContent=tip
+ }
+}
 
 
 try{$('visual-trial-start').hidden=new URL(location.href).searchParams.get('visualtest')!=='1';}catch{}

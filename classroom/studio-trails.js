@@ -2033,7 +2033,12 @@ window.PaintedCover=(()=>{
 })();
 // Shared presentation for Studio exploration. Keep the authored walk mesh and hit tests.
 (()=>{
- const width=()=>ForestRenderer.cameraFrame?.size?.width||document.getElementById('forest-map')?.offsetWidth||1800;
+ const width=()=>{
+  const map=document.getElementById('forest-map'),pixels=map?.style?.width;
+  // Formation runs just before the camera render. Reuse its explicit pixel
+  // width instead of forcing layout on every walk or idle animation frame.
+  return ForestRenderer.cameraFrame?.size?.width||(pixels?.endsWith('px')&&parseFloat(pixels))||map?.offsetWidth||1800
+ };
  function figure(w){
   return boardFigure((x,y)=>({x:x*w/100,y:y*w/150}))
  }

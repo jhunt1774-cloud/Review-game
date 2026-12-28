@@ -11,6 +11,8 @@ run(async({page,origin,assert,shot,fs,path})=>{
  await p.goto(origin+'/index.html');
  await p.click('#heart-journey');await p.waitForSelector('#trail-walk');
  await p.waitForTimeout(2100);await shot(p,'opening');
+  const sizePx=await p.evaluate(()=>{const c=document.getElementById('forest-terrain');return [c.width,c.height]});
+  assert.deepEqual(sizePx,[1536,1024],'Use the opening painting at its native resolution');
  const entries=await p.evaluate(()=>performance.getEntriesByType('resource').map(r=>[new URL(r.name).pathname.split('/').slice(2).join('/'),Math.round(r.encodedBodySize/1024),r.initiatorType]).sort((a,b)=>b[1]-a[1]));
  const size=entries.reduce((n,r)=>n+r[1],0),scripts=entries.filter(r=>r[2]==='script').length;
  console.log('opening',w,size+' KiB',entries.length+' entries',scripts+' scripts');

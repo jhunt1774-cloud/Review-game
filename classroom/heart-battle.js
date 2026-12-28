@@ -2,12 +2,7 @@
 (() => {
  'use strict';
  const $=id=>document.getElementById(id);
- const names=[
-  ['Axe Strike','Spinning Cleave','Mountain Breaker'],
-  ['Hammer Strike','Ground Slam','Earthquake'],
-  ['Quick Arrow','Triple Shot','Rain of Arrows'],
-  ['Magic Bolt','Elemental Blast','Arcane Storm']
- ];
+ const basics=['Axe Strike','Hammer Strike','Quick Arrow','Magic Bolt'];
  const colors=['#ffb65d','#99ceff','#aeef94','#c6abff'];
  const icons=[
   'M5 22 17 4m-6 5 4-6 6 4 1 8-6-4-6 1z',
@@ -122,23 +117,26 @@
   bar.hidden=!valid||!wasOpen||!!s.pendingEnemy||!$('hero-command-menu').hidden;
   if(bar.hidden)return;
   bar.style.setProperty('--art',colors[actor]);bar.dataset.combo=String(combo);
-  const name=HEROES[actor].name;
+  const name=HEROES[actor].name,art=HeartArts.technique(s,actor);
   bar.querySelector('.ha-power b').textContent=name;
   bar.querySelector('.ha-power em').textContent=energy+'/3';
   bar.querySelector('.ha-power').title='Shared Focus energy. Two correct basic attacks in a row fill it.';
   bar.querySelectorAll('i').forEach((e,i)=>e.classList.toggle('lit',i<energy));
   const gain=Math.min(3-energy,1+Number(s.campaign.streak%2===1));
   buttons.forEach((b,i)=>{
-   const title=i===0&&combo?'Team attack':names[actor][i];
+   const title=i===0&&combo?'Team attack':i?art.names[i]:basics[actor];
    b.querySelector('.ha-symbol').innerHTML=glyph(i?extras[i]:icons[actor]);
    b.querySelector('b').textContent=title;
-   b.querySelector('small').textContent=[!gain?'Basic · free':gain===2?'Streak · +2 energy':'Basic · +1 energy','Special · 2 energy','Ultimate · 3 energy'][i];
+   const subtitle=i?cost[i]+' energy · '+art.short:!gain?'Basic · free':gain===2?'Streak · +2 energy':'Basic · +1 energy';
+   b.querySelector('small').textContent=subtitle;
    b.setAttribute('aria-pressed',String(active&&i===pick));
    b.disabled=cost[i]>energy;
-   b.title=title+' · '+(b.disabled?'Requires '+cost[i]+' energy':i?Math.round(multipliers[actor][i]*100)+'% power':gain?'Gain '+gain+' energy':'Energy full')+(combo?' · Allies join your attack':'')
+   const power=i?Math.round(multipliers[actor][i]*100)+'% power. '+art.hints[i]:gain?'Gain '+gain+' energy':'Energy full';
+   b.title=title+' · '+(b.disabled?'Requires '+cost[i]+' energy. ':'')+power+(combo?' · Allies join your attack':'');
+   b.setAttribute('aria-label',title+'. '+(i?(i===1?'Special. ':'Ultimate. ')+cost[i]+' energy. ':'')+power+(combo?' Allies join your attack.':''))
   });
   const current=$('combat-action').selectedOptions[0]?.textContent;
-  $('ha-hint').textContent=combo?'Answer to strike together':!active?'Answer to use '+current:pick?'Answer to use '+names[actor][pick]:energy>=2?'Choose a move, then answer':'Answer to build energy';
+  $('ha-hint').textContent=!active?'Answer to use '+current:pick?art.hints[pick]:combo?'Answer to strike together':energy>=2?'Choose a move, then answer':'Answer to build energy';
   layout()
  }
  function commit(s,actor,good,action){
@@ -146,7 +144,7 @@
   const f=fight(s),custom=action==='attack';
   const tier=custom&&cost[pick]<=s.campaign.focus?pick:action==='special'?1:0;
   const cast={actor,action,tier,custom,good,combo:f.stagger===3&&['attack','special'].includes(action),
-      name:names[actor][tier],scale:custom?multipliers[actor][tier]:1,heavy:tier>0};
+      name:tier?HeartArts.technique(s,actor).names[tier]:basics[actor],scale:custom?multipliers[actor][tier]:1,heavy:tier>0};
   if(f.stagger===3&&(!cast.combo||!good)){
    f.stood=true;
    window.HeartStage?.stand()
@@ -155,14 +153,13 @@
    const c=s.campaign;
    if(tier===0)c.focus=Math.min(3,c.focus+1+Number((c.streak+1)%2===0));
    else c.focus-=cost[tier];
-   if(tier&&actor===1)c.shield=1;
-   if(tier&&actor===3)c.roleChill=true
   }
   f.turn=s.turn;previous=cast;return cast
  }
  function hit(s,cast,damage,labels,weak,skill){
   const f=fight(s),c=s.campaign;
   if(!damage)return damage;
+  damage=HeartArts.resolve(s,cast,damage,labels,weak,maxHealth);
   if(cast.combo){
    const living=s.hp.filter(x=>x>0).length;
    const extra=6+living*4;

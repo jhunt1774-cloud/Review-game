@@ -34,6 +34,16 @@ Run `node tools/roadmap-riverlight.cjs` to exercise all 16 hero repair kits, bot
 
 Run `node tools/roadmap-discovery.cjs` for stationary clues, local interactions, wrong turns, all 17 stamp challenges and score checks. Run `node tools/roadmap-locks.cjs` for the five untimed locks. `roadmap-explore.cjs` is a test helper for pointer input. It stays outside the playable site. Keep new objectives readable on their own. A clue should offer evidence without marking a route, solving the puzzle or moving the party.
 
+## Combat and classroom devices
+
+A special costs two shared energy and an ultimate costs three. Pick a move, then answer correctly. A miss keeps the energy and applies no technique. The equipped companion's ID determines the move even when the lead has a custom name. The four weapon roles still share their animations. Enemy warnings use health before the answer and defenses from completed turns.
+
+Run `node tools/forest-arts-smoke.cjs` for all 16 companions and the enemy tactics. Run `node tools/roadmap-arts.cjs` for keyboard selection, the correct and incorrect answer paths, a reload and the optional measurement download at both school sizes.
+
+For a physical Chromebook, open the [device check](https://jhunt1774-cloud.github.io/Review-game/classroom/quest-preview.html?perf=1) with a test profile. Walk the opening trail, play a fight, then open **Settings → Device check → Save measurements**. The opt-in panel samples the last 900 foreground frame intervals and up to 64 inputs. It estimates the delay through two animation callbacks. Map readiness starts at navigation and includes any time spent waiting at the title. JS heap size is approximate and only appears where the browser exposes it. The device report contains measurements only and stays local.
+
+For a repeatable desktop comparison, set `GAME_EVIDENCE` to a local results folder and run `node tools/roadmap-performance.cjs`. It defaults to three fresh profiles at each size with 4× CPU throttling. `FOREST_RUNS` and `FOREST_CPU` override these settings. Canvas memory is estimated from pixel counts. Browser task time measures main-thread work during a 2.5 second idle sample, separately on the trail and in battle. Use the same hardware, script, profile settings and viewport for both builds. A throttled desktop cannot establish performance on a school Chromebook.
+
 ## Verify the release
 
 On a clean, pushed checkout, run `node tools/build-pages.cjs` and `node tools/forest-version.cjs --build`. The latter compares local and remote Git revisions and checks the built files. Pushing to main starts the classroom tests. The existing Pages workflow deploys the tested commit after those checks pass.
